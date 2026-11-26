@@ -1,6 +1,6 @@
 # PHÂN TÍCH SHAP TÁC ĐỘNG CỦA MƯA & TRIỀU CƯỜNG — TUẦN 6
 
-> **Phụ trách:** Vũ Văn Duy (`26410031`) · **Ngày chạy:** 24/11/2026
+> **Phụ trách:** Vũ Văn Duy (`26410031`) · **Ngày chạy:** 26/11/2026 (chạy lại trên mock sinh lại sau khi `[H1]` cập nhật đồ thị ngày 25/11)
 > **Đầu vào:** `01_data_sample/mock_hang_xanh_traffic_weather.csv` (`[T2]`), cấu hình model trong `mock_ml_pipeline.py` (`[T3]`)
 > **Sản phẩm:** `shap_analysis.py` → `results/shap/` (Summary Plot, Dependence Plot, Force Plot, bảng CSV)
 
@@ -26,14 +26,14 @@ python 03_models_evaluation/shap_analysis.py --model RandomForest --nodes 1 4 13
 
 | Nhóm biến | `t+15'` | `t+30'` | `t+60'` |
 | :--- | ---: | ---: | ---: |
-| Giao thông hiện tại & quá khứ | `65.1%` | `63.9%` | `72.4%` |
-| **Mưa** | **`32.9%`** | **`34.0%`** | **`25.1%`** |
-| Thuộc tính tĩnh của nút | `1.6%` | `1.8%` | `2.3%` |
-| Lan truyền từ nút nguồn | `0.1%` | `0.1%` | `0.1%` |
+| Giao thông hiện tại & quá khứ | `65.8%` | `63.8%` | `72.4%` |
+| **Mưa** | **`31.9%`** | **`34.1%`** | **`25.1%`** |
+| Thuộc tính tĩnh của nút | `1.9%` | `1.8%` | `2.3%` |
+| Lan truyền từ nút nguồn | `0.1%` | `0.2%` | `0.1%` |
 | **Triều cường** | **`0.0%`** | **`0.0%`** | **`0.1%`** |
 | Thời gian, thời tiết khác | `≤ 0.2%` | `≤ 0.1%` | `≤ 0.1%` |
 
-* Chạy lại với `RandomForest` cho cùng thứ hạng: giao thông hiện tại đứng đầu (`58–67%`), mưa thứ hai (`15–24%`), triều `1–3%`.
+* Chạy lại với `RandomForest` cho cùng thứ hạng: giao thông hiện tại đứng đầu (`60–67%`), mưa thứ hai (`15–22%`), triều `1–3%`.
 * So với cách đoán đơn giản "kẹt bây giờ thì lát nữa vẫn kẹt" (giữ nguyên lớp hiện tại), trên phần dữ liệu giải thích:
 
 | Mốc | F1 lớp 2 — `LightGBM` | F1 lớp 2 — giữ nguyên hiện tại |

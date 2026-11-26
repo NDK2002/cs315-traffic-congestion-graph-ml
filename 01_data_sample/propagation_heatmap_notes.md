@@ -1,0 +1,69 @@
+# GHI CHÚ BẢN ĐỒ NHIỆT LAN TRUYỀN KẸT XE — `[D1]` TUẦN 6
+
+> **Phụ trách:** Vũ Văn Duy (`26410031`) · **Ngày chạy:** 26/11/2026
+> **Đầu vào:** `nodes.csv`, `edges.csv` (`[H1]`, bản 25/11) · xác suất kẹt nặng theo thời gian (tạm thời từ `LightGBM`, chờ ST-GNN của `[T2]`)
+> **Sản phẩm:** `hang_xanh_traffic_propagation_heatmap.html` (bản đồ có thanh trượt thời gian) · `hang_xanh_traffic_propagation_frames.png` (6 khung hình cho báo cáo)
+
+**Cách chạy:**
+
+```bash
+python 03_models_evaluation/export_p_class2.py           # xuất xác suất từ LightGBM (tạm thời)
+python 01_data_sample/build_propagation_heatmap.py       # mặc định dự báo t+15'
+python 01_data_sample/build_propagation_heatmap.py --horizon y_t60
+python 01_data_sample/build_propagation_heatmap.py --proba <file_cua_ST-GNN.csv>
+```
+
+---
+
+## I. ĐỊNH DẠNG FILE XÁC SUẤT (ĐỂ `[T2]` THAY BẰNG ST-GNN)
+
+| Cột | Bắt buộc | Ý nghĩa |
+| :--- | :---: | :--- |
+| `target_time` | ✅ | Thời điểm được dự báo (= thời điểm có dữ liệu + 15/30/60 phút) |
+| `node_id` | ✅ | Khớp `nodes.csv` |
+| `horizon` | ✅ | `y_t15` / `y_t30` / `y_t60` |
+| `p_class2` | ✅ | Xác suất lớp `2` (kẹt nghiêm trọng) |
+| `pred_class`, `true_class` | | Lớp dự báo / thực tế, hiện trong popup |
+| `rain_mm_h` | | Mưa lúc lập dự báo, dùng để chọn khung hình quanh cơn mưa |
+
+Mẫu: `03_models_evaluation/results/p_class2_lightgbm.csv` (học trên 80% mốc đầu, dự báo phần còn lại, cùng cách chia với `shap_analysis.py`).
+
+---
+
+## II. CÁCH ĐỌC BẢN ĐỒ
+
+* Thanh trượt thời gian chạy theo bước `15'`. Thời gian hiển thị là **thời điểm được dự báo**.
+* Màu và kích thước nút: `P(kẹt nặng)` của nút (xanh → vàng → đỏ).
+* Màu cạnh: `P(kẹt nặng)` của **nút cuối cạnh**, tức đoạn đường đang đi vào nút đó. Hai chiều của một tuyến được vẽ lệch nhau.
+* Vòng xanh lam đứt nét và dải xanh nhạt: nút / cạnh có `flood_prone = True` trong `nodes.csv`, `edges.csv`.
+* Bấm vào nút để xem `P`, lớp dự báo, lớp thực tế và lượng mưa.
+
+---
+
+## III. KẾT QUẢ TRÊN MOCK (`LightGBM`, `t+15'`)
+
+* Cơn mưa giả lập `36 mm/h` trong phần dự báo: `07/11 03:45 – 06:30` (theo thời điểm được dự báo).
+* Lúc `04:30` (sau khoảng 1 giờ mưa), **11 nút cùng lúc** chuyển sang `P ≈ 1`: `1, 3, 4, 5, 11, 12, 14, 15, 17, 18, 20`. Đến `06:30` cả 11 nút **cùng lúc** trở về xanh. Dự báo khớp lớp thực tế ở các mốc này.
+* Các nút `2, 6, 7, 8, 9, 10, 13, 16, 19` giữ xanh suốt cơn mưa.
+
+---
+
+## IV. HẠN CHẾ — CẦN NÓI RÕ TRONG BÁO CÁO
+
+1. **Bản đồ chưa thể hiện "sóng lan truyền".** Trong mock, các nút dễ ngập chuyển sang kẹt nặng **đồng loạt**, không có nút kẹt trước rồi lan sang nút kề sau. Lý do: script sinh mock gây kẹt theo quy tắc "mưa đủ 1 giờ tại nút dễ ngập", còn hiệu ứng lan từ nút nguồn rất nhỏ (tối đa `0.1`, xem `shap_analysis_notes.md`). Bản đồ đang hiển thị đúng dữ liệu. Muốn thấy sóng thì mock cần có độ trễ lan giữa các nút kề, hoặc dùng dữ liệu thật (`METR-LA`).
+2. **Hai định nghĩa "dễ ngập" không khớp nhau:**
+   * `build_mock_hang_xanh_dataset.py` (`[T2]`): mọi nút có tên đường Đinh Bộ Lĩnh, XVNT, Ung Văn Khiêm → `11` nút.
+   * Cột `flood_prone` trong `nodes.csv` (`[H1]`): `6` nút `3, 4, 11, 14, 15, 18`.
+   * Trên bản đồ, nút `1, 5, 12, 17, 20` (XVNT) kẹt nặng khi mưa nhưng không có vòng `flood_prone`. Cần chốt một định nghĩa dùng chung.
+3. Xác suất hiện lấy từ `LightGBM`. Khi có ST-GNN thì xuất đúng định dạng Mục I và chạy lại với `--proba`.
+4. File HTML tải thư viện Leaflet và nền bản đồ CARTO từ Internet khi mở, nên cần có mạng.
+
+---
+
+## V. ĐỀ XUẤT CHO BUỔI SYNC
+
+| # | Nội dung | Người liên quan |
+| :---: | :--- | :--- |
+| 1 | Chốt một định nghĩa vùng dễ ngập dùng chung cho đồ thị và script sinh mock | Hôn (`[H1]`), Trung (`[T1]`) |
+| 2 | Mock đa mức mưa (`[T1]` tuần 6) nên có thêm độ trễ lan giữa các nút kề, để bản đồ và SHAP đo được sóng lan truyền | Trung (`[T1]`) |
+| 3 | ST-GNN (`[T2]`) xuất xác suất theo định dạng Mục I | Trung (`[T2]`) |

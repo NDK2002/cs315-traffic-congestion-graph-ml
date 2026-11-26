@@ -7,6 +7,7 @@
   * `phu_an_tide_reference.csv` (`[T1]`, published high/low-water forecast extrema with source bulletin and issue date)
   * `build_mock_hang_xanh_dataset.py` $\rightarrow$ `mock_hang_xanh_traffic_weather.csv` (`[T2]`, deterministic 15-minute scenario data)
   * `build_gis_check_map.py` $\rightarrow$ `hang_xanh_gis_check.html` + `gis_check_notes.md` (`[D1]`)
+  * `build_propagation_heatmap.py` $\rightarrow$ `hang_xanh_traffic_propagation_heatmap.html` + `hang_xanh_traffic_propagation_frames.png` + `propagation_heatmap_notes.md` (`[D1]` Tuần 6, bản đồ nhiệt lan truyền kẹt xe có thanh trượt thời gian)
   * Bộ dữ liệu sạch Tuần 5 (nhánh đối chứng `METR-LA` & kịch bản Hàng Xanh)
 
 ## Dữ liệu của Phạm Thành Trung (`[T1]`, `[T2]`)
