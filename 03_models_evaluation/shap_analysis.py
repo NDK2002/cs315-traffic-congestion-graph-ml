@@ -11,6 +11,8 @@ Với mỗi mốc dự báo y_t15, y_t30, y_t60:
 Chạy:
     python 03_models_evaluation/shap_analysis.py
     python 03_models_evaluation/shap_analysis.py --model RandomForest --nodes 1 4 13
+    python 03_models_evaluation/shap_analysis.py --add-flood-prone --out-dir /tmp/shap_flood
+        (thêm cờ flood_prone của nodes.csv làm đặc trưng để đo SHAP của nhóm "Ngập")
 """
 
 from __future__ import annotations
@@ -42,6 +44,7 @@ from mock_ml_pipeline import (  # noqa: E402
 from shap_smoke_test import unwrap_pipeline  # noqa: E402
 
 OUTPUT_DIR = HERE / "results" / "shap"
+NODES_PATH = HERE.parent / "01_data_sample" / "nodes.csv"
 TARGET_CLASS = 2
 TRAIN_SHARE = 0.8
 SEED = 31514
@@ -59,6 +62,7 @@ FEATURE_GROUPS = {
     "Thuộc tính tĩnh của nút": ["free_flow_kmh", "lanes_in_mean", "maxspeed_in_kmh", "in_degree", "out_degree",
                                 "dist_center_m", "road_type_primary", "road_type_secondary", "road_type_tertiary",
                                 "road_type_trunk", "has_twoway_1"],
+    "Ngập (flood_prone)": ["flood_prone"],
 }
 
 
@@ -85,7 +89,8 @@ def class_shap(classifier, X_enc: pd.DataFrame) -> tuple[np.ndarray, float]:
 def group_table(values: np.ndarray, columns: list[str]) -> pd.DataFrame:
     """Cộng SHAP của các biến trong cùng nhóm cho từng dòng, rồi lấy trung bình trị tuyệt đối."""
     shap_df = pd.DataFrame(values, columns=columns)
-    grouped = {name: shap_df[[c for c in cols if c in columns]].sum(axis=1) for name, cols in FEATURE_GROUPS.items()}
+    grouped = {name: shap_df[[c for c in cols if c in columns]].sum(axis=1)
+               for name, cols in FEATURE_GROUPS.items() if any(c in columns for c in cols)}
     missing = set(columns) - {c for cols in FEATURE_GROUPS.values() for c in cols}
     if missing:
         raise ValueError(f"Biến chưa được xếp nhóm: {sorted(missing)}")
@@ -102,6 +107,8 @@ def storm_vs_dry(values: np.ndarray, columns: list[str], storm_mask: np.ndarray)
     shap_df = pd.DataFrame(values, columns=columns)
     rows = []
     for name, cols in FEATURE_GROUPS.items():
+        if not any(c in columns for c in cols):
+            continue
         s = shap_df[[c for c in cols if c in columns]].sum(axis=1)
         rows.append({"group": name,
                      "mean_shap_storm": s[storm_mask].mean(),
@@ -144,20 +151,43 @@ def pick_storm_timestamp(explain: pd.DataFrame, predicted: np.ndarray) -> pd.Tim
     return storm.groupby("timestamp")["pred_class_2"].sum().idxmax()
 
 
-def run(model_name: str, nodes: list[int], data_path: pathlib.Path, out_dir: pathlib.Path) -> None:
+def add_flood_prone(frame: pd.DataFrame) -> pd.DataFrame:
+    """Ghép cờ flood_prone (0/1) của [H1] trong nodes.csv vào bảng dữ liệu theo node_id."""
+    nodes = pd.read_csv(NODES_PATH, encoding="utf-8-sig")[["node_id", "flood_prone"]]
+    nodes["flood_prone"] = nodes["flood_prone"].astype(str).str.strip().str.lower().isin(["true", "1"]).astype(int)
+    return frame.merge(nodes, on="node_id", how="left", validate="many_to_one")
+
+
+def make_pipeline(classifier, numeric_cols: list[str]):
+    """Pipeline của [T3], thay danh sách cột số khi có thêm flood_prone."""
+    pipe = _make_pipeline(classifier)
+    transformers = list(pipe.named_steps["preprocess"].transformers)
+    name, transformer, _ = transformers[0]
+    transformers[0] = (name, transformer, numeric_cols)
+    pipe.set_params(preprocess__transformers=transformers)
+    return pipe
+
+
+def run(model_name: str, nodes: list[int], data_path: pathlib.Path, out_dir: pathlib.Path,
+        with_flood: bool = False) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     frame = pd.read_csv(data_path, parse_dates=["timestamp"])
     models = _make_models(SEED)
     if model_name not in models:
         raise ValueError(f"Model {model_name} không có. Chọn một trong: {list(models)}")
+    numeric_cols = list(NUMERIC_FEATURES)
     tag = model_name.lower()
-    feature_cols = NUMERIC_FEATURES + CATEGORICAL_FEATURES
+    if with_flood:
+        frame = add_flood_prone(frame)
+        numeric_cols.append("flood_prone")
+        tag += "_flood"
+    feature_cols = numeric_cols + CATEGORICAL_FEATURES
     importance_rows, group_rows, storm_rows = [], [], []
 
     print(f"shap={shap.__version__} | model={model_name} | dữ liệu={data_path.name} ({len(frame)} dòng)")
     for target, steps in TARGET_OFFSETS.items():
         train, explain = split_by_time(frame, steps)
-        pipe = _make_pipeline(models[model_name].__class__(**models[model_name].get_params()))
+        pipe = make_pipeline(models[model_name].__class__(**models[model_name].get_params()), numeric_cols)
         pipe.fit(train[feature_cols], train[target])
         classifier, X_enc = unwrap_pipeline(pipe, explain[feature_cols])
         values, base = class_shap(classifier, X_enc)
@@ -208,8 +238,10 @@ def main() -> None:
                         help="node_id cần vẽ Force Plot")
     parser.add_argument("--data", type=pathlib.Path, default=DATA_PATH)
     parser.add_argument("--out-dir", type=pathlib.Path, default=OUTPUT_DIR)
+    parser.add_argument("--add-flood-prone", action="store_true",
+                        help="Thêm cờ flood_prone của nodes.csv làm đặc trưng")
     args = parser.parse_args()
-    run(args.model, args.nodes, args.data, args.out_dir)
+    run(args.model, args.nodes, args.data, args.out_dir, with_flood=args.add_flood_prone)
 
 
 if __name__ == "__main__":
