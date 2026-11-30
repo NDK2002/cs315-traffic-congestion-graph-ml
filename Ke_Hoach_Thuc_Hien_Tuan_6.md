@@ -27,7 +27,7 @@ flowchart TD
 
     subgraph STAGE2["GIAI ĐOẠN 2: HUẤN LUYỆN NÂNG CAO & TÍCH HỢP AGENT (27/11 - 29/11)"]
         T2["[T2] Trung: Huấn luyện ST-GNN / GAT & Ensemble tối ưu Recall/F1 lớp 2 >= 85%"]
-        D1["[D1] Duy: Xây dựng bản đồ nhiệt Folium trực quan hóa lan truyền sóng kẹt"]
+        D1["[D1] Duy: Xây dựng bản đồ nhiệt Folium trực quan hóa lan truyền sóng kẹt ✅ ĐÃ XONG"]
         S2["[S2] Sơn: Tích hợp tool-calling cho AI Agent tra cứu lộ trình né kẹt"]
         K2["[K2] Khang: Bảng đối chứng Benchmark toàn diện (METR-LA vs Hàng Xanh)"]
     end
@@ -52,6 +52,7 @@ flowchart TD
     style D2 fill:#d4edda,stroke:#28a745,stroke-width:2px
     style H1 fill:#d4edda,stroke:#28a745,stroke-width:2px
     style K1 fill:#d4edda,stroke:#28a745,stroke-width:2px
+    style D1 fill:#d4edda,stroke:#28a745,stroke-width:2px
 ```
 
 ---
@@ -66,7 +67,7 @@ flowchart TD
 | **`[K1]`** | **Nguyễn Duy Khang** | `27/11` | **`100%`** | **✅ ĐÃ HOÀN THÀNH (25/11/2026):** Ghép cờ `flood_prone` của `[H1]` vào pipeline (đạt $\chi^2 \approx 76 > 5.99$ ở cả 3 mốc). Xuất `selected_features.json` gồm `selected` (30/32 cột, cho cây + SHAP), `selected_compact` (27 cột, bỏ 3 biến đa cộng tuyến có $\lvert r \rvert \ge 0.9$, không bỏ biến mưa/triều) và phần chia `stgnn.dynamic`/`static`. Xuất `feature_importance_ranking.csv` (Mutual Information theo fold, kèm đối chiếu SHAP). Hoàn thiện notebook `01_Feature_Selection.ipynb` và smoke test. Nhánh PCA giảm 40,6% số chiều. **`[T2]` đã được mở khóa phần đặc trưng.** |
 | **`[S1]`** | **Hoàng Cao Sơn** | `27/11` | `80%` | **Đang hoàn thiện:** Module đồ thị tri thức NetworkX 24 nút với trọng số phạt ngập/kẹt động; sẵn sàng đóng gói làm Tool cho AI Agent. |
 | **`[T2]`** | **Phạm Thành Trung** | `29/11` | `0%` | **Chờ dữ liệu & đặc trưng:** Huấn luyện ST-GNN / GAT kết hợp Ensemble; tối ưu trọng số lớp mất cân bằng để đạt `Recall >= 85%` & `F1 >= 80%` tại $t+15', t+30', t+60'$. |
-| **`[D1]`** | **Vũ Văn Duy** | `29/11` | `30%` | **Sẵn sàng thực hiện:** Nâng cấp bản đồ GIS Folium với timeline tương tác biểu diễn sóng lan truyền kẹt xe giữa các nút. |
+| **`[D1]`** | **Vũ Văn Duy** | `29/11` | **`100%`** | **✅ ĐÃ HOÀN THÀNH (29/11/2026):** `build_propagation_heatmap.py` xuất `hang_xanh_traffic_propagation_heatmap.html` (thanh trượt thời gian bước 15', màu nút/cạnh theo `P(lớp 2)`, lớp `flood_prone` của `[H1]`) và ảnh 6 khung hình `hang_xanh_traffic_propagation_frames.png` cho Báo cáo Tuần 6. Xác suất tạm lấy từ `LightGBM` qua `export_p_class2.py`; khi `[T2]` xong chỉ cần chạy lại với `--proba`. Đối chiếu `[K1]`: chốt ý kiến cho quyết định mở #8 (MI của triều bị thổi phồng, SHAP triều ≈ 0%) và thử thêm `flood_prone` vào model (SHAP ≈ 0%). Hạn chế: mock chưa có sóng lan (11 nút kẹt đồng loạt) và lệch định nghĩa ngập 11 nút / 6 nút, xem `propagation_heatmap_notes.md`. |
 | **`[S2]`** | **Hoàng Cao Sơn** | `29/11` | `20%` | **Chờ kết quả ML:** Xây dựng notebook `03_Traffic_KG_Agent_Demo.ipynb` thử nghiệm Agent gọi tool tìm lộ trình thông minh. |
 | **`[K2]`** | **Nguyễn Duy Khang** | `30/11` | `0%` | **Chờ mô hình:** Tổng hợp bảng so sánh Benchmark toàn diện giữa Baseline ML và ST-GNN trên 2 nhánh dữ liệu (`METR-LA` vs Hàng Xanh). |
 | **`[H2]`** | **Trần Hoàng Hôn** | `01/12` | `0%` | **Chờ PRs:** Họp sync tuần, rà soát chéo chất lượng code, duyệt PRs và đóng gói Báo cáo Tuần 6 (`05_report_slides/Bao_Cao_Tuan_6.docx`). |
@@ -80,7 +81,7 @@ flowchart TD
 | **Trần Hoàng Hôn** *(Trưởng nhóm / PM)* | `26410046` | **`[H1]`** *(✅ ĐÃ XONG)*: Đồ thị 20 nút sạch lỗi; điều phối chung tiến độ | • **`[H2]`** (họp sync, duyệt PRs và xuất báo cáo: chờ `[T2]`, `[K2]`, `[S2]`, `[D1]` nộp trước `30/11`) | **`[H1]` mở khóa đồ thị** cho Trung huấn luyện ST-GNN (`[T2]`). |
 | **Phạm Thành Trung** *(Kỹ sư AI & ST-GNN)* | `26410141` | **`[T1]`** (hoàn tất script chuẩn hóa 2 nhánh dữ liệu sạch: METR-LA + Hàng Xanh đa mức mưa) | • **`[T2]`** (huấn luyện ST-GNN & Ensemble: chờ tập đặc trưng đã chọn lọc từ `[K1]`) | **`[T2]` là nút mở khóa trung tâm** cung cấp vector xác suất kẹt xe cho Sơn (`[S2]`), Duy (`[D1]`) và Khang (`[K2]`). |
 | **Nguyễn Duy Khang** *(Dữ liệu & Benchmark)* | `26410055` | **`[K1]`** *(✅ ĐÃ XONG)*: chốt `selected_features.json` từ kết quả $\chi^2 > 5.99$ | • **`[K2]`** (chờ kết quả thực nghiệm `[T2]` để tổng hợp bảng Benchmark) | **`[K1]` mở khóa** cấu hình đặc trưng cho Trung (`[T2]`). |
-| **Vũ Văn Duy** *(XAI & GIS Heatmap)* | `26410031` | **`[D2]`** *(✅ ĐÃ XONG)*: Phân tích XAI SHAP hoàn tất trong PR #8 | • **`[D1]`** (chờ ma trận xác suất theo thời gian từ `[T2]` để render heatmap lan truyền) | **`[D2]` cung cấp giải thích XAI** cho báo cáo tuần và chương thực nghiệm đồ án. |
+| **Vũ Văn Duy** *(XAI & GIS Heatmap)* | `26410031` | **`[D2]`** *(✅ ĐÃ XONG)*: Phân tích XAI SHAP hoàn tất trong PR #8<br>**`[D1]`** *(✅ ĐÃ XONG)*: Bản đồ nhiệt lan truyền chạy trên xác suất `LightGBM` | • Chạy lại `[D1]` với xác suất ST-GNN khi `[T2]` xong (một lệnh, không cần sửa code) | **`[D2]` cung cấp giải thích XAI** cho báo cáo tuần và chương thực nghiệm đồ án. |
 | **Hoàng Cao Sơn** *(Traffic KG & AI Agent)* | `25730061` | **`[S1]`** (hoàn thiện hàm Dynamic Dijkstra phạt ngập/kẹt trên NetworkX) | • **`[S2]`** (chờ kết quả dự báo của `[T2]` để tích hợp LLM Tool-calling) | **`[S1]` & `[S2]` hoàn thiện AI Agent**, sẵn sàng chạy demo hỏi đáp lộ trình. |
 
 ---
@@ -123,7 +124,7 @@ flowchart TD
 | Mã CV & Hạn | Đầu việc Đồ án | Đầu vào (Inputs) | Chờ người khác hoàn thành? | Sản phẩm bàn giao (Deliverables) |
 | :--- | :--- | :--- | :--- | :--- |
 | **`[D2]`**<br>25/11<br>*(✅ Đã xong)* | Phân tích SHAP TreeExplainer bóc tách định lượng tác động của mưa và triều cường | • Model LightGBM/RF từ `[T3]` Tuần 5<br>• Dữ liệu `mock_hang_xanh_traffic_weather.csv` | **Đã hoàn tất sớm (PR #8 Merged 25/11).** | • Toàn bộ script `shap_analysis.py`, 18 biểu đồ/bảng CSV trong `results/shap/` và báo cáo `shap_analysis_notes.md`. |
-| **`[D1]`**<br>27/11 – 29/11 | Xây dựng bản đồ nhiệt Folium tương tác trực quan hóa lan truyền sóng ùn tắc | • File đồ thị `nodes.csv`, `edges.csv` từ `[H1]`<br>• Vector xác suất kẹt xe $P(y=2)$ theo chuỗi thời gian từ `[T2]` | **Làm khung trước; nhận vector dự báo từ `[T2]`.**<br>*Lưu ý kỹ thuật:* Sử dụng `folium.plugins.TimestampedGeoJson` hoặc heatmap slider để biểu diễn sóng kẹt xe lan truyền qua các mốc 15 phút khi trời mưa lớn. | • Bản đồ tương tác HTML `01_data_sample/hang_xanh_traffic_propagation_heatmap.html`.<br>• Ảnh chụp trực quan đưa vào Báo cáo Tuần 6. |
+| **`[D1]`**<br>27/11 – 29/11<br>*(✅ Đã xong)* | Xây dựng bản đồ nhiệt Folium tương tác trực quan hóa lan truyền sóng ùn tắc | • File đồ thị `nodes.csv`, `edges.csv` từ `[H1]`<br>• Vector xác suất kẹt xe $P(y=2)$ theo chuỗi thời gian từ `[T2]` | **Làm khung trước; nhận vector dự báo từ `[T2]`.**<br>*Lưu ý kỹ thuật:* Sử dụng `folium.plugins.TimestampedGeoJson` hoặc heatmap slider để biểu diễn sóng kẹt xe lan truyền qua các mốc 15 phút khi trời mưa lớn. | • Bản đồ tương tác HTML `01_data_sample/hang_xanh_traffic_propagation_heatmap.html`.<br>• Ảnh chụp trực quan đưa vào Báo cáo Tuần 6. |
 
 ---
 
@@ -147,8 +148,8 @@ flowchart TD
   - [ ] Huấn luyện thành công mô hình đồ thị ST-GNN / GAT trên ma trận kề $A$ 20 nút.
   - [ ] Đạt mục tiêu thiết kế phân loại lớp 2 (kẹt nặng): $\text{Recall} \ge 85\%$ và $\text{F1-Score} \ge 80\%$ tại các mốc $t+15', t+30', t+60'$.
   - [ ] Xuất bảng so sánh Benchmark đối chứng toàn diện `stgnn_vs_baseline_metrics.csv`.
-- [ ] **4. Trực quan hóa GIS Heatmap ([D1]):**
-  - [ ] Bản đồ HTML Folium `hang_xanh_traffic_propagation_heatmap.html` hiển thị động thái lan truyền sóng ùn tắc theo trục thời gian khi mưa lớn.
+- [x] **4. Trực quan hóa GIS Heatmap ([D1]):**
+  - [x] Bản đồ HTML Folium `hang_xanh_traffic_propagation_heatmap.html` hiển thị động thái lan truyền sóng ùn tắc theo trục thời gian khi mưa lớn (✅ `[D1]` 29/11: xác suất tạm từ `LightGBM`, chạy lại khi có ST-GNN `[T2]`; kèm ảnh `hang_xanh_traffic_propagation_frames.png` cho báo cáo).
 - [ ] **5. Đồ thị tri thức & AI Agent ([S1], [S2]):**
   - [ ] Module `dynamic_routing.py` tìm được lộ trình né ngập hiệu quả trên đồ thị 24 nút.
   - [ ] Notebook `03_Traffic_KG_Agent_Demo.ipynb` demo thành công Agent gọi Tool tra cứu đường đi khi trời mưa.
