@@ -33,6 +33,7 @@ import shap
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+from export_p_class2 import SEED, TRAIN_SHARE, split_by_time  # noqa: E402
 from mock_ml_pipeline import (  # noqa: E402
     CATEGORICAL_FEATURES,
     DATA_PATH,
@@ -46,8 +47,6 @@ from shap_smoke_test import unwrap_pipeline  # noqa: E402
 OUTPUT_DIR = HERE / "results" / "shap"
 NODES_PATH = HERE.parent / "01_data_sample" / "nodes.csv"
 TARGET_CLASS = 2
-TRAIN_SHARE = 0.8
-SEED = 31514
 DEFAULT_NODES = (1, 4, 13)
 
 # Nhóm biến để trả lời câu hỏi "mưa, triều đóng góp bao nhiêu so với các yếu tố khác"
@@ -64,15 +63,6 @@ FEATURE_GROUPS = {
                                 "road_type_trunk", "has_twoway_1"],
     "Ngập (flood_prone)": ["flood_prone"],
 }
-
-
-def split_by_time(frame: pd.DataFrame, horizon_steps: int) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """80% mốc thời gian đầu để train, bỏ gap = số bước dự báo để nhãn train không chạm vào phần giải thích."""
-    times = np.array(sorted(frame["timestamp"].unique()))
-    cut = int(len(times) * TRAIN_SHARE)
-    train_times = times[:cut]
-    explain_times = times[cut + horizon_steps:]
-    return frame[frame["timestamp"].isin(train_times)], frame[frame["timestamp"].isin(explain_times)]
 
 
 def class_shap(classifier, X_enc: pd.DataFrame) -> tuple[np.ndarray, float]:
@@ -152,18 +142,33 @@ def pick_storm_timestamp(explain: pd.DataFrame, predicted: np.ndarray) -> pd.Tim
 
 
 def add_flood_prone(frame: pd.DataFrame) -> pd.DataFrame:
-    """Ghép cờ flood_prone (0/1) của [H1] trong nodes.csv vào bảng dữ liệu theo node_id."""
+    """Ghép hoặc chuẩn hóa cờ flood_prone (0/1) của [H1] trong nodes.csv vào bảng dữ liệu theo node_id."""
+    if "flood_prone" in frame.columns:
+        out = frame.copy()
+        out["flood_prone"] = (
+            out["flood_prone"].astype(str).str.strip().str.lower().isin(["true", "1"]).astype(int)
+        )
+        return out
     nodes = pd.read_csv(NODES_PATH, encoding="utf-8-sig")[["node_id", "flood_prone"]]
     nodes["flood_prone"] = nodes["flood_prone"].astype(str).str.strip().str.lower().isin(["true", "1"]).astype(int)
-    return frame.merge(nodes, on="node_id", how="left", validate="many_to_one")
+    merged = frame.merge(nodes, on="node_id", how="left", validate="many_to_one")
+    if merged["flood_prone"].isna().any():
+        missing_nodes = sorted(merged.loc[merged["flood_prone"].isna(), "node_id"].unique().tolist())
+        raise ValueError(f"Không tìm thấy flood_prone trong nodes.csv cho node_id: {missing_nodes}")
+    merged["flood_prone"] = merged["flood_prone"].astype(int)
+    return merged
 
 
 def make_pipeline(classifier, numeric_cols: list[str]):
     """Pipeline của [T3], thay danh sách cột số khi có thêm flood_prone."""
     pipe = _make_pipeline(classifier)
     transformers = list(pipe.named_steps["preprocess"].transformers)
-    name, transformer, _ = transformers[0]
-    transformers[0] = (name, transformer, numeric_cols)
+    for idx, (name, transformer, _) in enumerate(transformers):
+        if name == "numeric":
+            transformers[idx] = (name, transformer, numeric_cols)
+            break
+    else:
+        raise ValueError("Không tìm thấy bước transformer 'numeric' trong pipeline [T3]")
     pipe.set_params(preprocess__transformers=transformers)
     return pipe
 

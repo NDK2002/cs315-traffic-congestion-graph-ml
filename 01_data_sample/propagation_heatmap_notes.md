@@ -42,8 +42,8 @@ Mẫu: `03_models_evaluation/results/p_class2_lightgbm.csv` (học trên 80% m�
 
 ## III. KẾT QUẢ TRÊN MOCK (`LightGBM`, `t+15'`)
 
-* Cơn mưa giả lập `36 mm/h` trong phần dự báo: `07/11 03:45 – 06:30` (theo thời điểm được dự báo).
-* Lúc `04:30` (sau khoảng 1 giờ mưa), **11 nút cùng lúc** chuyển sang `P ≈ 1`: `1, 3, 4, 5, 11, 12, 14, 15, 17, 18, 20`. Đến `06:30` cả 11 nút **cùng lúc** trở về xanh. Dự báo khớp lớp thực tế ở các mốc này.
+* Cơn mưa giả lập `36 mm/h` trong phần kiểm tra diễn ra thực tế lúc `07/11 03:30 – 06:15` (tức các dự báo `t+15'` lập trong cơn mưa có `target_time` nằm trong khoảng `07/11 03:45 – 06:30`; trên ảnh tĩnh hiển thị `mưa(t0)` là lượng mưa tại thời điểm lập dự báo).
+* Lúc `04:30` (sau đúng 1 giờ mưa kể từ `03:30`), **11 nút cùng lúc** chuyển sang `P ≈ 1`: `1, 3, 4, 5, 11, 12, 14, 15, 17, 18, 20`. Đến `06:30` (15 phút sau khi mưa tạnh lúc `06:15`) cả 11 nút **cùng lúc** trở về xanh. Dự báo khớp lớp thực tế ở các mốc này.
 * Các nút `2, 6, 7, 8, 9, 10, 13, 16, 19` giữ xanh suốt cơn mưa.
 
 ---

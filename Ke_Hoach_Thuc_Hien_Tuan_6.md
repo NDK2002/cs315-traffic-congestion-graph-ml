@@ -52,6 +52,7 @@ flowchart TD
     style D2 fill:#d4edda,stroke:#28a745,stroke-width:2px
     style H1 fill:#d4edda,stroke:#28a745,stroke-width:2px
     style K1 fill:#d4edda,stroke:#28a745,stroke-width:2px
+    style D1 fill:#d4edda,stroke:#28a745,stroke-width:2px
 ```
 
 ---

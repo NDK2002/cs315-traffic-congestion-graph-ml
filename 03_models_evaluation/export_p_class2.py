@@ -23,6 +23,7 @@ import argparse
 import pathlib
 import sys
 
+import numpy as np
 import pandas as pd
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -36,30 +37,53 @@ from mock_ml_pipeline import (  # noqa: E402
     _make_models,
     _make_pipeline,
 )
-from shap_analysis import SEED, split_by_time  # noqa: E402
 
 OUTPUT_PATH = HERE / "results" / "p_class2_lightgbm.csv"
 MODEL_NAME = "LightGBM"
 STEP_MINUTES = 15
+TRAIN_SHARE = 0.8
+SEED = 31514
 
 
-def export(data_path: pathlib.Path, output_path: pathlib.Path) -> pd.DataFrame:
+def split_by_time(
+    frame: pd.DataFrame, horizon_steps: int, train_share: float = TRAIN_SHARE
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """80% mốc thời gian đầu để train, bỏ gap = số bước dự báo để nhãn train không chạm vào phần test."""
+    times = np.array(sorted(frame["timestamp"].unique()))
+    cut = int(len(times) * train_share)
+    train_times = times[:cut]
+    test_times = times[cut + horizon_steps:]
+    return frame[frame["timestamp"].isin(train_times)], frame[frame["timestamp"].isin(test_times)]
+
+
+def export(
+    data_path: pathlib.Path,
+    output_path: pathlib.Path,
+    model_name: str = MODEL_NAME,
+) -> pd.DataFrame:
     frame = pd.read_csv(data_path, parse_dates=["timestamp"])
     feature_cols = NUMERIC_FEATURES + CATEGORICAL_FEATURES
-    base_model = _make_models(SEED)[MODEL_NAME]
+    models = _make_models(SEED)
+    if model_name not in models:
+        raise ValueError(f"Model {model_name} không khả dụng. Chọn một trong: {list(models)}")
+    base_model = models[model_name]
     parts = []
     for target, steps in TARGET_OFFSETS.items():
         train, test = split_by_time(frame, steps)
         pipe = _make_pipeline(base_model.__class__(**base_model.get_params()))
         pipe.fit(train[feature_cols], train[target])
         proba = pipe.predict_proba(test[feature_cols])
-        class_idx = list(pipe.classes_).index(2)
+        classes = list(pipe.classes_)
+        if 2 not in classes:
+            raise ValueError(f"Tập huấn luyện của {target} không có lớp 2 (classes={classes})")
+        class_idx = classes.index(2)
+        pred_class = pipe.classes_[proba.argmax(axis=1)]
         parts.append(pd.DataFrame({
             "target_time": test["timestamp"] + pd.Timedelta(minutes=STEP_MINUTES * steps),
             "node_id": test["node_id"].to_numpy(),
             "horizon": target,
             "p_class2": proba[:, class_idx].round(4),
-            "pred_class": pipe.predict(test[feature_cols]),
+            "pred_class": pred_class,
             "true_class": test[target].to_numpy(),
             "rain_mm_h": test["rain_mm_h"].to_numpy(),
         }))
@@ -73,8 +97,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Xuất P(lớp 2) theo thời gian cho bản đồ nhiệt (CS315 - [D1]).")
     parser.add_argument("--data", type=pathlib.Path, default=DATA_PATH)
     parser.add_argument("--output", type=pathlib.Path, default=OUTPUT_PATH)
+    parser.add_argument("--model", default=MODEL_NAME, choices=["LightGBM", "RandomForest"])
     args = parser.parse_args()
-    result = export(args.data, args.output)
+    result = export(args.data, args.output, model_name=args.model)
     summary = result.groupby("horizon").agg(rows=("node_id", "size"), times=("target_time", "nunique"),
                                             p_class2_max=("p_class2", "max"))
     print(summary.to_string())
