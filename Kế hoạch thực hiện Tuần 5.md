@@ -124,11 +124,11 @@ flowchart TD
   - [x] Sửa lỗi `E_35` (`E_38`) và chuẩn hóa `oneway` Nguyễn Gia Trí (`[H1]` xong ngày `24/11/2026`).
   - [ ] Tải và gộp mốc 15 phút cho tập `METR-LA`.
   - [ ] Mở rộng bộ Hàng Xanh bổ sung nhiều mức mưa và biến ngập.
-  - [ ] Cập nhật `feature_dictionary.md` cho biến ngập và 2 nhánh dữ liệu.
-- [ ] **2. Lựa chọn đặc trưng (`[K2]`):**
-  - [ ] Hoàn thiện `02_feature_selection/01_Feature_Selection.ipynb` chạy được trên local và Colab.
-  - [ ] Fit toàn bộ bước có giám sát trong tập `train` từng fold, dùng $\chi^2 > 5.99$ ($df=2$) và giữ biến thời tiết.
-  - [ ] Xuất `selected_features.json` và bảng tổng hợp số chiều; tách riêng nhánh PCA.
+  - [ ] Cập nhật `feature_dictionary.md` cho biến ngập và 2 nhánh dữ liệu. *(Cập nhật 30/11: đã bổ sung `flood_prone` (Mục IV.6) và bảng đối chiếu schema `METR-LA` (Mục VIII). Còn thiếu `flood_water_level_est`, cần chốt công thức cùng `[T2]`.)*
+- [ ] **2. Lựa chọn đặc trưng (`[K2]`):** *(Hoàn thành trong `[K1]` Tuần 6, PR #9; còn chờ chốt mục tiêu giảm 40% số chiều (`feature_dictionary.md` Mục VII.7) và lần chạy trên 2 nhánh khi có dữ liệu `[T1]`.)*
+  - [x] Hoàn thiện `02_feature_selection/01_Feature_Selection.ipynb` chạy được trên local và Colab. *(Đã chạy trọn vẹn trên local; Colab chưa chạy thử.)*
+  - [x] Fit toàn bộ bước có giám sát trong tập `train` từng fold, dùng $\chi^2 > 5.99$ ($df=2$) và giữ biến thời tiết. *(Có smoke test kiểm tra.)*
+  - [x] Xuất `selected_features.json` và bảng tổng hợp số chiều; tách riêng nhánh PCA. *(Tên file thực tế: `results/dimension_summary.csv`. Nhánh PCA giảm 40,6%; tập giữ tên gốc `selected_compact` giảm 15,6%.)*
 - [ ] **3. Huấn luyện Baseline ML (`[T3]`):**
   - [ ] Huấn luyện Random Forest, LightGBM, XGBoost trên 3 mốc $t+15', t+30', t+60'$ với 5-fold `TimeSeriesSplit` có purging.
   - [ ] Hướng tới `Recall >= 85%` và `F1-Score >= 80%` cho lớp 2; lưu model và bảng metric.
