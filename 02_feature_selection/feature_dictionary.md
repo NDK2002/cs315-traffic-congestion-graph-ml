@@ -219,3 +219,54 @@ df = df.sort_values(["timestamp", "node_id"]).reset_index(drop=True)
 | 6 | *(Tuần 6)* Giá trị `flood_prone` cho nhánh `METR-LA` (cao tốc Los Angeles, không có dữ liệu vùng ngập) | **Trung** (`[T1]`) + **Khang** | Gán `0` cho mọi cảm biến. Khi đó cột là hằng số nên pipeline tự loại ($\chi^2 = 0$), và hai nhánh vẫn dùng chung một schema |
 | 7 | *(Tuần 6)* Mục tiêu "giảm ≥ 40% số chiều" (Kế hoạch Tuần 5, `[K2]`) | **Cả nhóm** (`[H2]`) | Trên mock, chỉ nhánh PCA đạt (40,6%); tập giữ tên gốc `selected_compact` giảm 15,6%. Đề xuất báo cáo cả hai con số và **không** ép giảm thêm, vì muốn giảm thêm thì phải bỏ biến mưa/triều (trái Mục VII.3). Chạy lại khi có dữ liệu `[T1]` |
 | 8 | *(Tuần 6)* Cách đọc bảng xếp hạng Mutual Information | **Duy** (`[D2]`) + **Khang** | MI của `tide_level_m`, `humidity_pct`, `temperature_c` bị **thổi phồng** trên mock: các biến này chung cho cả 20 nút tại mỗi mốc, mà chuỗi chỉ dài 232 mốc (~2,4 ngày), nên mang luôn nhịp giờ cao điểm. **Không** dùng hạng MI để kết luận tác động của triều; kết luận dựa trên SHAP và kiểm tra lại với dữ liệu dài hơn |
+| 9 | *(Tuần 6)* Khung giờ cao điểm `time_slot` cho `METR-LA` | **Trung** (`[T1]`) | Giữ nguyên định nghĩa của Hàng Xanh (Mục IV.4) để hai nhánh cùng một quy tắc. `hour_sin`/`hour_cos` vẫn học được nhịp giờ riêng của Los Angeles. Chỉ đổi nếu $\chi^2$ của `time_slot` trên `METR-LA` thấp bất thường |
+| 10 | *(Tuần 6)* Kích thước `metr_la_sample.csv` | **Trung** (`[T1]`) | Bản đầy đủ khoảng `2,4 triệu` dòng (207 cảm biến × 122 ngày × 96 bước), quá nặng cho notebook/Colab. Đề xuất trích **4 tuần liên tục, đủ 207 cảm biến** (~`556.000` dòng), giữ nguyên lưới thời gian để `shift` lag/nhãn không bị gãy |
+
+---
+
+## VIII. ĐỐI CHIẾU SCHEMA NHÁNH `METR-LA` (`[K1]` — bổ sung Tuần 6)
+
+Nhánh `METR-LA` dùng **đúng tên và đúng số cột** của nhánh Hàng Xanh, để chung một pipeline (`01_feature_selection_pipeline.py`, notebook huấn luyện `[T2]`) mà không phải sửa code. Cột nào `METR-LA` không có thông tin thì gán **hằng số**: pipeline sẽ tự loại cột đó (`VarianceThreshold` với cột số, $\chi^2 = 0$ với cột phân loại). Vì vậy danh sách cột bị loại trên nhánh này chính là bằng chứng cho phần đóng góp của dữ liệu thời tiết/ngập ở nhánh Hàng Xanh.
+
+### 1. Nguồn dữ liệu gốc
+
+| Tệp | Nội dung | Dùng để tính |
+| :--- | :--- | :--- |
+| `metr-la.h5` | Bảng vận tốc của **207** cảm biến vòng từ (loop detector) trên cao tốc quận Los Angeles, `01/03/2012 – 30/06/2012`, bước **5 phút**, đơn vị **mph**; giá trị `0` nghĩa là **mất tín hiệu** | `speed_kmh`, lag, nhãn |
+| `adj_mx.pkl` | `sensor_ids`, `sensor_id_to_ind`, ma trận kề có hướng `adj_mx` (`207 × 207`, nhân Gaussian theo khoảng cách đường đi, đã cắt ngưỡng) | `node_id`, nút nguồn, bậc vào/ra, ma trận kề cho ST-GNN |
+| `graph_sensor_locations.csv` | `sensor_id`, `latitude`, `longitude` | `dist_center_m`, tọa độ lấy thời tiết |
+| `Open-Meteo` Historical (`archive-api`) | `precipitation`, `temperature_2m`, `relative_humidity_2m` theo giờ, `timezone=America/Los_Angeles`, lấy tại **tâm** (trung bình tọa độ) 207 cảm biến | Nhóm thời tiết |
+
+### 2. Quy ước chung khác với Hàng Xanh
+
+| Hạng mục | Nhánh Hàng Xanh | Nhánh `METR-LA` |
+| :--- | :--- | :--- |
+| **File đích** | `mock_hang_xanh_traffic_weather.csv` | `01_data_sample/metr_la_sample.csv` (`[T1]`) |
+| **`node_id`** | `1–20` theo `nodes.csv` | `0–206` = chỉ số trong `sensor_id_to_ind` (**đúng thứ tự hàng/cột của `adj_mx`**), lưu thêm cột khóa `sensor_id` (không phải đặc trưng) |
+| **Múi giờ** | `UTC+7`, naive | Giờ địa phương Los Angeles, naive (như file gốc). **Không** đổi sang `UTC+7`, vì `hour_*` và `time_slot` phải theo giờ tại chỗ |
+| **Gộp `5' → 15'`** | — (mock sinh thẳng bước `15'`) | Bỏ giá trị `0` (mất tín hiệu), lấy **trung bình** các bản ghi còn lại trong bước `15'`. Bước không còn bản ghi nào thì **điền tiến** (`ffill`, chỉ dùng quá khứ) tối đa `2` bước (`30'`); khoảng hổng dài hơn thì bỏ các dòng đó |
+| **Ngưỡng nhãn** | `speed_ratio` `0.6 / 0.3` (Mục III) | **Giữ nguyên**: quy tắc dùng tỉ lệ nên áp được cho cao tốc `~100 km/h` |
+
+### 3. Ánh xạ từng cột
+
+| Cột | Cách lấy trên `METR-LA` | Có thông tin? |
+| :--- | :--- | :---: |
+| `speed_kmh` | `mph × 1.609344`, gộp `15'` như Mục VIII.2 | ✅ |
+| `volume_veh` | **Không có** trong `metr-la.h5` → hằng số `0` | ❌ tự loại |
+| `speed_ratio`, `speed_lag1/2/4`, `speed_delta1` | Như Mục IV.1 | ✅ |
+| `upstream_speed_min`, `upstream_congested_cnt` | Nút nguồn `u → v` khi `adj_mx[u, v] > 0` và `u ≠ v` (bỏ đường chéo) | ✅ |
+| `rain_mm_h`, `rain_cum_3h_mm`, `temperature_c`, `humidity_pct` | `Open-Meteo` Historical, ghép `1h → 15'` như Mục VI | ✅ (mưa rất thưa: tháng 3–6 là mùa khô ở Los Angeles) |
+| `rain_level` | Như Mục IV.5 | ✅ (gần như toàn `0`) |
+| `tide_level_m`, `tide_alert` | Không áp dụng (cao tốc nội địa) → hằng số `0` | ❌ tự loại |
+| `hour_sin`, `hour_cos`, `time_slot`, `is_weekend` | Như Mục IV.4, theo giờ địa phương | ✅ |
+| `free_flow_kmh` | Phân vị 85 của `speed_kmh` từng cảm biến, **chỉ trên phần train** (Mục IV.6) | ✅ |
+| `lanes_in_mean`, `maxspeed_in_kmh` | Không có trong bộ dữ liệu → hằng số (`lanes_in_mean = 0`, `maxspeed_in_kmh = 104.6` tức `65 mph`) | ❌ tự loại |
+| `in_degree`, `out_degree` | Số phần tử `> 0` ngoài đường chéo theo cột / theo hàng của `adj_mx` | ✅ |
+| `dist_center_m` | Khoảng cách (m) từ cảm biến tới tâm 207 cảm biến | ✅ |
+| `road_type` | Mọi cảm biến nằm trên cao tốc → gán `trunk` (cấp cao nhất trong danh mục) | ❌ tự loại |
+| `has_twoway` | Cảm biến đo theo từng chiều, đường tách làn → `0` | ❌ tự loại |
+| `flood_prone` | Không có dữ liệu vùng ngập → `0` (Mục VII.6) | ❌ tự loại |
+| `rain_scenario_synthetic` | Không có (dữ liệu đo thật) → `0`; vẫn không phải đặc trưng | — |
+| `y_t15`, `y_t30`, `y_t60` | Như Mục III.2 | ✅ |
+
+**Kỳ vọng khi chạy Feature Selection trên `METR-LA`:** **11/32** cột mã hóa bị loại vì hằng số (`volume_veh`, `tide_level_m`, `tide_alert`, `lanes_in_mean`, `maxspeed_in_kmh`, 4 cột `road_type_*`, `has_twoway_1`, `flood_prone_1`); `rain_*` có thể bị loại do gần như không mưa. Khi đó `METR-LA` trở thành nhánh kiểm chứng **"giao thông + đồ thị"** trên số đo thật, còn phần đóng góp của mưa/triều/ngập chỉ đo được ở nhánh Hàng Xanh. Bảng Benchmark `[K2]` cần trình bày đúng như vậy, tránh so sánh trực tiếp mức quan trọng của biến thời tiết giữa hai nhánh.
