@@ -33,6 +33,7 @@
 ├── Ke_Hoach_Thuc_Hien_Tuan_4.md               # Kế hoạch chi tiết Tuần 4 (11/11 - 17/11/2026)
 ├── Ke_Hoach_Thuc_Hien_Tuan_5.md               # Kế hoạch chi tiết Tuần 5 (18/11 - 24/11/2026)
 ├── Ke_Hoach_Thuc_Hien_Tuan_6.md               # Kế hoạch chi tiết Tuần 6 (25/11 - 01/12/2026)
+├── Ke_Hoach_Thuc_Hien_Tuan_7.md               # Kế hoạch chi tiết Tuần 7 (02/12 - 08/12/2026)
 ├── requirements.txt                           # Thư viện Python 3.10+ (chạy local & Colab)
 ├── .gitignore                                 # Loại trừ môi trường ảo, cache và file tạm
 └── README.md                                  # Tổng quan kho mã nguồn
