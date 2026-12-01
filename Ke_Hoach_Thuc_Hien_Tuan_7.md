@@ -17,7 +17,7 @@ flowchart TD
     subgraph STAGE1["Giai đoạn 1: Hoàn tất dữ liệu, ST-GNN và dựng khung Báo cáo (02/12 - 05/12)"]
         T1["[T1] Trung: Hoàn tất METR-LA 15' và Hàng Xanh đa mức mưa có độ trễ lan (02/12 - 03/12)"]
         T2["[T2] Trung: Huấn luyện ST-GNN / Ensemble và xuất p_class2_stgnn.csv (03/12 - 05/12)"]
-        H1["[H1] Hôn: Dựng khung Báo cáo đồ án 40-50 trang và phân mục 6 chương (02/12 - 04/12)"]
+        H1["[H1] Hôn: Dựng khung Báo cáo đồ án 40-50 trang và phân mục 6 chương (Đã xong)"]
         K1["[K1] Khang: Chạy lại FS nếu đổi dữ liệu và viết Chương 2 báo cáo (02/12 - 05/12)"]
         D1["[D1] Duy: Viết phần phương pháp SHAP/GIS cho Chương 4 báo cáo (02/12 - 05/12)"]
         S1["[S1] Sơn: Viết Chương 1 (tài liệu) và Chương 5 (KG/Agent) + kịch bản demo (02/12 - 05/12)"]
@@ -52,6 +52,8 @@ flowchart TD
     D2 --> H2
     S2 --> H2
     T3 --> H2
+
+    style H1 fill:#d4edda,stroke:#28a745,stroke-width:2px
 ```
 
 ## II. Bảng tiến độ thực tế Tuần 7 (khởi tạo `02/12/2026`)
@@ -60,7 +62,7 @@ flowchart TD
 | :---: | :--- | :---: | :---: | :--- |
 | `[T1]` | Phạm Thành Trung | `03/12` | 50% | **Ưu tiên 1:** đang hoàn thiện `METR-LA` 15 phút và Hàng Xanh đa mức mưa (`5/15/30/50 mm/h`) dùng đúng 6 nút `flood_prone` có độ trễ lan truyền. |
 | `[T2]` | Phạm Thành Trung | `05/12` | 0% | **Ưu tiên 1:** chờ `[T1]`; huấn luyện ST-GNN / Ensemble trong `02_Model_Training.ipynb` và xuất `p_class2_stgnn.csv`. |
-| `[H1]` | Trần Hoàng Hôn | `04/12` | 0% | Làm ngay: dựng khung Báo cáo đồ án chuẩn UIT (6 chương) để các thành viên viết song song. |
+| `[H1]` | Trần Hoàng Hôn | `04/12` | 100% | Đã xong (`02/12`): dựng khung `05_report_slides/Bao_Cao_Do_An_CS315.docx` chuẩn UIT (A4, 6 chương, 25 mục, 13 bảng, 3 hình, TOC tự động, 9 trích dẫn IEEE), `generate_final_report_template.py` và `huong_dan_viet_bao_cao.md`. |
 | `[K1]` | Nguyễn Duy Khang | `05/12` | 0% | Làm ngay Chương 2 báo cáo; chạy lại `01_feature_selection_pipeline.py` ngay khi `[T1]` cập nhật dữ liệu mới. |
 | `[D1]` | Vũ Văn Duy | `05/12` | 0% | Làm ngay phần phương pháp SHAP và bản đồ nhiệt cho Chương 4 báo cáo. |
 | `[S1]` | Hoàng Cao Sơn | `05/12` | 0% | Làm ngay Chương 1 (khảo sát 4 bài báo có DOI) và Chương 5 (Traffic KG, Dynamic Dijkstra, AI Agent) + kịch bản hỏi đáp demo. |
@@ -75,7 +77,7 @@ flowchart TD
 | Thành viên | MSSV | Đầu việc làm ngay từ `02/12` | Đầu việc cần chờ | Cung cấp đầu vào cho |
 | :--- | :---: | :--- | :--- | :--- |
 | Phạm Thành Trung | `26410141` | `[T1]` (chốt `03/12`), chuyển ngay sang `[T2]` (`03/12 - 05/12`) | `[T3]` (viết Chương 3 sau khi có kết quả `[T2]`) | `[T1]` và `[T2]` cấp dữ liệu đa mức mưa và `p_class2_stgnn.csv` cho `[K2]`, `[D2]` và `[S2]`. |
-| Trần Hoàng Hôn | `26410046` | `[H1]` (dựng khung Báo cáo 6 chương, theo sát Issue #13) | `[H2]` (ghép toàn văn báo cáo và chốt repo ngày `07/12 - 08/12`) | `[H1]` cung cấp mẫu Word thống nhất để cả 5 thành viên viết song song. |
+| Trần Hoàng Hôn | `26410046` | `[H1]` (Đã xong `02/12`): khung Báo cáo 6 chương & hướng dẫn viết | `[H2]` (ghép toàn văn báo cáo và chốt repo ngày `07/12 - 08/12`) | `[H1]` cung cấp mẫu Word thống nhất để cả 5 thành viên viết song song. |
 | Nguyễn Duy Khang | `26410055` | `[K1]` (viết Chương 2 báo cáo) | Chạy lại FS theo `[T1]`; `[K2]` chờ `[T2]` để lập bảng Benchmark và viết kết quả Chương 4 | `[K2]` cung cấp bảng đối chứng chính cho Chương 4 và Slide Tuần 8. |
 | Vũ Văn Duy | `26410031` | `[D1]` (viết phương pháp SHAP/GIS cho Chương 4) | `[D2]` chờ `[T1]` (SHAP ngưỡng mưa) và `[T2]` (cập nhật bản đồ nhiệt `--proba`) | `[D2]` cung cấp biểu đồ SHAP ngưỡng mưa và bản đồ nhiệt ST-GNN cho báo cáo và video demo. |
 | Hoàng Cao Sơn | `25730061` | `[S1]` (viết Chương 1 + Chương 5, soạn kịch bản demo) | `[S2]` chờ `[T2]` để chạy lại notebook Agent với `p_class2_stgnn.csv` | `[S1]` và `[S2]` hoàn thiện nội dung Demo và Chương 5 trước Tuần 8. |
@@ -115,7 +117,7 @@ flowchart TD
 
 | Mã CV & Hạn | Nội dung công việc | Đầu vào | Lưu ý kỹ thuật | Sản phẩm bàn giao |
 | :--- | :--- | :--- | :--- | :--- |
-| `[H1]`<br>02/12 - 04/12 | Dựng khung toàn văn Báo cáo đồ án chuẩn UIT (6 chương) và theo sát tiến độ `[T1]`/`[T2]` | Đề cương, Báo cáo Tuần 4-6, Issue #13 | Thống nhất mẫu đánh số bảng, hình, trích dẫn IEEE/APA và quy ước ký hiệu toán học để 5 thành viên viết khớp nhau. | Khung file `05_report_slides/Bao_Cao_Do_An_CS315.docx` và bảng phân mục chương. |
+| `[H1]`<br>02/12 - 04/12<br>(Đã xong) | Dựng khung toàn văn Báo cáo đồ án chuẩn UIT (6 chương) và theo sát tiến độ `[T1]`/`[T2]` | Đề cương, Báo cáo Tuần 4-6, Issue #13 | Đã hoàn thành `02/12`: chuẩn khổ A4, lề `3.5/2.0/2.5/2.5 cm`, `Heading 1/2/3` + TOC tự động, thống nhất ký hiệu, đánh số bảng/hình và trích dẫn IEEE `[1]`-`[9]`. | `05_report_slides/Bao_Cao_Do_An_CS315.docx`, `generate_final_report_template.py`, `huong_dan_viet_bao_cao.md`. |
 | `[H2]`<br>07/12 - 08/12 | Review/merge các PR Tuần 7, chạy kiểm thử toàn repo, ghép Báo cáo đồ án và xuất Báo cáo Tuần 7 | Bản thảo 6 chương và các PR của 4 thành viên | Đảm bảo toàn bộ unit test pass, 3 notebook chạy lại không lỗi, không có link hỏng hay đường dẫn tuyệt đối. Chốt luôn dàn ý 25-30 slide cho Tuần 8. | `05_report_slides/Bao_Cao_Do_An_CS315.docx` (bản thảo đầy đủ 40-50 trang), `Bao_Cao_Tuan_7.docx`, cập nhật bảng tiến độ Excel và dàn ý slide Tuần 8. |
 
 ## V. Tiêu chí hoàn thành Tuần 7 (Hạn `08/12/2026`)
