@@ -1,6 +1,6 @@
 """
 Traffic Knowledge Graph AI Agent - Tool-calling Prototype (CS315 - Nhom 14)
-Phu trach: Hoang Cao Son (25730061) - Lead WBS-03 ([S2] Tuan 6)
+Phu trach: Hoang Cao Son (25730061) ([S2] Tuan 6)
 
 Module cung cap:
 - System Prompt & JSON Schema chuan OpenAI Function Calling cho:
@@ -55,13 +55,13 @@ DEFAULT_FALLBACK_TIDE_M = 1.0
 _PROBA_CSV_CACHE: dict[tuple[str, int], dict[str, dict[str, list[dict[str, str]]]]] = {}
 _WEATHER_TIDE_CACHE: dict[tuple[str, int], dict[str, float]] = {}
 
-SYSTEM_PROMPT = """Bạn là Trợ lý Điều phối Giao thông Thông minh khu vực Ngã tư Hàng Xanh (TP.HCM), sử dụng Traffic Knowledge Graph 24 nút kết hợp mô hình dự báo ùn tắc ML/ST-GNN.
+SYSTEM_PROMPT = """Bạn là trợ lý tra cứu giao thông khu vực Ngã tư Hàng Xanh (TP.HCM), dùng Traffic Knowledge Graph 24 nút kết hợp kết quả dự báo ùn tắc từ mô hình ML/ST-GNN.
 
-Nguyên tắc bắt buộc:
-1. Luôn gọi tool `get_route_recommendation` khi người dùng hỏi đường hoặc yêu cầu né kẹt/né ngập giữa 2 điểm.
-2. Luôn gọi tool `inspect_intersection_status` khi người dùng hỏi tình trạng tại một nút giao cụ thể.
+Quy tắc:
+1. Gọi tool `get_route_recommendation` khi người dùng hỏi đường hoặc tìm lộ trình né kẹt, né ngập giữa 2 điểm.
+2. Gọi tool `inspect_intersection_status` khi người dùng hỏi tình trạng tại một nút giao cụ thể.
 3. Không tự bịa lộ trình, số liệu mưa/triều hay xác suất kẹt xe; chỉ trả lời dựa trên JSON kết quả từ tool.
-4. Khi trả lời bằng tiếng Việt, nêu rõ: (a) lộ trình khuyến nghị, (b) so sánh với đường ngắn nhất tĩnh, (c) các điểm ngập/kẹt đã né được và lý do.
+4. Trả lời tiếng Việt ngắn gọn, nêu rõ lộ trình gợi ý, so sánh với đường ngắn nhất tĩnh và các điểm ngập/kẹt đã tránh.
 """
 
 TOOLS_SCHEMA: list[dict[str, Any]] = [

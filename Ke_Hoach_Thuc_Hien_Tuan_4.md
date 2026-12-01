@@ -1,38 +1,35 @@
-# KẾ HOẠCH THỰC HIỆN ĐỒ ÁN TUẦN 4 (11/11 – 17/11/2026)
-## MÔN: MÁY HỌC NÂNG CAO (`CS315.G12.LT.TTNT`) — NHÓM 14
+# Kế hoạch thực hiện đồ án Tuần 4 (11/11 - 17/11/2026)
 
-> **Khoảng thời gian:** Thứ Tư `11/11/2026` – Thứ Ba `17/11/2026` (Tuần 4 — Fast-track Sprint)  
-> **Tài liệu tham chiếu:** [De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md](./De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md) | [Ke_Hoach_Thuc_Hien_Do_An_May_Hoc_Nang_Cao.xlsx](./Ke_Hoach_Thuc_Hien_Do_An_May_Hoc_Nang_Cao.xlsx) | [README.md](./README.md)  
-> **Phạm vi tài liệu:** Chỉ liệt kê các đầu việc **thuộc Đồ án CS315** của 5 thành viên trong Tuần 4; mỗi đầu việc ghi rõ **Đầu vào (Inputs)**, trạng thái **Chờ người khác hoàn thành**, **Sản phẩm bàn giao** và **lưu ý kỹ thuật** — toàn bộ quy trình tự chủ 100% trong `CS315`, không phụ thuộc môn học khác.  
-> **Quy ước tái sử dụng mã nguồn:** Các file `.py` khởi tạo trong Tuần 4 đóng vai trò module lõi để các notebook Colab Tuần 5–7 (`01_Feature_Selection.ipynb`, `02_Model_Training.ipynb`, `03_Traffic_KG_Agent_Demo.ipynb`) import trực tiếp, tránh trùng lặp code.
+- Học phần: `CS315.G12.LT.TTNT` (Máy học nâng cao), Nhóm 14
+- Thời gian: Thứ Tư `11/11/2026` đến Thứ Ba `17/11/2026` (gộp PR và tổng kết ngày `19/11/2026`)
+- Tài liệu tham chiếu: [De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md](./De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md) | [Ke_Hoach_Thuc_Hien_Do_An_May_Hoc_Nang_Cao.xlsx](./Ke_Hoach_Thuc_Hien_Do_An_May_Hoc_Nang_Cao.xlsx) | [README.md](./README.md)
+- Phạm vi: liệt kê các đầu việc của 5 thành viên trong Tuần 4, ghi rõ đầu vào, phần việc phụ thuộc và sản phẩm bàn giao. Các file `.py` tạo ở Tuần 4 đóng vai trò module chung để các notebook Tuần 5-7 (`01_Feature_Selection.ipynb`, `02_Model_Training.ipynb`, `03_Traffic_KG_Agent_Demo.ipynb`) import lại.
 
----
-
-## I. SƠ ĐỒ PHỤ THUỘC ĐẦU VIỆC (AI LÀM LUÔN – AI CHỜ AI?)
+## I. Sơ đồ phụ thuộc đầu việc
 
 ```mermaid
 flowchart LR
-    subgraph PARALLEL["KHÔNG CẦN CHỜ ĐẦU VIỆC KHÁC (11/11 - 16/11)"]
-        H1["[H1] Hôn: Chốt & Nộp đăng ký Nhóm 14 (11/11 - 12/11)"]
-        H2["[H2] Hôn: Tạo 5 thư mục Repo + requirements.txt (11/11 - 12/11)"]
-        H3["[H3] Hôn: Trích xuất & lọc đồ thị OSMnx Hàng Xanh (12/11 - 13/11)"]
-        T1["[T1] Trung: Kéo mẫu Open-Meteo + chuẩn triều (11/11 - 13/11)"]
-        K1["[K1] Khang: Chốt Data Contract & Feature Dictionary (11/11 - 13/11)"]
-        S1["[S1] Sơn: Khảo sát & xác minh 4 bài báo + Gap (11/11 - 13/11)"]
-        S2["[S2] Sơn: Thiết kế Schema KG + NetworkX mẫu (13/11 - 16/11)"]
+    subgraph PARALLEL["Làm ngay không cần chờ (11/11 - 16/11)"]
+        H1["[H1] Hôn: Chốt và nộp đăng ký Nhóm 14 (11/11 - 12/11)"]
+        H2["[H2] Hôn: Tạo 5 thư mục repo và requirements.txt (11/11 - 12/11)"]
+        H3["[H3] Hôn: Trích xuất và lọc đồ thị OSMnx Hàng Xanh (12/11 - 13/11)"]
+        T1["[T1] Trung: Lấy mẫu Open-Meteo và bảng triều Phú An (11/11 - 13/11)"]
+        K1["[K1] Khang: Chốt quy ước cột và Feature Dictionary (11/11 - 13/11)"]
+        S1["[S1] Sơn: Khảo sát và xác minh 4 bài báo có DOI (11/11 - 13/11)"]
+        S2["[S2] Sơn: Thiết kế Schema KG và mẫu NetworkX (13/11 - 16/11)"]
     end
 
-    subgraph BLOCKED["CẦN CHỜ ĐẦU VIỆC TRƯỚC (13/11 - 16/11)"]
-        H4["[H4] Hôn: Xin Thầy Dũng góp ý đề tài & nguồn data (Tối 13/11)"]
+    subgraph BLOCKED["Chờ đầu việc trước (13/11 - 16/11)"]
+        H4["[H4] Hôn: Xin Thầy Dũng góp ý đề tài và nguồn dữ liệu (Tối 13/11)"]
         D1["[D1] Duy: Bản đồ Folium kiểm tra tọa độ nút (13/11 - 15/11)"]
-        T2["[T2] Trung: Sinh Mock Spatio-Temporal Dataset (13/11 - 14/11)"]
-        K2["[K2] Khang: Dựng & chạy Pipeline Feature Selection (14/11 - 16/11)"]
-        T3["[T3] Trung: Mock ML Pipeline + Recall/F1/PR-AUC (14/11 - 15/11)"]
+        T2["[T2] Trung: Sinh dữ liệu mock không gian - thời gian (13/11 - 14/11)"]
+        K2["[K2] Khang: Dựng và chạy pipeline Feature Selection (14/11 - 16/11)"]
+        T3["[T3] Trung: Mock ML pipeline và đo Recall/F1/PR-AUC (14/11 - 15/11)"]
         D2["[D2] Duy: Smoke-test SHAP trên mô hình mock (16/11)"]
     end
 
-    subgraph SYNC["CHỐT TUẦN 4 (16/11 - 17/11)"]
-        H5["[H5] Hôn (+ cả nhóm): Họp sync, khớp schema & chốt WBS (16/11 - 17/11)"]
+    subgraph SYNC["Chốt Tuần 4 (16/11 - 17/11)"]
+        H5["[H5] Hôn và cả nhóm: Họp chốt schema, review PR và lập báo cáo (16/11 - 17/11)"]
     end
 
     H1 --> H4
@@ -58,81 +55,62 @@ flowchart LR
     S2 --> H5
 ```
 
----
+## II. Bảng phụ thuộc giữa 5 thành viên
 
-## II. MA TRẬN PHỤ THUỘC TỔNG HỢP GIỮA 5 THÀNH VIÊN
-
-| Thành viên | MSSV | Đầu việc làm được NGAY (Không chờ ai) | Đầu việc PHẢI CHỜ người khác | Vai trò mở khóa cho người sau |
+| Thành viên | MSSV | Đầu việc làm ngay | Đầu việc cần chờ | Cung cấp đầu vào cho |
 | :--- | :---: | :--- | :--- | :--- |
-| **Trần Hoàng Hôn** *(Trưởng nhóm / PM)* | `26410046` | `[H2]`, `[H3]` | • `[H1]` (bản nháp trên file lớp đã điền sẵn; chỉ chờ 4 thành viên xác nhận câu chữ 10p trên Zalo + tô màu nền trước khi nộp)<br>• `[H4]` (cần `[H1]` xong trước `13/11`)<br>• `[H5]` (chờ `[K2]`, `[T3]`, `[D1]`, `[D2]`, `[S1]`, `[S2]` vào `16/11–17/11`) | **`[H3]` là nút mở khóa chính của tuần** — hoàn tất trước tối `13/11` để Duy (`[D1]`) và Trung (`[T2]`) có `15–25` nút giao & cạnh đường thật. |
-| **Phạm Thành Trung** *(Kỹ sư AI & ML)* | `26410141` | `[T1]` | • `[T2]` (**chờ `[H3]` của Hôn** + `[K1]` của Khang)<br>• `[T3]` (chờ `[T2]` của chính Trung; chốt xong trước tối `15/11`) | **`[T2]` & `[T3]` mở khóa** cho Khang kiểm thử `[K2]` (`14/11–16/11`) và Duy chạy `[D2]` (`16/11`). |
-| **Nguyễn Duy Khang** *(Dữ liệu & Feature Selection)* | `26410055` | `[K1]` | • `[K2]` (viết khung code ngay được sau `[K1]` & đối chiếu demo Colab của Thầy tối `13/11`; để **chạy kiểm thử** phải **chờ `[T2]` của Trung**) | **`[K1]` mở khóa** quy ước tên cột, quy tắc nội suy `1h -> 15'` và biến phân loại cho `[T2]` của Trung. |
-| **Vũ Văn Duy** *(XAI & GIS Heatmap)* | `26410031` | *(Đọc trước vị trí điểm ngập Bình Thạnh trong khi chờ `[H3]`)* | • `[D1]` (**chờ `[H3]` của Hôn** xuất `nodes.csv` & `edges.csv`)<br>• `[D2]` (**chờ `[T3]` của Trung** xong trước tối `15/11` để chạy ngày `16/11`) | Báo cáo kết quả kiểm tra chéo tọa độ thực địa và xác nhận tương thích `SHAP` trên tên biến gốc tại buổi sync `[H5]`. |
-| **Hoàng Cao Sơn** *(Traffic KG & Agent — Lead `WBS-03`)* | `25730061` | `[S1]`, `[S2]` | **Không cần chờ bất kỳ ai** trong Tuần 4 *(có thể lấy sớm `node_id` từ `[H3]` sau `13/11` nếu đã có, và đối chiếu chốt tại `[H5]`)* | Hoàn thành `[S1]` trước tối `13/11` giúp Hôn trả lời Thầy Dũng sâu hơn ở `[H4]`. |
+| Trần Hoàng Hôn (Trưởng nhóm) | `26410046` | `[H2]`, `[H3]` | `[H1]` (chờ nhóm xác nhận dòng đăng ký), `[H4]` (sau `[H1]`), `[H5]` (sau các đầu việc cuối tuần) | `[H3]` xuất `nodes.csv` và `edges.csv` cho Duy (`[D1]`) và Trung (`[T2]`). |
+| Phạm Thành Trung (Mô hình ML) | `26410141` | `[T1]` | `[T2]` (chờ `[H3]` và `[K1]`), `[T3]` (chờ `[T2]`) | `[T2]` và `[T3]` cấp dữ liệu mock và model mẫu cho Khang (`[K2]`) và Duy (`[D2]`). |
+| Nguyễn Duy Khang (Dữ liệu & FS) | `26410055` | `[K1]` | `[K2]` (viết khung code trước, chạy thử khi `[T2]` xong) | `[K1]` cung cấp quy ước tên cột, quy tắc ghép thời tiết `1h -> 15'` và 3 cột nhãn cho `[T2]`. |
+| Vũ Văn Duy (SHAP & GIS) | `26410031` | Chuẩn bị danh sách điểm ngập Bình Thạnh | `[D1]` (chờ `[H3]`), `[D2]` (chờ `[T3]`) | Báo cáo lỗi đồ thị GIS và xác nhận SHAP giữ tên biến gốc tại buổi họp `[H5]`. |
+| Hoàng Cao Sơn (Traffic KG & Agent) | `25730061` | `[S1]`, `[S2]` | Không cần chờ ai trong Tuần 4 (đối chiếu `node_id` với `[H3]` tại `[H5]`) | `[S1]` tổng hợp 4 bài báo có DOI hỗ trợ phần trao đổi với giảng viên ở `[H4]`. |
 
----
+## III. Kế hoạch chi tiết từng thành viên (11/11 - 17/11/2026)
 
-## III. KẾ HOẠCH CHI TIẾT TỪNG THÀNH VIÊN (11/11 – 17/11/2026)
+### 1. Trần Hoàng Hôn (`26410046`) - Trưởng nhóm và đồ thị giao thông
 
-### 1. Trần Hoàng Hôn (`26410046`) — Trưởng nhóm / PM & Đồ thị giao thông (`Lead WBS-02`)
-*Định mức đồ án CS315 Tuần 4: ~2.5–3.0 giờ (đã tính họp sync/PM; tự chủ hoàn toàn trích xuất đồ thị OSMnx ngay trong repo CS315)*
-
-| Mã CV & Hạn | Đầu việc Đồ án | Đầu vào (Inputs) | Chờ người khác hoàn thành? | Sản phẩm bàn giao (Deliverables) |
+| Mã CV & Hạn | Nội dung công việc | Đầu vào | Trạng thái / Phụ thuộc | Sản phẩm bàn giao |
 | :--- | :--- | :--- | :--- | :--- |
-| **`[H1]`**<br>11/11 – 12/11<br>*(✅ Đã xong)* | Hoàn thiện định dạng, chốt nội dung đăng ký cùng 4 bạn & nộp Nhóm `14` lên thư mục lớp | • Mẫu Cột D & Cột E tại Mục IV.1 của file ngoài repo `Máy học nâng cao/Ke_Hoach_Hoc_Tap_May_Hoc_Nang_Cao.md`<br>• File ngoài repo `Máy học nâng cao/DS_Nhom_CS315.G12.LT.TTNT.xlsx` (hàng `45–49` đã điền sẵn nội dung & merge ô) | **Đã hoàn tất:** Đã đăng ký chính thức Nhóm 14 trên `DS_Nhom_CS315.G12.LT.TTNT.xlsx`. | • Nhóm `14` trên `DS_Nhom_CS315.G12.LT.TTNT.xlsx` đủ Cột D, Cột E, tô màu nền chuẩn và nộp đúng hạn trước `12/11`. |
-| **`[H2]`**<br>11/11 – 12/11<br>*(✅ Đã xong)* | Khởi tạo cấu trúc 5 thư mục Repo & danh sách thư viện chuẩn | • Cấu trúc thư mục Mục VI.4 trong `Ke_Hoach_Hoc_Tap_May_Hoc_Nang_Cao.md`<br>• Danh sách công nghệ trong [README.md](./README.md) | **Đã hoàn tất:** 5 thư mục, `requirements.txt`, `.gitignore` đã commit `a35cd8b` và push lên GitHub. | • 5 thư mục: `01_data_sample/`, `02_feature_selection/`, `03_models_evaluation/`, `04_knowledge_graph_demo/`, `05_report_slides/` + `requirements.txt` (giữ `.py` làm module cho `.ipynb` tuần sau; bổ sung `.gitignore` cho `.venv/`, `.env`, `.ipynb_checkpoints/`). |
-| **`[H3]`**<br>12/11 – 13/11<br>*(✅ Đã xong)* | Trích xuất & lọc gọn đồ thị mạng lưới đường cụm Hàng Xanh bằng `OSMnx` | • Tọa độ tâm Ngã tư Hàng Xanh `(10.8012, 106.7114)` (`dist=1000m`, `network_type='drive'`, `simplify=True`)<br>• 6 trục đường giới hạn tại Mục I.5 của [De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md](./De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md) (XVNT, Đinh Bộ Lĩnh, Bạch Đằng, Điện Biên Phủ, Nguyễn Gia Trí/D2, Ung Văn Khiêm) | **Đã hoàn tất:** Trích xuất 20 nút, 37 cạnh, ma trận kề 20x20 và graphml đã commit `57dc344` và push lên GitHub. | • Script `01_data_sample/extract_hang_xanh_graph.py`<br>• `01_data_sample/nodes.csv` (`15–25` nút có `node_id`, `lat`, `lon`), `edges.csv` (kèm `highway`, `lanes`, `length`, `oneway`), `adjacency_matrix.csv`, `hang_xanh.graphml`. |
-| **`[H4]`**<br>Tối 13/11<br>*(✅ Đã xong)* | Xác lập phương án 2 nhánh nguồn dữ liệu & chuẩn hóa các nguyên tắc kỹ thuật Tuần 5 | • Nội dung đăng ký Nhóm `14` từ `[H1]`<br>• Số liệu nút/cạnh sơ bộ `[H3]` & bảng Research Gap `[S1]` | **Đã hoàn tất tối 13/11:** Nhóm thống nhất lộ trình 2 nhánh dữ liệu: `METR-LA` đối chứng + Hàng Xanh; chuẩn hóa các nguyên tắc kỹ thuật cốt lõi: $\chi^2=5.99$ cho 3 lớp, TimeSeriesSplit có purge và SHAP giữ biến gốc. | • Chốt lộ trình 2 nhánh dữ liệu Tuần 5 và các nguyên tắc kỹ thuật chuẩn hóa, tổng hợp vào Báo cáo Tuần 4. |
-| **`[H5]`**<br>16/11 – 19/11<br>*(✅ Đã xong)* | Điều phối họp sync nhóm, khớp schema/node_id, hợp nhất GitHub & cập nhật tiến độ | • Toàn bộ sản phẩm `[K2]`, `[T3]`, `[D1]`, `[D2]`, `[S1]`, `[S2]`<br>• [Ke_Hoach_Thuc_Hien_Do_An_May_Hoc_Nang_Cao.xlsx](./Ke_Hoach_Thuc_Hien_Do_An_May_Hoc_Nang_Cao.xlsx) & file `Ke_Hoach_Hoc_Tap_May_Hoc_Nang_Cao.xlsx` | **Đã hoàn tất ngày 19/11/2026:** Họp sync nhóm, rà soát chéo chất lượng code, review và merge sạch toàn bộ 7 Pull Request (PR #1 đến PR #7, commit `b76ecb4`) lên nhánh `main` GitHub; hoàn tất Báo cáo Tuần 4 (`05_report_slides/Bao_Cao_Tuan_4.docx`). | • Nhánh `main` GitHub hợp nhất đủ sản phẩm Tuần 4 + xuất file Báo cáo Tuần 4 (`Bao_Cao_Tuan_4.docx`) + cập nhật tiến độ Tuần 4 đạt 100%. |
+| `[H1]`<br>11/11 - 12/11<br>(Đã xong) | Chốt thông tin và nộp đăng ký Nhóm 14 trên file lớp | `DS_Nhom_CS315.G12.LT.TTNT.xlsx` (hàng 45-49) | Đã nộp đăng ký Nhóm 14. | Thông tin Nhóm 14 điền đủ Cột D, Cột E và nộp trước `12/11`. |
+| `[H2]`<br>11/11 - 12/11<br>(Đã xong) | Tạo cấu trúc 5 thư mục repo, `.gitignore` và `requirements.txt` | Danh sách công nghệ trong [README.md](./README.md) | Đã commit `a35cd8b` và push lên GitHub. | 5 thư mục `01_data_sample/` đến `05_report_slides/`, `requirements.txt`, `.gitignore`. |
+| `[H3]`<br>12/11 - 13/11<br>(Đã xong) | Trích xuất và rút gọn đồ thị mạng đường cụm Hàng Xanh bằng `OSMnx` | Tâm Ngã tư Hàng Xanh `(10.8012, 106.7114)`, bán kính `1000m`, 6 trục đường chính | Đã commit `57dc344` (20 nút, 37 cạnh, ma trận kề 20x20). | `01_data_sample/extract_hang_xanh_graph.py`, `nodes.csv`, `edges.csv`, `adjacency_matrix.csv`, `hang_xanh.graphml`. |
+| `[H4]`<br>Tối 13/11<br>(Đã xong) | Thống nhất phương án 2 nhánh dữ liệu và quy chuẩn kỹ thuật Tuần 5 | Nội dung `[H1]`, số liệu `[H3]`, khảo sát `[S1]` | Đã chốt tối `13/11`: dùng `METR-LA` đối chứng + Hàng Xanh mô phỏng; $\chi^2=5.99$, `TimeSeriesSplit` có purge, SHAP giữ biến gốc. | Tổng hợp biên bản chốt phương án vào Báo cáo Tuần 4. |
+| `[H5]`<br>16/11 - 19/11<br>(Đã xong) | Họp nhóm, khớp schema/`node_id`, review PR và lập Báo cáo Tuần 4 | Toàn bộ sản phẩm `[K2]`, `[T3]`, `[D1]`, `[D2]`, `[S1]`, `[S2]` | Đã merge 7 PR (PR #1 đến PR #7, commit `b76ecb4`) ngày `19/11/2026`. | Nhánh `main` gộp đủ bài Tuần 4, `05_report_slides/Bao_Cao_Tuan_4.docx` và cập nhật bảng tiến độ. |
 
----
+### 2. Phạm Thành Trung (`26410141`) - Dữ liệu thời tiết và mô hình ML
 
-### 2. Phạm Thành Trung (`26410141`) — Kỹ sư AI & Mô hình hóa ML
-*Định mức đồ án CS315 Tuần 4: ~2.5–3.0 giờ | Tự chủ thu thập `Open-Meteo` & sinh dữ liệu mock ngay trong CS315, không phụ thuộc môn khác*
-
-| Mã CV & Hạn | Đầu việc Đồ án | Đầu vào (Inputs) | Chờ người khác hoàn thành? | Sản phẩm bàn giao (Deliverables) |
+| Mã CV & Hạn | Nội dung công việc | Đầu vào | Trạng thái / Phụ thuộc | Sản phẩm bàn giao |
 | :--- | :--- | :--- | :--- | :--- |
-| **`[T1]`**<br>11/11 – 13/11 | Trích xuất mẫu chuỗi thời gian thời tiết `Open-Meteo` & chuẩn hóa bảng lịch triều cường Phú An | • Tọa độ Ngã tư Hàng Xanh `(10.8012, 106.7114)`<br>• API công khai `Open-Meteo` (`precipitation`, `relative_humidity_2m`, `temperature_2m` theo giờ)<br>• Bảng lịch mực nước & ngưỡng tham chiếu triều cường trạm Phú An (`tide_level`) theo [De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md](./De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md#L107) | **Không cần chờ ai (Làm ngay).** | **✅ Hoàn tất bổ sung 18/11/2026:** `open_meteo_sample.csv` có 72 mốc giờ địa phương; `phu_an_tide_reference.csv` ghi cực trị triều dự báo 04–07/11 từ bản tin 307/2026, kèm thời điểm và nguồn. Đã đối chiếu ngưỡng báo động trong `feature_dictionary.md`. |
-| **`[T2]`**<br>13/11 – 14/11 | Sinh bộ dữ liệu giả lập không gian-thời gian (`Mock Dataset`) phục vụ chạy thử pipeline | • `01_data_sample/nodes.csv` & `edges.csv` (từ `[H3]`)<br>• `01_data_sample/open_meteo_sample.csv` & `01_data_sample/phu_an_tide_reference.csv` (từ `[T1]`)<br>• `02_feature_selection/feature_dictionary.md` (từ `[K1]`) | **BẮT BUỘC CHỜ:**<br>1. **`[H3]` của Hôn** (lấy `15–25` `node_id`, cạnh kề và thuộc tính đường `highway`/`lanes`/`oneway`).<br>2. **`[K1]` của Khang** (khớp tên cột, quy tắc nội suy thời tiết `1h -> 15'`, biến phân loại *Nominal/Ordinal* và 3 cột nhãn). | **✅ Hoàn tất bổ sung 18/11/2026:** `mock_hang_xanh_traffic_weather.csv` có 4.640 dòng (232 mốc × 20 nút), đầy đủ lag/nhãn, sáu kịch bản mưa stress rải theo các fold; cờ provenance loại khỏi đầu vào mô hình. Giao thông và mưa stress trong mock được ghi rõ là mô phỏng. |
-| **`[T3]`**<br>14/11 – 15/11 *(xong trước tối CN 15/11)* | Xây dựng Mock Pipeline huấn luyện Baseline ML & hàm thẩm định `Recall`/`F1`/`PR-AUC` | • `01_data_sample/mock_hang_xanh_traffic_weather.csv` (từ `[T2]`)<br>• Yêu cầu kỹ thuật Mục I.3 & I.7 trong [De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md](./De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md) (`TimeSeriesSplit`, mục tiêu `Recall >= 85%`, `F1 >= 80%`) | **Chờ `[T2]` của chính Trung** (gián tiếp chờ `[H3]` & `[K1]`).<br>*Lưu ý kỹ thuật:* Chia `TimeSeriesSplit` theo **mốc timestamp duy nhất**, purge `1/2/4` bước theo nhãn `t+15/t+30/t+60`, tính `PR-AUC` OvR lớp `2`, xuất model với tên đặc trưng gốc/one-hot, không PCA để Duy chạy `[D2]`. | **✅ Hoàn tất bổ sung 18/11/2026:** `mock_ml_pipeline.py` đánh giá cả ba horizon bằng 5-fold `TimeSeriesSplit`, lưu Recall/Precision/F1 lớp 2, Macro-F1, Average Precision OvR và confusion matrices; đã xuất Random Forest + LightGBM model t+15 cho SHAP smoke-check. LightGBM đạt Recall/F1 lớp 2 `0.866 / 0.884`, `0.895 / 0.929`, `0.875 / 0.908` tại t+15/t+30/t+60; độ lệch chuẩn Recall cao nên chỉ xem là kiểm tra pipeline trên mock. |
+| `[T1]`<br>11/11 - 13/11<br>(Đã xong) | Lấy mẫu thời tiết `Open-Meteo` và lập bảng triều cường trạm Phú An | Tọa độ `(10.8012, 106.7114)`, Open-Meteo API, Bản tin 307/2026 | Làm ngay không cần chờ. | Hoàn tất `18/11/2026`: `open_meteo_sample.csv` (72 giờ địa phương) và `phu_an_tide_reference.csv` (cực trị triều 04-07/11 kèm nguồn). |
+| `[T2]`<br>13/11 - 14/11<br>(Đã xong) | Sinh bộ dữ liệu mô phỏng không gian - thời gian chạy thử pipeline | `nodes.csv`, `edges.csv` (`[H3]`); thời tiết/triều (`[T1]`); `feature_dictionary.md` (`[K1]`) | Chờ `[H3]` và `[K1]`. | Hoàn tất `18/11/2026`: `mock_hang_xanh_traffic_weather.csv` (4.640 dòng = 232 mốc x 20 nút), đủ lag/nhãn, 6 đợt mưa stress-test và cờ `rain_scenario_synthetic` tách riêng. |
+| `[T3]`<br>14/11 - 15/11<br>(Đã xong) | Dựng mock pipeline huấn luyện Baseline ML và đo `Recall`/`F1`/`PR-AUC` | `mock_hang_xanh_traffic_weather.csv` (`[T2]`) | Chờ `[T2]`. Chia `TimeSeriesSplit` theo mốc thời gian duy nhất, purge 1/2/4 bước, không PCA. | Hoàn tất `18/11/2026`: `mock_ml_pipeline.py` (5-fold CV cho 3 mốc, lưu kết quả và xuất model `y_t15` cho SHAP). LightGBM đạt Recall/F1 lớp 2 là `0.866/0.884`, `0.895/0.929`, `0.875/0.908` (chỉ mang ý nghĩa kiểm tra pipeline trên mock). |
 
----
+### 3. Nguyễn Duy Khang (`26410055`) - Quy ước cột và Feature Selection
 
-### 3. Nguyễn Duy Khang (`26410055`) — Kỹ sư Dữ liệu & Feature Selection
-*Định mức đồ án CS315 Tuần 4: ~2.0–2.5 giờ | Đối chiếu với code demo Colab của Thầy Dũng tối Thứ Sáu `13/11`*
-
-| Mã CV & Hạn | Đầu việc Đồ án | Đầu vào (Inputs) | Chờ người khác hoàn thành? | Sản phẩm bàn giao (Deliverables) |
+| Mã CV & Hạn | Nội dung công việc | Đầu vào | Trạng thái / Phụ thuộc | Sản phẩm bàn giao |
 | :--- | :--- | :--- | :--- | :--- |
-| **`[K1]`**<br>11/11 – 13/11 | Thiết kế Data Contract & Từ điển đặc trưng (`Feature Dictionary`) | • Danh sách biến dự kiến tại Mục V của `Week 2/Tong_Hop_Tuan_2_May_Hoc_Nang_Cao.md` & Nội dung 2 trong [De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md](./De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md#L126-L129)<br>• Trường thời tiết `[T1]` + thuộc tính đường từ `[H3]` | **Không cần chờ ai xong code (Làm ngay)** — nhắn chốt nhanh `node_id`/thuộc tính cạnh với Hôn và tên biến thời tiết với Trung.<br>*Bắt buộc chốt rõ:* Quy tắc nội suy `Open-Meteo` (`1h -> 15'`), biến `tide_level`, biến *Ordinal* (`time_slot`, `rain_level`), biến *Nominal* (`road_type`, `oneway`) và tên nhãn `y_t15`, `y_t30`, `y_t60`. | • `02_feature_selection/feature_dictionary.md` (bảng schema cột, kiểu dữ liệu, đơn vị, quy tắc phân tách biến số / *Ordinal* / *Nominal* và kỹ thuật lọc tương ứng). |
-| **`[K2]`**<br>14/11 – 16/11 | Xây dựng module Feature Selection 2 nhánh + nhánh đối chứng PCA & kiểm thử trên mock dataset | • `02_feature_selection/feature_dictionary.md` (từ `[K1]`)<br>• `01_data_sample/mock_hang_xanh_traffic_weather.csv` (từ `[T2]`)<br>• Notebook demo Feature Selection của Thầy Dũng tối `13/11` | **Viết khung code sau `[K1]` (cập nhật theo demo `13/11` của Thầy); CHẠY KIỂM THỬ phải chờ `[T2]` của Trung.**<br>*Lưu ý kỹ thuật:* (1) Không ép `PCA` vào đầu ra chính của mô hình cây/`SHAP`, chỉ tách `PCA` thành nhánh thử nghiệm/đối chứng riêng; (2) Với nhãn **3 lớp**, ngưỡng tới hạn $\chi^2$ ($\alpha=0.05, df=2$) là **`5.99`** (không dùng `3.84`); (3) `Pearson` chỉ tính trên biến số và cảnh báo không lọc cứng làm mất biến mưa/triều phi tuyến; (4) `fit` các bước có giám sát chỉ trên tập `train` của fold để tránh `Data Leakage`. | • Script `02_feature_selection/01_feature_selection_pipeline.py` gồm: nhánh số (`VarianceThreshold` + `Pearson r` tham khảo), nhánh phân loại (`OrdinalEncoder` / `OneHotEncoder` + $\chi^2 > 5.99$), hàm `fit` theo từng fold `train`, và nhánh đối chứng `PCA` tách riêng. |
+| `[K1]`<br>11/11 - 13/11<br>(Đã xong) | Soạn quy ước cột dữ liệu và từ điển đặc trưng (`feature_dictionary.md`) | Danh sách biến trong Đề cương, trường thời tiết `[T1]`, thuộc tính đường `[H3]` | Làm ngay, thống nhất tên cột với Hôn và Trung. | `02_feature_selection/feature_dictionary.md` (PR #1): schema cột, quy tắc ghép `1h -> 15'` theo quá khứ, phân loại biến số / Ordinal / Nominal và 3 nhãn. |
+| `[K2]`<br>14/11 - 16/11<br>(Đã xong) | Viết module lọc đặc trưng 2 nhánh + nhánh PCA đối chứng và chạy thử trên mock | `feature_dictionary.md` (`[K1]`), mock dataset (`[T2]`) | Viết khung trước, chạy thử khi `[T2]` xong. Fit trong từng fold train, dùng ngưỡng $\chi^2 > 5.99$ ($df=2$), tách riêng PCA. | `02_feature_selection/01_feature_selection_pipeline.py` và kết quả tại `02_feature_selection/results/` (PR #3). |
 
----
+### 4. Vũ Văn Duy (`26410031`) - Bản đồ GIS và SHAP
 
-### 4. Vũ Văn Duy (`26410031`) — Kỹ sư Giải thích XAI & GIS Heatmap
-*Định mức đồ án CS315 Tuần 4: ~2.0–2.5 giờ*
-
-| Mã CV & Hạn | Đầu việc Đồ án | Đầu vào (Inputs) | Chờ người khác hoàn thành? | Sản phẩm bàn giao (Deliverables) |
+| Mã CV & Hạn | Nội dung công việc | Đầu vào | Trạng thái / Phụ thuộc | Sản phẩm bàn giao |
 | :--- | :--- | :--- | :--- | :--- |
-| **`[D1]`**<br>13/11 – 15/11<br>*(✅ Đã xong)* | Dựng bản đồ GIS (`Folium`) kiểm tra tọa độ nút thực địa & điểm ngập | • `01_data_sample/nodes.csv` & `edges.csv` (từ `[H3]`)<br>• Danh sách điểm trũng dễ ngập Bình Thạnh (Đinh Bộ Lĩnh, XVNT đoạn gần cầu Bình Triệu, Ung Văn Khiêm) từ Mục I.1 & I.5 của [De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md](./De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md) | **Đã hoàn tất:** Kiểm 20 nút, 37 cạnh: tọa độ khớp `20/20`, chiều dài cạnh hợp lệ `37/37`; 9 cạnh một chiều đối chiếu OSM, nghi lỗi `E_35` (thiếu cạnh `20 → 17`) và cờ `oneway` Nguyễn Gia Trí không nhất quán, chuyển `[H3]` xử lý (chi tiết tại `01_data_sample/gis_check_notes.md`). | • Script `01_data_sample/build_gis_check_map.py`<br>• Bản đồ `01_data_sample/hang_xanh_gis_check.html` + ghi chú nút lệch tọa độ, điểm ngập hoặc sai chiều đường một chiều. |
-| **`[D2]`**<br>16/11<br>*(✅ Đã xong)* | Chạy thử nghiệm tương thích `SHAP TreeExplainer` trên mô hình mock | • Model baseline mock (dùng đặc trưng gốc, không qua PCA) & tập dữ liệu mẫu từ `[T3]` | **BẮT BUỘC CHỜ `[T3]` của Trung** (chốt xong trước tối `15/11`).<br>**Đã hoàn tất (19/11):** `03_models_evaluation/shap_smoke_test.py` chạy thông `TreeExplainer` trên 2 model `y_t15` của `[T3]` (`RandomForest`, `LightGBM`, dạng sklearn `Pipeline` — script tự tách One-Hot + classifier), giữ đủ `31/31` tên biến gốc theo `feature_dictionary.md`, `shap 0.49.1` thỏa `>=0.46.0`. Lưu ý: SHAP `RandomForest` theo xác suất, `LightGBM` theo log-odds, chỉ so thứ hạng biến trong từng model. | • Script/hàm kiểm tra `shap.TreeExplainer` chạy thông trên tên biến gốc (lượng mưa, nút nguồn, giờ cao điểm...) + xác nhận phiên bản `shap` tương thích trong `requirements.txt`. |
+| `[D1]`<br>13/11 - 15/11<br>(Đã xong) | Dựng bản đồ GIS (`Folium`) kiểm tra tọa độ nút và chiều đường | `nodes.csv`, `edges.csv` (`[H3]`) và danh sách điểm ngập Bình Thạnh | Đã kiểm 20 nút, 37 cạnh: khớp tọa độ `20/20`, báo lỗi thiếu cạnh `20 -> 17` (`E_35`) và cờ `oneway` Nguyễn Gia Trí trong `gis_check_notes.md`. | `01_data_sample/build_gis_check_map.py`, `hang_xanh_gis_check.html`, `gis_check_notes.md` (PR #4). |
+| `[D2]`<br>16/11<br>(Đã xong) | Chạy smoke-test `SHAP TreeExplainer` trên model mock | Model `y_t15` (Random Forest, LightGBM) và mock data từ `[T3]` | Hoàn tất `19/11`: chạy được trên sklearn `Pipeline`, giữ đủ `31/31` tên biến gốc với `shap 0.49.1`. | `03_models_evaluation/shap_smoke_test.py` (PR #6). |
 
----
+### 5. Hoàng Cao Sơn (`25730061`) - Tài liệu khảo sát và Traffic KG
 
-### 5. Hoàng Cao Sơn (`25730061`) — Kỹ sư Đồ thị tri thức (`GraphRAG`) & AI Agent *(Lead `WBS-03`)*
-*Định mức đồ án CS315 Tuần 4: ~2.0–2.5 giờ — Luồng Traffic KG & Literature Survey chạy song song độc lập*
-
-| Mã CV & Hạn | Đầu việc Đồ án | Đầu vào (Inputs) | Chờ người khác hoàn thành? | Sản phẩm bàn giao (Deliverables) |
+| Mã CV & Hạn | Nội dung công việc | Đầu vào | Trạng thái / Phụ thuộc | Sản phẩm bàn giao |
 | :--- | :--- | :--- | :--- | :--- |
-| **`[S1]`**<br>11/11 – 13/11 | Khảo sát, **xác minh nguồn gốc** 4 công trình liên quan & tổng hợp bảng `Research Gap` | • 4 hướng tài liệu gợi ý tại Mục I.1 của [De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md](./De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md#L46-L52) (STGCN, Multi-modal GAT thời tiết khắc nghiệt, nghiên cứu ngập TP.HCM, nghiên cứu Traffic KG) | **Không cần chờ bất kỳ ai (Làm ngay từ `11/11`).**<br>*Lưu ý:* Trong Đề cương, 4 mục này mới ở dạng tên/tạp chí tóm tắt và chưa có tên tác giả hay DOI; cần tra cứu lại **chính xác tên bài báo, tác giả, năm và hội nghị/tạp chí gốc** trước khi trích dẫn. Nên xong trước 18h30 `13/11` để hỗ trợ Hôn tại `[H4]`. | • `05_report_slides/literature_survey_notes.md` (trích dẫn chuẩn tác giả/năm/venue + bảng so sánh: Phương pháp – Dữ liệu – Khoảng trống nghiên cứu). |
-| **`[S2]`**<br>13/11 – 16/11 | Thiết kế Schema *Traffic Knowledge Graph* & Prototype truy vấn `NetworkX` | • Kịch bản mục tiêu Nội dung 5 trong [De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md](./De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md#L138-L141)<br>• 6 tuyến đường cụm Hàng Xanh *(tùy chọn lấy sớm `node_id` từ `[H3]` sau `13/11`)* | **Không cần chờ dữ liệu giao thông hay kết quả model ML** để thiết kế Ontology và chạy prototype `6–7` nút mẫu.<br>*Chỉ đối chiếu khớp quy ước `node_id` cuối cùng với Hôn tại buổi sync `[H5]` (`16/11–17/11`).* | • `04_knowledge_graph_demo/traffic_kg_schema.md`<br>• `04_knowledge_graph_demo/traffic_kg_schema.py` chạy truy vấn mẫu gợi ý lộ trình né kẹt khi mưa $>30\text{ mm/h}$ (làm nền cho `03_Traffic_KG_Agent_Demo.ipynb`). |
+| `[S1]`<br>11/11 - 13/11<br>(Đã xong) | Khảo sát và xác minh 4 bài báo gốc (2022-2024) có DOI | 4 hướng nghiên cứu chính của đề tài | Làm ngay không cần chờ ai. | `05_report_slides/literature_survey_notes.md` (PR #5): 4 bài báo có tác giả/năm/DOI và bảng so sánh hạn chế. |
+| `[S2]`<br>13/11 - 16/11<br>(Đã xong) | Thiết kế Schema Traffic Knowledge Graph và chạy thử trên `NetworkX` | 6 tuyến đường Hàng Xanh và `nodes.csv`/`edges.csv` | Khớp `node_id` với `[H3]` tại buổi họp `[H5]`. | `04_knowledge_graph_demo/traffic_kg_schema.md`, `traffic_kg_schema.py` (PR #5). |
 
----
+## IV. Tiêu chí hoàn thành Tuần 4 (Hạn `17/11/2026`, chốt ngày `19/11/2026`)
 
-## IV. CHECKLIST NGHIỆM THU TUẦN 4 (`DEFINITION OF DONE` — HẠN `17/11/2026`, NGHIỆM THU HOÀN TẤT `19/11/2026`)
-
-- [x] **Đăng ký đề tài ([H1]):** Nhóm `14` đã hoàn tất đăng ký chính thức trên `DS_Nhom_CS315.G12.LT.TTNT.xlsx` (đủ 5 thành viên, tên đề tài chuẩn và mô tả bài toán 6 phần theo Phương án B).
-- [x] **Xác lập phương án dữ liệu & chuẩn kỹ thuật ([H4]):** Thống nhất lộ trình 2 nhánh dữ liệu Tuần 5: `METR-LA` đối chứng + Hàng Xanh, chuẩn hóa nguyên tắc $\chi^2=5.99$, TimeSeriesSplit có purge và SHAP giữ biến gốc (tổng hợp trong Báo cáo Tuần 4).
-- [x] **Cấu trúc đồ thị & GIS ([H3], [D1]):** Đã xuất đủ `nodes.csv` (20 nút), `edges.csv` (37 cạnh), `adjacency_matrix.csv`, `hang_xanh.graphml` (✅ `[H3]`); đã kiểm chứng tọa độ & chiều đường trên `hang_xanh_gis_check.html` (✅ `[D1]`, còn 2 nghi vấn chuyển `[H3]` trong `gis_check_notes.md`).
-- [x] **Tiền xử lý & Mock ML (`[K1]`, `[K2]`, `[T1]–[T3]`, `[D2]`):** Hoàn tất toàn bộ ngày 19/11/2026: `[T1]–[T3]` của Trung hoàn tất bổ sung ngày `18/11/2026` (TimeSeriesSplit theo `unique timestamp` và purge theo chân trời dự báo); `[K1]` (Feature Dictionary, PR #1) và `[K2]` (pipeline Feature Selection 2 nhánh + nhánh đối chứng PCA, đã chạy trên mock dataset, kết quả tại `02_feature_selection/results/`, PR #3) của Khang đã hoàn tất; `[D2]` của Duy đã chạy thông `shap.TreeExplainer` trên model `[T3]` với đủ 31/31 tên biến gốc (PR #6).
-- [x] **Đồ thị tri thức & Tài liệu (`[S1]`, `[S2]`):** Hoàn thành `literature_survey_notes.md` với trích dẫn gốc đã kiểm chứng (PR #5) và prototype *Traffic Knowledge Graph* trên `NetworkX` (`traffic_kg_schema.py`) trả lời được kịch bản cảnh báo lộ trình khi mưa lớn.
-- [x] **Đồng bộ cuối tuần (`[H5]`):** Cả 5 thành viên họp sync, hợp nhất sạch toàn bộ 7 Pull Request lên nhánh `main` GitHub (PR #1 đến PR #7, commit `b76ecb4`, không có link hỏng) và xuất file Báo cáo Tuần 4 hoàn chỉnh `05_report_slides/Bao_Cao_Tuan_4.docx`.
+- [x] Đăng ký đề tài (`[H1]`): Nhóm 14 đã nộp thông tin đầy đủ trên `DS_Nhom_CS315.G12.LT.TTNT.xlsx`.
+- [x] Chốt phương án dữ liệu và quy chuẩn (`[H4]`): dùng 2 nhánh `METR-LA` + Hàng Xanh, ngưỡng $\chi^2=5.99$, `TimeSeriesSplit` có purge và SHAP giữ biến gốc.
+- [x] Đồ thị và GIS (`[H3]`, `[D1]`): đã xuất `nodes.csv` (20 nút), `edges.csv` (37 cạnh), `adjacency_matrix.csv`, `hang_xanh.graphml` và đối chiếu thực địa trên `hang_xanh_gis_check.html` (ghi nhận 2 lỗi cần sửa sang Tuần 5).
+- [x] Tiền xử lý, lọc đặc trưng, mock ML và SHAP (`[K1]`, `[K2]`, `[T1]`-`[T3]`, `[D2]`): hoàn tất toàn bộ ngày `19/11/2026` (PR #1, #2, #3, #6).
+- [x] Tài liệu khảo sát và Traffic KG (`[S1]`, `[S2]`): xong `literature_survey_notes.md` và `traffic_kg_schema.py` (PR #5).
+- [x] Đồng bộ cuối tuần (`[H5]`): merge đủ 7 PR (PR #1 đến PR #7, commit `b76ecb4`) và xuất `05_report_slides/Bao_Cao_Tuan_4.docx`.

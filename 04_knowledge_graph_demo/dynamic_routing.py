@@ -1,6 +1,6 @@
 """
 Dynamic Dijkstra Routing Engine on Traffic Knowledge Graph (CS315 - Nhom 14)
-Phu trach: Hoang Cao Son (25730061) - Lead WBS-03 ([S1] Tuan 6)
+Phu trach: Hoang Cao Son (25730061) ([S1] Tuan 6)
 
 Thuat toan Dynamic Dijkstra tinh trong so canh dong theo cong thuc:
     w(u, v) = length_m * (1 + alpha * P(congestion_v) + beta * flood_indicator(u, v))
@@ -360,7 +360,7 @@ def _build_reason(
 
     header = (
         f"Trong điều kiện mưa {rain_mm_h:.1f} mm/h, triều {tide_level_m:.2f} m, "
-        "hệ thống chuyển hướng khỏi lộ trình ngắn nhất tĩnh để tối ưu thông thoáng"
+        "hệ thống chuyển hướng khỏi lộ trình ngắn nhất tĩnh để tránh kẹt và ngập"
     )
     details: list[str] = []
     if avoided_floods:

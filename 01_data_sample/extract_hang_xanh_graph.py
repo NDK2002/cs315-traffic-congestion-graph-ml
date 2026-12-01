@@ -6,7 +6,7 @@ Quy trình:
 3. Chiếu sang hệ tọa độ mét (UTM), gộp các nút gần nhau tại vòng xoay/nút giao lớn (`consolidate_intersections`) và hợp nhất cặp làn đối chiều phân cách trên đại lộ.
 4. Rút gọn các nút chia đoạn ngắn trên cùng một tuyến đường, loại bỏ cạnh song song trùng hướng, gán `node_id` (`HX_01`..`HX_N`) theo khoảng cách từ tâm Hàng Xanh.
 5. Hiệu chỉnh & làm giàu thuộc tính kỹ thuật Tuần 5 ([H1]):
-   - Bổ sung cạnh ngược đối xứng 20 -> 17 (đối xứng E_35) giải quyết triệt để nút cụt HX_20.
+   - Bổ sung cạnh ngược đối xứng 20 -> 17 (đối xứng E_35) để xử lý nút cụt HX_20.
    - Đồng nhất cờ oneway=False cho cả hai chiều đường Nguyễn Gia Trí (E_26, E_32).
    - Tích hợp cờ flood_prone (bool) cho các nút và cạnh thuộc 3 vùng trũng ngập (Đinh Bộ Lĩnh, Ung Văn Khiêm, Cầu Sơn / XVNT).
 6. Xuất `nodes.csv`, `edges.csv`, `adjacency_matrix.csv` và `hang_xanh.graphml` trong `01_data_sample/`.
@@ -395,7 +395,7 @@ def curate_and_enrich_graph(
         reverse_data.pop("geometry", None)
         G_final.add_edge(20, 17, **reverse_data)
 
-    # 2. Chuẩn hóa cờ oneway cho trục Nguyễn Gia Trí (đường 2 chiều thông suốt)
+    # 2. Chuẩn hóa cờ oneway cho trục Nguyễn Gia Trí (đường 2 chiều)
     for u, v, k, d in G_final.edges(keys=True, data=True):
         if "Nguyễn Gia Trí" in str(d.get("name", "")):
             d["oneway"] = False

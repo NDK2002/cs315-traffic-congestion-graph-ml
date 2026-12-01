@@ -1,6 +1,6 @@
 """
 Traffic Knowledge Graph Schema & Prototype (CS315 - Nhom 14)
-Phu trach: Hoang Cao Son (25730061) - Lead WBS-03
+Phu trach: Hoang Cao Son (25730061)
 
 Module dung do thi tri thuc (NetworkX MultiDiGraph) cho cum giao thong Hang Xanh
 tu nodes.csv (HX_01..HX_20) va edges.csv (E_01..E_38), mo hinh hoa diem ngap

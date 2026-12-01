@@ -1,8 +1,8 @@
-# DATA CONTRACT & TỪ ĐIỂN ĐẶC TRƯNG (`FEATURE DICTIONARY`) — `[K1]`
+# Quy ước dữ liệu và từ điển đặc trưng (`Feature Dictionary`, `[K1]`)
 
-> **Phụ trách:** Nguyễn Duy Khang (`26410055`) · **Trạng thái:** Bản nháp v0.1 (16/11/2026) — Trung đã chốt tên cột thời tiết và đối chiếu ngưỡng triều ngày 18/11/2026
-> **Người dùng tài liệu:** Trung (`[T2]` sinh mock, `[T3]` mock ML pipeline) · Khang (`[K2]` Feature Selection) · Duy (`[D2]` SHAP trên tên biến gốc)
-> **Nguồn đầu vào:** [`01_data_sample/nodes.csv`](../01_data_sample/nodes.csv), [`01_data_sample/edges.csv`](../01_data_sample/edges.csv) (`[H3]`) · `open_meteo_sample.csv`, `phu_an_tide_reference.csv` (`[T1]`) · Nội dung 2 trong [Đề cương](../De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md#L126-L129)
+- Phụ trách: Nguyễn Duy Khang (`26410055`), bản v0.1 (`16/11/2026`, cập nhật tên cột thời tiết và ngưỡng triều ngày `18/11/2026`)
+- Người sử dụng: Trung (`[T2]` sinh mock, `[T3]` ML pipeline), Khang (`[K2]` Feature Selection), Duy (`[D2]` SHAP trên tên biến gốc)
+- Nguồn đầu vào: [`01_data_sample/nodes.csv`](../01_data_sample/nodes.csv), [`01_data_sample/edges.csv`](../01_data_sample/edges.csv) (`[H3]`), `open_meteo_sample.csv`, `phu_an_tide_reference.csv` (`[T1]`) và Nội dung 2 trong [Đề cương](../De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md)
 
 ---
 
@@ -12,7 +12,7 @@
 | :--- | :--- |
 | **File đích (mock)** | `01_data_sample/mock_hang_xanh_traffic_weather.csv` |
 | **Đơn vị 1 dòng (grain)** | 1 cặp (`timestamp`, `node_id`) = trạng thái của 1 nút giao trong 1 bước `15'` |
-| **Khóa chính** | (`timestamp`, `node_id`) — không trùng lặp |
+| **Khóa chính** | (`timestamp`, `node_id`), không trùng lặp |
 | **Lưới thời gian** | Đủ **mọi** nút × **mọi** bước `15'` liên tục, không thiếu bước (các phép `shift` lag/nhãn dựa trên giả định này) |
 | **Thứ tự dòng** | Sắp theo `timestamp` rồi `node_id` tăng dần |
 | **Múi giờ** | Giờ địa phương `UTC+7`, lưu dạng *naive* `YYYY-MM-DD HH:MM:SS` (không ghi hậu tố múi giờ) |
@@ -73,7 +73,7 @@ Cột **Nhánh lọc** cho biết đặc trưng đi vào nhánh nào của pipel
 | :--- | :--- | :--- | :--- | :---: |
 | `speed_kmh` | float | km/h | Vận tốc trung bình tại nút `v` trong bước `t` (Hàng Xanh: mô phỏng; `METR-LA`: đo thật) | SỐ |
 | `volume_veh` | int | xe/15' | Lưu lượng xe qua nút trong bước `t` | SỐ |
-| `speed_ratio` | float | — | `speed_kmh / free_flow_kmh` (Mục III.1) | SỐ |
+| `speed_ratio` | float | - | `speed_kmh / free_flow_kmh` (Mục III.1) | SỐ |
 | `speed_lag1` | float | km/h | `speed_kmh` tại `t − 15'` | SỐ |
 | `speed_lag2` | float | km/h | `speed_kmh` tại `t − 30'` | SỐ |
 | `speed_lag4` | float | km/h | `speed_kmh` tại `t − 60'` | SỐ |
@@ -143,7 +143,7 @@ Cột **Nhánh lọc** cho biết đặc trưng đi vào nhánh nào của pipel
 | Nhánh | Cột | Mã hóa | Kỹ thuật lọc | Ngưỡng |
 | :--- | :--- | :--- | :--- | :--- |
 | **SỐ** | 22 cột đánh dấu SỐ | `MinMaxScaler` (chỉ để lọc phương sai) | `VarianceThreshold` | `0.01` trên dữ liệu đã MinMax |
-| | | — | `Pearson r` **chỉ để tham khảo**: (a) tương quan với từng nhãn; (b) cặp đặc trưng có `\|r\| ≥ 0.9` được gắn cờ dư thừa | **Không lọc cứng** (xem Mục VII.3) |
+| | | - | `Pearson r` **chỉ để tham khảo**: (a) tương quan với từng nhãn; (b) cặp đặc trưng có `\|r\| ≥ 0.9` được gắn cờ dư thừa | **Không lọc cứng** (xem Mục VII.3) |
 | **ORD** | `time_slot`, `rain_level`, `tide_alert` | Đã là số nguyên có thứ tự (`OrdinalEncoder` với `categories` cố định) | $\chi^2$ với từng nhãn | Giữ nếu $\chi^2 > 5.99$ ($\alpha = 0.05$, $df = 3 - 1 = 2$) |
 | **NOM** | `road_type`, `is_weekend`, `has_twoway`, `flood_prone` | `OneHotEncoder(handle_unknown="ignore", drop="if_binary")` | $\chi^2$ với từng nhãn, tính trên từng cột dummy | Giữ nếu $\chi^2 > 5.99$ |
 | **PCA (đối chứng)** | Các cột SỐ còn lại sau `VarianceThreshold` | `StandardScaler` | `PCA` giữ `95%` phương sai | **Nhánh riêng**, chỉ để so sánh. **Không** đưa vào mô hình cây chính hay SHAP |

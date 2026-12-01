@@ -209,9 +209,9 @@ def run(model_name: str, nodes: list[int], data_path: pathlib.Path, out_dir: pat
 
         horizon = f"t+{15 * steps}'"
         save_summary(values, X_enc, out_dir / f"summary_{tag}_{target}.png",
-                     f"{model_name} — SHAP lớp 2 (kẹt nặng), dự báo {horizon}")
+                     f"{model_name} - SHAP lớp 2 (kẹt nặng), dự báo {horizon}")
         save_dependence(values, X_enc, out_dir / f"dependence_rain_tide_{tag}_{target}.png",
-                        f"{model_name} — ảnh hưởng của mưa và triều tới lớp 2, dự báo {horizon}")
+                        f"{model_name} - ảnh hưởng của mưa và triều tới lớp 2, dự báo {horizon}")
 
         storm_time = pick_storm_timestamp(explain, predicted)
         for node in nodes:
@@ -222,7 +222,7 @@ def run(model_name: str, nodes: list[int], data_path: pathlib.Path, out_dir: pat
                 continue
             i = int(pos[0])
             save_force(base, values[i], X_enc.iloc[i], out_dir / f"force_{tag}_{target}_node{node:02d}.png",
-                       f"HX_{node:02d} lúc {storm_time:%d/%m %H:%M} (mưa lớn giả lập) — "
+                       f"HX_{node:02d} lúc {storm_time:%d/%m %H:%M} (mưa lớn giả lập) - "
                        f"dự báo {horizon}: lớp {predicted[i]}, thực tế: lớp {explain[target].iloc[i]}")
 
         print(f"\n[{target}] train {train['timestamp'].nunique()} mốc | giải thích {explain['timestamp'].nunique()} mốc "

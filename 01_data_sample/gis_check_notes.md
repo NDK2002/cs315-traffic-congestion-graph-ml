@@ -1,8 +1,8 @@
-# GHI CHÚ KIỂM TRA TỌA ĐỘ & CHIỀU ĐƯỜNG CỤM HÀNG XANH — `[D1]`
+# Ghi chú kiểm tra tọa độ và chiều đường cụm Hàng Xanh (`[D1]`)
 
-> **Phụ trách:** Vũ Văn Duy (`26410031`) · **Ngày kiểm:** 18/11/2026
-> **Đầu vào:** `nodes.csv`, `edges.csv` của `[H3]` (commit `57dc344`)
-> **Sản phẩm:** `build_gis_check_map.py` → `hang_xanh_gis_check.html`
+- Phụ trách: Vũ Văn Duy (`26410031`), ngày kiểm: `18/11/2026`
+- Đầu vào: `nodes.csv`, `edges.csv` của `[H3]` (commit `57dc344`)
+- Sản phẩm: `build_gis_check_map.py` -> `hang_xanh_gis_check.html`
 
 **Cách chạy:**
 
@@ -34,11 +34,11 @@ Nguồn: tag `oneway` của các way trong OSM (API `openstreetmap.org`, khung `
 
 | Cạnh | Tuyến | Kết quả |
 | :--- | :--- | :--- |
-| `E_05`, `E_27` | XVNT Hàng Xanh → Cầu Sơn → phía Bắc | ✅ Khớp. Đoạn này là đường **một chiều hướng Bắc** |
-| `E_13`, `E_31` | Đinh Bộ Lĩnh, Cầu Đinh Bộ Lĩnh | ✅ Khớp. Đường **một chiều hướng Nam** về Hàng Xanh |
-| `E_36` | Ung Văn Khiêm | ✅ Khớp. Một chiều hướng Đông, đi từ XVNT |
-| `E_08`, `E_19`, `E_21` | Điện Biên Phủ phía Đông | ✅ Khớp. Đường có dải phân cách: chiều Đông đi `2 → 8`, chiều Tây đi `8 → 7 → 2` |
-| `E_35` | XVNT phía Nam (`17 → 20`) | ❌ **Nghi lỗi.** OSM có đủ 2 chiều, nhưng đồ thị thiếu cạnh `20 → 17` |
+| `E_05`, `E_27` | XVNT Hàng Xanh -> Cầu Sơn -> phía Bắc | Khớp. Đoạn này là đường **một chiều hướng Bắc** |
+| `E_13`, `E_31` | Đinh Bộ Lĩnh, Cầu Đinh Bộ Lĩnh | Khớp. Đường **một chiều hướng Nam** về Hàng Xanh |
+| `E_36` | Ung Văn Khiêm | Khớp. Một chiều hướng Đông, đi từ XVNT |
+| `E_08`, `E_19`, `E_21` | Điện Biên Phủ phía Đông | Khớp. Đường có dải phân cách: chiều Đông đi `2 -> 8`, chiều Tây đi `8 -> 7 -> 2` |
+| `E_35` | XVNT phía Nam (`17 -> 20`) | **Nghi lỗi.** OSM có đủ 2 chiều, nhưng đồ thị thiếu cạnh `20 -> 17` |
 
 * XVNT (phía Bắc) và Đinh Bộ Lĩnh tạo thành **cặp đường một chiều**. Vì vậy `HX_14` không có cạnh đi vào là **đúng thực tế**: đây là điểm xe từ Đinh Bộ Lĩnh đi vào mạng.
 * Cầu vượt Hàng Xanh được giữ thành cạnh riêng `2 ↔ 3` (`E_07`, `E_10`), đi vượt qua nút mặt đường `HX_01`. Cách biểu diễn này khớp với thực tế.
@@ -69,9 +69,9 @@ Nguồn: tag `oneway` của các way trong OSM (API `openstreetmap.org`, khung `
 
 ---
 
-## V. KẾT QUẢ XỬ LÝ TRONG `[H1]` TUẦN 5 (Trần Hoàng Hôn — 24/11/2026)
+## V. Kết quả xử lý trong `[H1]` Tuần 5 (Trần Hoàng Hôn, 24/11/2026)
 
-Toàn bộ các nghi vấn kỹ thuật GIS Tuần 4 đã được xử lý triệt để trong script `extract_hang_xanh_graph.py` và tái xuất bộ file đồ thị:
+Các vấn đề GIS nêu ở Tuần 4 đã được xử lý trong `extract_hang_xanh_graph.py` và xuất lại bộ file đồ thị:
 
 1. **Khắc phục lỗi nút cụt `HX_20` (Cạnh `E_35`):**
    - Đã bổ sung cạnh ngược đối xứng `20 → 17` (`E_38`, chiều dài `200.51 m`, 2 làn, `primary`).

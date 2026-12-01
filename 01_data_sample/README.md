@@ -1,4 +1,4 @@
-# 01_data_sample — Đồ thị mạng lưới đường, Thời tiết & Dữ liệu mẫu
+# 01_data_sample: Đồ thị mạng lưới đường, thời tiết và dữ liệu mẫu
 
 * **Phụ trách chính:** Trần Hoàng Hôn (`[H3]`), Phạm Thành Trung (`[T1]`, `[T2]`), Vũ Văn Duy (`[D1]`)
 * **Sản phẩm dự kiến:**

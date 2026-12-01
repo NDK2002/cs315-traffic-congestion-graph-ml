@@ -1,4 +1,4 @@
-# 03_models_evaluation — Huấn luyện mô hình ML/GNN & Giải thích XAI
+# 03_models_evaluation: Huấn luyện mô hình ML/GNN và giải thích SHAP
 
 * **Phụ trách chính:** Phạm Thành Trung (`[T3]`), Vũ Văn Duy (`[D2]`)
 * **Sản phẩm dự kiến:**

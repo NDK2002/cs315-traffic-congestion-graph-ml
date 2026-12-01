@@ -1,8 +1,8 @@
-# GHI CHÚ BẢN ĐỒ NHIỆT LAN TRUYỀN KẸT XE — `[D1]` TUẦN 6
+# Ghi chú bản đồ nhiệt lan truyền kẹt xe (`[D1]` Tuần 6)
 
-> **Phụ trách:** Vũ Văn Duy (`26410031`) · **Ngày chạy:** 26/11/2026
-> **Đầu vào:** `nodes.csv`, `edges.csv` (`[H1]`, bản 25/11) · xác suất kẹt nặng theo thời gian (tạm thời từ `LightGBM`, chờ ST-GNN của `[T2]`)
-> **Sản phẩm:** `hang_xanh_traffic_propagation_heatmap.html` (bản đồ có thanh trượt thời gian) · `hang_xanh_traffic_propagation_frames.png` (6 khung hình cho báo cáo)
+- Phụ trách: Vũ Văn Duy (`26410031`), ngày chạy: `26/11/2026`
+- Đầu vào: `nodes.csv`, `edges.csv` (`[H1]`, bản 25/11); xác suất kẹt nặng theo thời gian (tạm thời từ `LightGBM`, chờ ST-GNN của `[T2]`)
+- Sản phẩm: `hang_xanh_traffic_propagation_heatmap.html` (bản đồ có thanh trượt thời gian) và `hang_xanh_traffic_propagation_frames.png` (6 khung hình cho báo cáo)
 
 **Cách chạy:**
 
@@ -19,10 +19,10 @@ python 01_data_sample/build_propagation_heatmap.py --proba <file_cua_ST-GNN.csv>
 
 | Cột | Bắt buộc | Ý nghĩa |
 | :--- | :---: | :--- |
-| `target_time` | ✅ | Thời điểm được dự báo (= thời điểm có dữ liệu + 15/30/60 phút) |
-| `node_id` | ✅ | Khớp `nodes.csv` |
-| `horizon` | ✅ | `y_t15` / `y_t30` / `y_t60` |
-| `p_class2` | ✅ | Xác suất lớp `2` (kẹt nghiêm trọng) |
+| `target_time` | Có | Thời điểm được dự báo (= thời điểm có dữ liệu + 15/30/60 phút) |
+| `node_id` | Có | Khớp `nodes.csv` |
+| `horizon` | Có | `y_t15` / `y_t30` / `y_t60` |
+| `p_class2` | Có | Xác suất lớp `2` (kẹt nghiêm trọng) |
 | `pred_class`, `true_class` | | Lớp dự báo / thực tế, hiện trong popup |
 | `rain_mm_h` | | Mưa lúc lập dự báo, dùng để chọn khung hình quanh cơn mưa |
 
@@ -48,7 +48,7 @@ Mẫu: `03_models_evaluation/results/p_class2_lightgbm.csv` (học trên 80% m�
 
 ---
 
-## IV. HẠN CHẾ — CẦN NÓI RÕ TRONG BÁO CÁO
+## IV. Hạn chế cần nói rõ trong báo cáo
 
 1. **Bản đồ chưa thể hiện "sóng lan truyền".** Trong mock, các nút dễ ngập chuyển sang kẹt nặng **đồng loạt**, không có nút kẹt trước rồi lan sang nút kề sau. Lý do: script sinh mock gây kẹt theo quy tắc "mưa đủ 1 giờ tại nút dễ ngập", còn hiệu ứng lan từ nút nguồn rất nhỏ (tối đa `0.1`, xem `shap_analysis_notes.md`). Bản đồ đang hiển thị đúng dữ liệu. Muốn thấy sóng thì mock cần có độ trễ lan giữa các nút kề, hoặc dùng dữ liệu thật (`METR-LA`).
 2. **Hai định nghĩa "dễ ngập" không khớp nhau:**

@@ -1,8 +1,8 @@
-# PHÂN TÍCH SHAP TÁC ĐỘNG CỦA MƯA & TRIỀU CƯỜNG — TUẦN 6
+# Phân tích SHAP tác động của mưa và triều cường (Tuần 6)
 
-> **Phụ trách:** Vũ Văn Duy (`26410031`) · **Ngày chạy:** 26/11/2026 (chạy lại trên mock sinh lại sau khi `[H1]` cập nhật đồ thị ngày 25/11)
-> **Đầu vào:** `01_data_sample/mock_hang_xanh_traffic_weather.csv` (`[T2]`), cấu hình model trong `mock_ml_pipeline.py` (`[T3]`)
-> **Sản phẩm:** `shap_analysis.py` → `results/shap/` (Summary Plot, Dependence Plot, Force Plot, bảng CSV)
+- Phụ trách: Vũ Văn Duy (`26410031`), ngày chạy: `26/11/2026` (chạy lại trên mock sinh lại sau khi `[H1]` cập nhật đồ thị ngày `25/11`)
+- Đầu vào: `01_data_sample/mock_hang_xanh_traffic_weather.csv` (`[T2]`), cấu hình model trong `mock_ml_pipeline.py` (`[T3]`)
+- Sản phẩm: `shap_analysis.py` -> `results/shap/` (Summary Plot, Dependence Plot, Force Plot, bảng CSV)
 
 **Cách chạy:**
 
@@ -36,7 +36,7 @@ python 03_models_evaluation/shap_analysis.py --model RandomForest --nodes 1 4 13
 * Chạy lại với `RandomForest` cho cùng thứ hạng: giao thông hiện tại đứng đầu (`60–67%`), mưa thứ hai (`15–22%`), triều `1–3%`.
 * So với cách đoán đơn giản "kẹt bây giờ thì lát nữa vẫn kẹt" (giữ nguyên lớp hiện tại), trên phần dữ liệu giải thích:
 
-| Mốc | F1 lớp 2 — `LightGBM` | F1 lớp 2 — giữ nguyên hiện tại |
+| Mốc | F1 lớp 2 (`LightGBM`) | F1 lớp 2 (giữ nguyên hiện tại) |
 | :--- | ---: | ---: |
 | `t+15'` | `1.00` | `0.88` |
 | `t+30'` | `1.00` | `0.75` |
@@ -100,8 +100,8 @@ Chạy ngày 29/11/2026. Lệnh tái tạo: `python 03_models_evaluation/shap_an
 | | `t+15'` | `t+30'` | `t+60'` |
 | :--- | ---: | ---: | ---: |
 | χ² của `flood_prone_1` (`[K1]`) | `≈ 76` | `≈ 76` | `≈ 76` |
-| SHAP nhóm "Ngập" — `LightGBM` | `0.0%` | `0.0%` | `0.0%` |
-| SHAP nhóm "Ngập" — `RandomForest` | `0.5%` | `0.1%` | `0.8%` |
+| SHAP nhóm "Ngập" (`LightGBM`) | `0.0%` | `0.0%` | `0.0%` |
+| SHAP nhóm "Ngập" (`RandomForest`) | `0.5%` | `0.1%` | `0.8%` |
 
 * χ² chỉ xét từng biến riêng với nhãn (phương pháp lọc). Biến có liên quan đến nhãn không có nghĩa là model sẽ dùng nó, khi các biến khác đã mang cùng thông tin.
 * Trong mock, thông tin "nút này sắp kẹt nặng vì mưa" đã có sẵn trong `speed_ratio` và `rain_cum_3h_mm` (Mục III). `flood_prone` không thêm được gì.

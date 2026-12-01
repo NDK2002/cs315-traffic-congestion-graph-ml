@@ -187,7 +187,7 @@ def build_map(nodes: pd.DataFrame, edges: pd.DataFrame) -> folium.Map:
     legend = f"""
     <div style="position: fixed; bottom: 24px; left: 24px; z-index: 9999; background: white;
                 padding: 8px 12px; border: 1px solid #999; font: 13px Arial, sans-serif; line-height: 1.6;">
-      <b>CS315 [D1] — Kiểm tra đồ thị Hàng Xanh</b><br>
+      <b>CS315 [D1] - Kiểm tra đồ thị Hàng Xanh</b><br>
       <span style="color:{COLOR_TWO_WAY}">━ ►</span> Cạnh có đủ 2 chiều (vẽ lệch sang phải chiều đi)<br>
       <span style="color:{COLOR_ONE_WAY}">━ ►</span> Cạnh 1 chiều, khớp OSM<br>
       <span style="color:{COLOR_ONE_WAY_SUSPECT}">━ ►</span> Cạnh 1 chiều, nghi lỗi trích xuất<br>

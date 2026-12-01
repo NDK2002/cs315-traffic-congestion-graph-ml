@@ -1,4 +1,4 @@
-# 02_feature_selection — Data Contract & Lựa chọn đặc trưng
+# 02_feature_selection: Quy ước cột dữ liệu và lựa chọn đặc trưng
 
 * **Phụ trách chính:** Nguyễn Duy Khang (`[K1]`, `[K2]`)
 * **Sản phẩm:**
@@ -25,7 +25,7 @@
 
 | | Số cột | Giảm |
 | :--- | :---: | :---: |
-| Sau mã hóa | 32 | — |
+| Sau mã hóa | 32 | - |
 | `selected` (Variance + $\chi^2$) | 30 | 6.2% |
 | `selected_compact` (ST-GNN) | 27 (15 động + 12 tĩnh) | 15.6% |
 | Nhánh PCA (đối chứng) | 19 | 40.6% |

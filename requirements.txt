@@ -1,5 +1,5 @@
 # ==============================================================================
-# CS315.G12.LT.TTNT — Nhóm 14
+# CS315.G12.LT.TTNT - Nhóm 14
 # Dự báo lan truyền sóng ùn tắc TP.HCM kết hợp thời tiết & Traffic Knowledge Graph
 # Yêu cầu: Python 3.10+ (tương thích máy trạm cá nhân và Google Colab CPU/T4)
 # Cài đặt: pip install -r requirements.txt
