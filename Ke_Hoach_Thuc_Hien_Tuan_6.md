@@ -22,13 +22,13 @@ flowchart TD
         H1["[H1] Hôn: Đồ thị 20 nút & cờ flood_prone ✅ ĐÃ XONG"]
         T1["[T1] Trung: Hoàn thiện dữ liệu sạch 2 nhánh (METR-LA & Hàng Xanh đa mức mưa)"]
         K1["[K1] Khang: Xuất selected_features.json & bảng đánh giá giảm chiều ✅ ĐÃ XONG"]
-        S1["[S1] Sơn: Hoàn thiện module Dynamic Routing trên NetworkX KG"]
+        S1["[S1] Sơn: Hoàn thiện module Dynamic Routing trên NetworkX KG ✅ ĐÃ XONG"]
     end
 
     subgraph STAGE2["GIAI ĐOẠN 2: HUẤN LUYỆN NÂNG CAO & TÍCH HỢP AGENT (27/11 - 29/11)"]
         T2["[T2] Trung: Huấn luyện ST-GNN / GAT & Ensemble tối ưu Recall/F1 lớp 2 >= 85%"]
         D1["[D1] Duy: Xây dựng bản đồ nhiệt Folium trực quan hóa lan truyền sóng kẹt ✅ ĐÃ XONG"]
-        S2["[S2] Sơn: Tích hợp tool-calling cho AI Agent tra cứu lộ trình né kẹt"]
+        S2["[S2] Sơn: Tích hợp tool-calling cho AI Agent tra cứu lộ trình né kẹt ✅ ĐÃ XONG"]
         K2["[K2] Khang: Bảng đối chứng Benchmark toàn diện (METR-LA vs Hàng Xanh)"]
     end
 
@@ -53,6 +53,8 @@ flowchart TD
     style H1 fill:#d4edda,stroke:#28a745,stroke-width:2px
     style K1 fill:#d4edda,stroke:#28a745,stroke-width:2px
     style D1 fill:#d4edda,stroke:#28a745,stroke-width:2px
+    style S1 fill:#d4edda,stroke:#28a745,stroke-width:2px
+    style S2 fill:#d4edda,stroke:#28a745,stroke-width:2px
 ```
 
 ---
@@ -82,7 +84,7 @@ flowchart TD
 | **Phạm Thành Trung** *(Kỹ sư AI & ST-GNN)* | `26410141` | **`[T1]`** (hoàn tất script chuẩn hóa 2 nhánh dữ liệu sạch: METR-LA + Hàng Xanh đa mức mưa) | • **`[T2]`** (huấn luyện ST-GNN & Ensemble: chờ tập đặc trưng đã chọn lọc từ `[K1]`) | **`[T2]` là nút mở khóa trung tâm** cung cấp vector xác suất kẹt xe cho Sơn (`[S2]`), Duy (`[D1]`) và Khang (`[K2]`). |
 | **Nguyễn Duy Khang** *(Dữ liệu & Benchmark)* | `26410055` | **`[K1]`** *(✅ ĐÃ XONG)*: chốt `selected_features.json` từ kết quả $\chi^2 > 5.99$ | • **`[K2]`** (chờ kết quả thực nghiệm `[T2]` để tổng hợp bảng Benchmark) | **`[K1]` mở khóa** cấu hình đặc trưng cho Trung (`[T2]`). |
 | **Vũ Văn Duy** *(XAI & GIS Heatmap)* | `26410031` | **`[D2]`** *(✅ ĐÃ XONG)*: Phân tích XAI SHAP hoàn tất trong PR #8<br>**`[D1]`** *(✅ ĐÃ XONG)*: Bản đồ nhiệt lan truyền chạy trên xác suất `LightGBM` | • Chạy lại `[D1]` với xác suất ST-GNN khi `[T2]` xong (một lệnh, không cần sửa code) | **`[D2]` cung cấp giải thích XAI** cho báo cáo tuần và chương thực nghiệm đồ án. |
-| **Hoàng Cao Sơn** *(Traffic KG & AI Agent)* | `25730061` | **`[S1]`** (hoàn thiện hàm Dynamic Dijkstra phạt ngập/kẹt trên NetworkX) | • **`[S2]`** (chờ kết quả dự báo của `[T2]` để tích hợp LLM Tool-calling) | **`[S1]` & `[S2]` hoàn thiện AI Agent**, sẵn sàng chạy demo hỏi đáp lộ trình. |
+| **Hoàng Cao Sơn** *(Traffic KG & AI Agent)* | `25730061` | **`[S1]`** *(✅ ĐÃ XONG)*: Dynamic Dijkstra phạt ngập/kẹt trên NetworkX KG<br>**`[S2]`** *(✅ ĐÃ XONG)*: AI Agent Tool-calling nạp xác suất `LightGBM` | • Đổi `proba_csv` sang ST-GNN khi `[T2]` xong (một tham số, không cần sửa code) | **`[S1]` & `[S2]` hoàn thiện AI Agent**, sẵn sàng chạy demo hỏi đáp lộ trình. |
 
 ---
 
@@ -133,8 +135,8 @@ flowchart TD
 
 | Mã CV & Hạn | Đầu việc Đồ án | Đầu vào (Inputs) | Chờ người khác hoàn thành? | Sản phẩm bàn giao (Deliverables) |
 | :--- | :--- | :--- | :--- | :--- |
-| **`[S1]`**<br>25/11 – 27/11 | Hoàn thiện thuật toán Dynamic Dijkstra phạt ngập và kẹt xe trên Traffic KG 24 nút | • Schema `traffic_kg_schema.py` đã kết nối đồ thị 20 nút `[H1]`<br>• Trọng số phạt động: $w = \text{length} \times (1 + \alpha \cdot P(\text{kẹt}) + \beta \cdot \text{flood\_prone})$ | **Làm được ngay.**<br>*Lưu ý kỹ thuật:* Hàm trả về danh sách nút lộ trình tối ưu và lý do chọn lộ trình (né điểm ngập nào). | • Module `04_knowledge_graph_demo/dynamic_routing.py` có hàm `find_optimal_route(start, end, weather_cond)`. |
-| **`[S2]`**<br>28/11 – 30/11 | Xây dựng prototype AI Agent gọi Tool tra cứu lộ trình né kẹt (`Tool-calling Agent`) | • Module `dynamic_routing.py` từ `[S1]`<br>• Mock LLM / LangChain / Function Calling prototype | **CHỜ `[S1]`.**<br>*Lưu ý kỹ thuật:* Thiết kế prompt và tool schema chuẩn (`JSON Schema`) cho function `get_route_recommendation`. | • Notebook `04_knowledge_graph_demo/03_Traffic_KG_Agent_Demo.ipynb` chạy demo tương tác hỏi - đáp tìm đường khi mưa ngập. |
+| **`[S1]`**<br>25/11 – 27/11<br>*(✅ Đã xong)* | Hoàn thiện thuật toán Dynamic Dijkstra phạt ngập và kẹt xe trên Traffic KG 24 nút | • Schema `traffic_kg_schema.py` đã kết nối đồ thị 20 nút `[H1]`<br>• Trọng số phạt động: $w = \text{length} \times (1 + \alpha \cdot P(\text{kẹt}) + \beta \cdot \text{flood\_prone})$ | **Đã hoàn tất (PR #10 Merged 26/11).** | • Module `04_knowledge_graph_demo/dynamic_routing.py` có hàm `find_optimal_route(start, end, weather_cond)`. |
+| **`[S2]`**<br>28/11 – 30/11<br>*(✅ Đã xong)* | Xây dựng prototype AI Agent gọi Tool tra cứu lộ trình né kẹt (`Tool-calling Agent`) | • Module `dynamic_routing.py` từ `[S1]`<br>• Mock LLM / OpenAI Function Calling + `p_class2_lightgbm.csv` | **Đã hoàn tất trên xác suất LightGBM (01/12); sẵn sàng đổi `proba_csv` sang ST-GNN khi `[T2]` xong.** | • Module `04_knowledge_graph_demo/traffic_kg_agent.py`, notebook `03_Traffic_KG_Agent_Demo.ipynb` và unit tests `tests/test_traffic_kg_agent.py`. |
 
 ---
 

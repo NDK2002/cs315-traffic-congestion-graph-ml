@@ -15,6 +15,7 @@ Module cung cap:
 from __future__ import annotations
 
 import csv
+from datetime import datetime, timedelta
 import json
 import os
 import re
@@ -24,7 +25,7 @@ from typing import Any
 import networkx as nx
 
 try:
-    from .dynamic_routing import find_optimal_route
+    from .dynamic_routing import _normalize_node, find_optimal_route
     from .traffic_kg_schema import (
         DEFAULT_DATA_DIR,
         build_hang_xanh_kg,
@@ -32,7 +33,7 @@ try:
         update_environment_state,
     )
 except ImportError:
-    from dynamic_routing import find_optimal_route
+    from dynamic_routing import _normalize_node, find_optimal_route
     from traffic_kg_schema import (
         DEFAULT_DATA_DIR,
         build_hang_xanh_kg,
@@ -43,6 +44,16 @@ except ImportError:
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_PROBA_CSV = REPO_ROOT / "03_models_evaluation" / "results" / "p_class2_lightgbm.csv"
 DEFAULT_WEATHER_CSV = DEFAULT_DATA_DIR / "mock_hang_xanh_traffic_weather.csv"
+
+HORIZON_OFFSETS_MINUTES: dict[str, int] = {
+    "y_t15": 15,
+    "y_t30": 30,
+    "y_t60": 60,
+}
+DEFAULT_FALLBACK_TIDE_M = 1.0
+
+_PROBA_CSV_CACHE: dict[tuple[str, int], dict[str, dict[str, list[dict[str, str]]]]] = {}
+_WEATHER_TIDE_CACHE: dict[tuple[str, int], dict[str, float]] = {}
 
 SYSTEM_PROMPT = """Bạn là Trợ lý Điều phối Giao thông Thông minh khu vực Ngã tư Hàng Xanh (TP.HCM), sử dụng Traffic Knowledge Graph 24 nút kết hợp mô hình dự báo ùn tắc ML/ST-GNN.
 
@@ -121,6 +132,15 @@ TOOLS_SCHEMA: list[dict[str, Any]] = [
                         "type": "string",
                         "enum": ["y_t15", "y_t30", "y_t60"],
                         "default": "y_t15",
+                        "description": "Chân trời dự báo: t+15 phút (y_t15), t+30 phút (y_t30), t+60 phút (y_t60).",
+                    },
+                    "rain_mm_h": {
+                        "type": "number",
+                        "description": "Lượng mưa ghi đè (mm/h) cho kịch bản giả định, tùy chọn.",
+                    },
+                    "tide_level_m": {
+                        "type": "number",
+                        "description": "Mực nước triều Phú An ghi đè (m), tùy chọn.",
                     },
                 },
                 "required": ["node_code"],
@@ -129,20 +149,77 @@ TOOLS_SCHEMA: list[dict[str, Any]] = [
     },
 ]
 
-# Anh xa tu khoa ten duong pho bien -> nut dai dien de ho tro cau hoi tu nhien
+# Anh xa tu khoa ten duong pho bien -> nut dai dien (khop nodes.csv) de ho tro cau hoi tu nhien
 ROAD_KEYWORD_TO_NODE: list[tuple[str, str]] = [
+    ("cầu vượt hàng xanh", "HX_02"),
     ("ngã tư hàng xanh", "HX_01"),
-    ("hàng xanh", "HX_01"),
+    ("cầu đinh bộ lĩnh", "HX_04"),
+    ("bến xe miền đông", "HX_04"),
+    ("cầu văn thánh 1", "HX_08"),
+    ("cầu văn thánh", "HX_08"),
+    ("cầu điện biên phủ", "HX_16"),
     ("cầu vượt", "HX_02"),
+    ("hàng xanh", "HX_01"),
+    ("điện biên phủ", "HX_16"),
     ("bạch đằng", "HX_06"),
     ("đinh bộ lĩnh", "HX_03"),
-    ("bến xe miền đông", "HX_16"),
     ("nguyễn gia trí", "HX_15"),
     ("đường d2", "HX_15"),
     ("cầu sơn", "HX_11"),
     ("ung văn khiêm", "HX_18"),
     ("xô viết nghệ tĩnh", "HX_05"),
 ]
+
+
+def _load_proba_index(csv_path: Path) -> dict[str, dict[str, list[dict[str, str]]]]:
+    """Doc va cache du lieu du bao ML theo (horizon -> target_time -> rows)."""
+    resolved = csv_path.resolve()
+    cache_key = (str(resolved), resolved.stat().st_mtime_ns)
+    if cache_key in _PROBA_CSV_CACHE:
+        return _PROBA_CSV_CACHE[cache_key]
+
+    by_horizon: dict[str, dict[str, list[dict[str, str]]]] = {}
+    with resolved.open("r", encoding="utf-8-sig") as f:
+        for row in csv.DictReader(f):
+            hz = row.get("horizon", "").strip()
+            ts = row["target_time"].strip()
+            by_horizon.setdefault(hz, {}).setdefault(ts, []).append(row)
+
+    _PROBA_CSV_CACHE[cache_key] = by_horizon
+    return by_horizon
+
+
+def _load_weather_tide_index(weather_path: Path) -> dict[str, float]:
+    """Doc va cache muc nuoc trieu theo timestamp quan sat trong file thoi tiet."""
+    resolved = weather_path.resolve()
+    cache_key = (str(resolved), resolved.stat().st_mtime_ns)
+    if cache_key in _WEATHER_TIDE_CACHE:
+        return _WEATHER_TIDE_CACHE[cache_key]
+
+    tide_by_ts: dict[str, float] = {}
+    with resolved.open("r", encoding="utf-8-sig") as wf:
+        for wrow in csv.DictReader(wf):
+            ts = wrow.get("timestamp", "").strip()
+            if not ts or ts in tide_by_ts:
+                continue
+            tide_val = wrow.get("tide_level_m", "").strip()
+            if tide_val:
+                tide_by_ts[ts] = round(float(tide_val), 2)
+
+    _WEATHER_TIDE_CACHE[cache_key] = tide_by_ts
+    return tide_by_ts
+
+
+def _resolve_observation_time(target_time: str, horizon: str) -> str:
+    """Tinh moc quan sat t = target_time - horizon (khop rain_mm_h, tranh ro ri tuong lai)."""
+    offset_min = HORIZON_OFFSETS_MINUTES.get(horizon, 0)
+    if offset_min <= 0:
+        return target_time
+    try:
+        dt = datetime.strptime(target_time, "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        return target_time
+    return (dt - timedelta(minutes=offset_min)).strftime("%Y-%m-%d %H:%M:%S")
 
 
 def load_ml_forecast_snapshot(
@@ -160,13 +237,8 @@ def load_ml_forecast_snapshot(
     if not csv_path.exists():
         raise FileNotFoundError(f"Không tìm thấy file dự báo ML: {csv_path}")
 
-    rows_by_time: dict[str, list[dict[str, str]]] = {}
-    with csv_path.open("r", encoding="utf-8-sig") as f:
-        for row in csv.DictReader(f):
-            if row.get("horizon") != horizon:
-                continue
-            ts = row["target_time"].strip()
-            rows_by_time.setdefault(ts, []).append(row)
+    by_horizon = _load_proba_index(csv_path)
+    rows_by_time = by_horizon.get(horizon, {})
 
     if not rows_by_time:
         raise ValueError(f"Không có dữ liệu cho horizon='{horizon}' trong {csv_path}")
@@ -202,24 +274,25 @@ def load_ml_forecast_snapshot(
 
     rain_mm_h = max(rain_values) if rain_values else 0.0
 
-    # Tra cuu muc trieu tu file thoi tiet neu co cung moc thoi gian
-    tide_level_m = 1.55 if rain_mm_h > 30.0 else 1.15
+    # Tra cuu muc trieu tai moc quan sat t = target_time - horizon (dong bo voi rain_mm_h, khong ro ri tuong lai)
+    observation_time = _resolve_observation_time(selected_time, horizon)
+    tide_level_m = DEFAULT_FALLBACK_TIDE_M
+    tide_source = "fallback_default"
     w_path = Path(weather_csv) if weather_csv else DEFAULT_WEATHER_CSV
     if w_path.exists():
-        with w_path.open("r", encoding="utf-8-sig") as wf:
-            for wrow in csv.DictReader(wf):
-                if wrow.get("timestamp", "").strip() == selected_time:
-                    tide_val = wrow.get("tide_level_m", "").strip()
-                    if tide_val:
-                        tide_level_m = round(float(tide_val), 2)
-                    break
+        tide_index = _load_weather_tide_index(w_path)
+        if observation_time in tide_index:
+            tide_level_m = tide_index[observation_time]
+            tide_source = "weather_csv"
 
     return {
         "source_csv": str(csv_path.name),
         "target_time": selected_time,
+        "observation_time": observation_time,
         "horizon": horizon,
         "rain_mm_h": rain_mm_h,
         "tide_level_m": tide_level_m,
+        "tide_source": tide_source,
         "congestion_prob": congestion_prob,
         "congestion_by_node": congestion_by_node,
         "severe_node_count": sum(1 for v in congestion_by_node.values() if v == 2),
@@ -245,14 +318,34 @@ class TrafficKGAgent:
 
     @staticmethod
     def _resolve_mode(mode: str) -> str:
+        if mode not in ("auto", "mock", "openai"):
+            raise ValueError(
+                f"Chế độ mode không hợp lệ: {mode!r}. Chọn một trong: 'auto', 'mock', 'openai'."
+            )
         if mode == "mock":
             return "mock"
-        if mode in ("auto", "openai") and os.getenv("OPENAI_API_KEY"):
-            try:
-                import openai  # noqa: F401
-                return "openai"
-            except ImportError:
-                pass
+
+        has_key = bool(os.getenv("OPENAI_API_KEY"))
+        has_pkg = False
+        try:
+            import openai  # noqa: F401
+            has_pkg = True
+        except ImportError:
+            has_pkg = False
+
+        if has_key and has_pkg:
+            return "openai"
+
+        if mode == "openai":
+            missing = []
+            if not has_key:
+                missing.append("biến môi trường OPENAI_API_KEY")
+            if not has_pkg:
+                missing.append("thư viện 'openai'")
+            raise RuntimeError(
+                f"Không thể chạy mode='openai' do thiếu {' và '.join(missing)}. "
+                "Dùng mode='auto' hoặc mode='mock' để chạy offline."
+            )
         return "mock"
 
     def get_route_recommendation(
@@ -296,13 +389,15 @@ class TrafficKGAgent:
             "file": snapshot["source_csv"],
             "horizon": horizon,
             "target_time": snapshot["target_time"],
+            "observation_time": snapshot["observation_time"],
+            "tide_source": "override" if tide_level_m is not None else snapshot["tide_source"],
             "severe_node_count": snapshot["severe_node_count"],
         }
         return result
 
     def inspect_intersection_status(
         self,
-        node_code: str,
+        node_code: str | int,
         target_time: str | None = None,
         horizon: str = "y_t15",
         rain_mm_h: float | None = None,
@@ -316,6 +411,10 @@ class TrafficKGAgent:
             weather_csv=self.weather_csv,
         )
         kg_copy = self.kg.copy()
+        normalized_code = _normalize_node(
+            kg_copy,
+            node_code.strip().upper() if isinstance(node_code, str) else node_code,
+        )
         eff_rain = float(rain_mm_h) if rain_mm_h is not None else snapshot["rain_mm_h"]
         eff_tide = float(tide_level_m) if tide_level_m is not None else snapshot["tide_level_m"]
 
@@ -327,35 +426,77 @@ class TrafficKGAgent:
             timestamp=snapshot["target_time"],
             horizon=horizon,
         )
-        ctx = query_node_context(kg_copy, node_code)
-        node_id = kg_copy.nodes[node_code]["node_id"]
+        ctx = query_node_context(kg_copy, normalized_code)
+        node_id = kg_copy.nodes[normalized_code]["node_id"]
         ctx["p_class2"] = round(snapshot["congestion_prob"].get(node_id, 0.0), 4)
         ctx["weather"] = {
             "rain_mm_h": eff_rain,
             "tide_level_m": eff_tide,
+            "tide_source": "override" if tide_level_m is not None else snapshot["tide_source"],
             "target_time": snapshot["target_time"],
+            "observation_time": snapshot["observation_time"],
             "horizon": horizon,
         }
         return ctx
 
     def execute_tool(self, tool_name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         """Dieu phoi tool call theo ten ham trong TOOLS_SCHEMA."""
+        if not isinstance(arguments, dict):
+            raise ValueError(f"Tham số tool phải là dict, nhận được: {type(arguments).__name__}")
         if tool_name == "get_route_recommendation":
             return self.get_route_recommendation(**arguments)
         if tool_name == "inspect_intersection_status":
             return self.inspect_intersection_status(**arguments)
         raise ValueError(f"Tool không được hỗ trợ: {tool_name}")
 
+    @staticmethod
+    def _extract_ordered_nodes(user_query: str, has_status_intent: bool) -> list[str]:
+        """Trich xuat ma nut giao theo dung thu tu xuat hien trong cau hoi, tranh chong cheo tu khoa."""
+        q_lower = user_query.lower()
+        explicit_spans: list[tuple[int, int, str]] = []
+
+        for m in re.finditer(r"\bHX_(\d{2})\b", user_query, flags=re.IGNORECASE):
+            explicit_spans.append((m.start(), m.end(), f"HX_{m.group(1)}"))
+
+        for m in re.finditer(r"\b(?:nút(?:\s+giao)?|node)\s+(\d{1,2})\b", q_lower):
+            num = int(m.group(1))
+            if 1 <= num <= 20 and not any(
+                not (m.end() <= s or m.start() >= e) for s, e, _ in explicit_spans
+            ):
+                explicit_spans.append((m.start(), m.end(), f"HX_{num:02d}"))
+
+        explicit_spans.sort(key=lambda item: item[0])
+        if len(explicit_spans) >= 2 or (len(explicit_spans) == 1 and has_status_intent):
+            return [code for _, _, code in explicit_spans]
+
+        claimed_spans: list[tuple[int, int]] = [(s, e) for s, e, _ in explicit_spans]
+        all_spans: list[tuple[int, int, str]] = list(explicit_spans)
+
+        # Uu tien cum tu dai truoc (vd: 'cau vuot hang xanh' truoc 'hang xanh')
+        for kw, code in sorted(ROAD_KEYWORD_TO_NODE, key=lambda kv: len(kv[0]), reverse=True):
+            for m in re.finditer(re.escape(kw), q_lower):
+                s, e = m.start(), m.end()
+                if any(not (e <= cs or s >= ce) for cs, ce in claimed_spans):
+                    continue
+                claimed_spans.append((s, e))
+                all_spans.append((s, e, code))
+
+        all_spans.sort(key=lambda item: item[0])
+        ordered: list[str] = []
+        for _, _, code in all_spans:
+            if code not in ordered:
+                ordered.append(code)
+        return ordered
+
     def _plan_mock_tool_call(self, user_query: str) -> tuple[str, dict[str, Any]]:
         """Trich xuat tham so tool call tu cau hoi tieng Viet (offline mode)."""
         q_lower = user_query.lower()
 
-        # Tim ma nut dang HX_01..HX_20 trong cau hoi
-        node_codes = [m.upper() for m in re.findall(r"\bHX_\d{2}\b", user_query, flags=re.IGNORECASE)]
-        if len(node_codes) < 2:
-            for kw, code in ROAD_KEYWORD_TO_NODE:
-                if kw in q_lower and code not in node_codes:
-                    node_codes.append(code)
+        has_status_intent = any(
+            kw in q_lower
+            for kw in ("tình trạng", "trạng thái", "kiểm tra nút", "ngữ cảnh", "có ngập không")
+        )
+        node_codes = self._extract_ordered_nodes(user_query, has_status_intent=has_status_intent)
 
         # Tim moc thoi gian YYYY-MM-DD HH:MM(:SS)
         ts_match = re.search(r"(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}(?::\d{2})?)", user_query)
@@ -377,9 +518,7 @@ class TrafficKGAgent:
         rain_mm_h = float(rain_match.group(1)) if rain_match else None
         tide_level_m = float(tide_match.group(1)) if tide_match else None
 
-        is_status_query = any(
-            kw in q_lower for kw in ("tình trạng", "kiểm tra nút", "ngữ cảnh", "có ngập không tại")
-        ) and len(node_codes) == 1
+        is_status_query = has_status_intent and len(node_codes) == 1
 
         if is_status_query:
             args: dict[str, Any] = {"node_code": node_codes[0], "horizon": horizon}
@@ -392,7 +531,10 @@ class TrafficKGAgent:
             return "inspect_intersection_status", args
 
         origin = node_codes[0] if len(node_codes) >= 1 else "HX_06"
-        destination = node_codes[1] if len(node_codes) >= 2 else "HX_16"
+        if len(node_codes) >= 2:
+            destination = node_codes[1]
+        else:
+            destination = "HX_16" if origin != "HX_16" else "HX_01"
 
         args = {"origin": origin, "destination": destination, "horizon": horizon}
         if target_time:
@@ -413,7 +555,7 @@ class TrafficKGAgent:
             return (
                 f"**Trạng thái nút {tool_output['node_code']}** ({tool_output['roads']}):\n"
                 f"- Mốc dự báo: `{w['target_time']}` (`{w['horizon']}`) | Mưa: **{w['rain_mm_h']} mm/h**, Triều: **{w['tide_level_m']} m**\n"
-                f"- Mức ùn tắc: **{tool_output['congestion_label']}** (xác suất kẹt nặng $P(y=2) = {tool_output['p_class2']:.2%}$)\n"
+                f"- Mức ùn tắc: **{tool_output['congestion_label']}** (xác suất kẹt nặng P(y=2) = {tool_output['p_class2']:.2%})\n"
                 f"- Cảnh báo ngập: {flood_txt}\n"
                 f"- Số nhánh đường ra: {len(tool_output['outgoing_roads'])} nhánh."
             )
@@ -438,6 +580,15 @@ class TrafficKGAgent:
             f"- **Giải thích:** {tool_output['reason']}"
         )
 
+    @staticmethod
+    def _dump_assistant_message(msg: Any) -> dict[str, Any]:
+        """Chuyen doi message OpenAI thanh dict sach (bo qua field None) cho vong chat tiep theo."""
+        try:
+            dumped = msg.model_dump(exclude_none=True)
+        except TypeError:
+            dumped = msg.model_dump()
+        return dumped
+
     def _ask_openai(self, user_query: str) -> dict[str, Any]:
         """Goi OpenAI Chat Completions voi Function Calling that."""
         from openai import OpenAI
@@ -457,10 +608,22 @@ class TrafficKGAgent:
         tool_calls_log: list[dict[str, Any]] = []
 
         if msg.tool_calls:
-            messages.append(msg.model_dump())
+            messages.append(self._dump_assistant_message(msg))
             for tc in msg.tool_calls:
-                args = json.loads(tc.function.arguments)
-                output = self.execute_tool(tc.function.name, args)
+                raw_args = tc.function.arguments or "{}"
+                args: Any = raw_args
+                try:
+                    args = json.loads(raw_args)
+                    output = self.execute_tool(tc.function.name, args)
+                except (
+                    json.JSONDecodeError,
+                    ValueError,
+                    KeyError,
+                    TypeError,
+                    FileNotFoundError,
+                    nx.NetworkXNoPath,
+                ) as exc:
+                    output = {"error": str(exc)}
                 tool_calls_log.append(
                     {"tool_name": tc.function.name, "arguments": args, "output": output}
                 )

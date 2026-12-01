@@ -15,6 +15,6 @@
 ```bash
 python 04_knowledge_graph_demo/dynamic_routing.py
 python 04_knowledge_graph_demo/traffic_kg_agent.py
-python -m unittest discover -s 04_knowledge_graph_demo/tests -v
+python -m pytest 04_knowledge_graph_demo/tests -v
 ```
 
