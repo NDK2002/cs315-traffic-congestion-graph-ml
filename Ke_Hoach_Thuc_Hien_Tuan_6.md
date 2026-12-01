@@ -65,10 +65,10 @@ flowchart TD
 | **`[H1]`** | **Trần Hoàng Hôn** | `25/11` | **`100%`** | **✅ ĐÃ HOÀN THÀNH:** Bộ đồ thị 20 nút, 38 cạnh kèm cờ `flood_prone` và ma trận kề chuẩn hóa đã push lên `main` GitHub (commit `fe4191c`). Sẵn sàng làm input cho ST-GNN. |
 | **`[T1]`** | **Phạm Thành Trung** | `27/11` | `50%` | **Đang thực hiện:** Chuẩn bị tập dữ liệu đối chứng `METR-LA` chuẩn hóa mốc 15 phút và bổ sung kịch bản đa mức mưa (`5/15/30/50 mm/h`) cho nhánh Hàng Xanh. |
 | **`[K1]`** | **Nguyễn Duy Khang** | `27/11` | **`100%`** | **✅ ĐÃ HOÀN THÀNH (25/11/2026):** Ghép cờ `flood_prone` của `[H1]` vào pipeline (đạt $\chi^2 \approx 76 > 5.99$ ở cả 3 mốc). Xuất `selected_features.json` gồm `selected` (30/32 cột, cho cây + SHAP), `selected_compact` (27 cột, bỏ 3 biến đa cộng tuyến có $\lvert r \rvert \ge 0.9$, không bỏ biến mưa/triều) và phần chia `stgnn.dynamic`/`static`. Xuất `feature_importance_ranking.csv` (Mutual Information theo fold, kèm đối chiếu SHAP). Hoàn thiện notebook `01_Feature_Selection.ipynb` và smoke test. Nhánh PCA giảm 40,6% số chiều. **`[T2]` đã được mở khóa phần đặc trưng.** |
-| **`[S1]`** | **Hoàng Cao Sơn** | `27/11` | `80%` | **Đang hoàn thiện:** Module đồ thị tri thức NetworkX 24 nút với trọng số phạt ngập/kẹt động; sẵn sàng đóng gói làm Tool cho AI Agent. |
+| **`[S1]`** | **Hoàng Cao Sơn** | `27/11` | **`100%`** | **✅ ĐÃ HOÀN THÀNH (PR #10 MERGED 26/11/2026):** Module `dynamic_routing.py` với thuật toán Dynamic Dijkstra trên Traffic KG 24 nút, đồng bộ cờ `flood_prone` từ `[H1]` và kèm unit tests (`tests/test_dynamic_routing.py`). |
 | **`[T2]`** | **Phạm Thành Trung** | `29/11` | `0%` | **Chờ dữ liệu & đặc trưng:** Huấn luyện ST-GNN / GAT kết hợp Ensemble; tối ưu trọng số lớp mất cân bằng để đạt `Recall >= 85%` & `F1 >= 80%` tại $t+15', t+30', t+60'$. |
 | **`[D1]`** | **Vũ Văn Duy** | `29/11` | **`100%`** | **✅ ĐÃ HOÀN THÀNH (29/11/2026):** `build_propagation_heatmap.py` xuất `hang_xanh_traffic_propagation_heatmap.html` (thanh trượt thời gian bước 15', màu nút/cạnh theo `P(lớp 2)`, lớp `flood_prone` của `[H1]`) và ảnh 6 khung hình `hang_xanh_traffic_propagation_frames.png` cho Báo cáo Tuần 6. Xác suất tạm lấy từ `LightGBM` qua `export_p_class2.py`; khi `[T2]` xong chỉ cần chạy lại với `--proba`. Đối chiếu `[K1]`: chốt ý kiến cho quyết định mở #8 (MI của triều bị thổi phồng, SHAP triều ≈ 0%) và thử thêm `flood_prone` vào model (SHAP ≈ 0%). Hạn chế: mock chưa có sóng lan (11 nút kẹt đồng loạt) và lệch định nghĩa ngập 11 nút / 6 nút, xem `propagation_heatmap_notes.md`. |
-| **`[S2]`** | **Hoàng Cao Sơn** | `29/11` | `20%` | **Chờ kết quả ML:** Xây dựng notebook `03_Traffic_KG_Agent_Demo.ipynb` thử nghiệm Agent gọi tool tìm lộ trình thông minh. |
+| **`[S2]`** | **Hoàng Cao Sơn** | `29/11` | **`100%`** | **✅ ĐÃ HOÀN THÀNH (01/12/2026):** Triển khai `traffic_kg_agent.py` (System Prompt + JSON Schema cho `get_route_recommendation` & `inspect_intersection_status`, hỗ trợ `mock` offline và OpenAI Function Calling), notebook `03_Traffic_KG_Agent_Demo.ipynb` (4 kịch bản đã chạy sẵn output) và `tests/test_traffic_kg_agent.py`. Tạm nạp xác suất từ `p_class2_lightgbm.csv`; khi `[T2]` ST-GNN xong chỉ cần đổi đường dẫn `proba_csv`. |
 | **`[K2]`** | **Nguyễn Duy Khang** | `30/11` | `0%` | **Chờ mô hình:** Tổng hợp bảng so sánh Benchmark toàn diện giữa Baseline ML và ST-GNN trên 2 nhánh dữ liệu (`METR-LA` vs Hàng Xanh). |
 | **`[H2]`** | **Trần Hoàng Hôn** | `01/12` | `0%` | **Chờ PRs:** Họp sync tuần, rà soát chéo chất lượng code, duyệt PRs và đóng gói Báo cáo Tuần 6 (`05_report_slides/Bao_Cao_Tuan_6.docx`). |
 
@@ -150,9 +150,9 @@ flowchart TD
   - [ ] Xuất bảng so sánh Benchmark đối chứng toàn diện `stgnn_vs_baseline_metrics.csv`.
 - [x] **4. Trực quan hóa GIS Heatmap ([D1]):**
   - [x] Bản đồ HTML Folium `hang_xanh_traffic_propagation_heatmap.html` hiển thị động thái lan truyền sóng ùn tắc theo trục thời gian khi mưa lớn (✅ `[D1]` 29/11: xác suất tạm từ `LightGBM`, chạy lại khi có ST-GNN `[T2]`; kèm ảnh `hang_xanh_traffic_propagation_frames.png` cho báo cáo).
-- [ ] **5. Đồ thị tri thức & AI Agent ([S1], [S2]):**
-  - [ ] Module `dynamic_routing.py` tìm được lộ trình né ngập hiệu quả trên đồ thị 24 nút.
-  - [ ] Notebook `03_Traffic_KG_Agent_Demo.ipynb` demo thành công Agent gọi Tool tra cứu đường đi khi trời mưa.
+- [x] **5. Đồ thị tri thức & AI Agent ([S1], [S2]):**
+  - [x] Module `dynamic_routing.py` tìm được lộ trình né ngập hiệu quả trên đồ thị 24 nút (✅ `[S1]` PR #10 Merged 26/11).
+  - [x] Notebook `03_Traffic_KG_Agent_Demo.ipynb` demo thành công Agent gọi Tool tra cứu đường đi khi trời mưa (✅ `[S2]` 01/12: kèm `traffic_kg_agent.py` nạp `p_class2_lightgbm.csv` và unit tests; sẵn sàng đổi sang ST-GNN `[T2]`).
 - [ ] **6. Báo cáo & Đồng bộ GitHub ([H2] & Cả nhóm):**
   - [ ] Toàn bộ code và artifacts Tuần 6 được tạo Pull Request và merge 100% lên nhánh `main` GitHub (không lỗi xung đột, không link hỏng).
   - [ ] Xuất file Báo cáo Tuần 6 hoàn chỉnh: `05_report_slides/Bao_Cao_Tuan_6.docx` và cập nhật tiến độ Tuần 6 đạt 100%.
