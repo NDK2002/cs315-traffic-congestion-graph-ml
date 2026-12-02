@@ -55,7 +55,7 @@
 | Tuần 4 | 11/11 - 17/11 | Trích xuất đồ thị Hàng Xanh, dựng bản đồ kiểm tra GIS, mock ML pipeline, khảo sát 4 bài báo có DOI, khung Traffic KG và Báo cáo Tuần 4. | Cả nhóm | 100% (PR #1-#7) |
 | Tuần 5 | 18/11 - 24/11 | Sửa lỗi đồ thị (`E_38`, `oneway` Nguyễn Gia Trí) và gắn cờ `flood_prone`; chạy phân tích SHAP; chuẩn bị 2 nhánh dữ liệu và Báo cáo Tuần 5. | Cả nhóm | 80% |
 | Tuần 6 | 25/11 - 01/12 | Hoàn thành Feature Selection (`selected_features.json`, PR #9), Dynamic Dijkstra (PR #10), bản đồ nhiệt lan truyền `Folium` (PR #11), prototype AI Agent (PR #12); đang hoàn thiện dữ liệu đa mức mưa, `METR-LA` và ST-GNN. | Cả nhóm | 65% (PR #8-#12) |
-| Tuần 7 | 02/12 - 08/12 | Hoàn thiện ST-GNN và bảng đối chứng benchmark; cập nhật bản đồ nhiệt và AI Agent dùng xác suất ST-GNN; viết toàn văn Báo cáo đồ án. | Cả nhóm | 0% |
+| Tuần 7 | 02/12 - 08/12 | Hoàn thiện ST-GNN và bảng đối chứng benchmark; cập nhật bản đồ nhiệt và AI Agent dùng xác suất ST-GNN; viết toàn văn Báo cáo đồ án. | Cả nhóm | 20% (Đã xong `[H1]` & các phần nền Báo cáo) |
 | Tuần 8 | 09/12 - 15/12 | Làm slide thuyết trình, quay video demo và báo cáo nghiệm thu với ThS. Đặng Việt Dũng. | Cả nhóm | 0% |
 
 ## Công nghệ sử dụng

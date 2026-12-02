@@ -19,6 +19,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 OUT_PATH = Path(__file__).resolve().parent / "Bao_Cao_Do_An_CS315.docx"
 SHAP_DIR = REPO_ROOT / "03_models_evaluation" / "results" / "shap"
 HEATMAP_IMG = REPO_ROOT / "01_data_sample" / "hang_xanh_traffic_propagation_frames.png"
+GIS_GRAPH_IMG = REPO_ROOT / "01_data_sample" / "hang_xanh_gis_graph_map.png"
 
 
 def set_cell_shading(cell, color_hex: str) -> None:
@@ -396,7 +397,29 @@ def build_report() -> docx.Document:
         "vào Traffic Knowledge Graph 24 nút, thuật toán Dynamic Dijkstra và prototype AI Agent gọi công cụ "
         "gợi ý lộ trình né ngập, né kẹt.",
     )
-    add_todo(doc, "Hôn ([H2])", "Cập nhật thêm 2-3 dòng số liệu ST-GNN và Benchmark cuối cùng vào Tóm tắt + bổ sung đoạn Abstract tiếng Anh ngắn (150-200 từ) sau khi có kết quả [T2], [K2].")
+    add_p(doc, "ABSTRACT", bold=True, size=14, align=WD_ALIGN_PARAGRAPH.CENTER, space_before=10, space_after=8)
+    add_p(
+        doc,
+        "Urban traffic congestion in Ho Chi Minh City frequently propagates rapidly across adjacent corridors, "
+        "especially under compound heavy rainfall and Saigon River tidal surges. This project develops an "
+        "end-to-end graph machine learning and knowledge-driven routing framework to forecast three-class "
+        "congestion states (free-flow, moderate congestion, severe gridlock) at 15-, 30-, and 60-minute horizons "
+        "across the Hang Xanh arterial cluster (20 intersections and 38 directed edges extracted from OpenStreetMap "
+        "with flood-prone annotations), paired with benchmark validation on the public METR-LA sensor network. "
+        "First, a leakage-free five-fold TimeSeriesSplit feature selection pipeline preserves original feature "
+        "names via VarianceThreshold, Chi-square filtering (chi2 > 5.99), and collinearity pruning (|r| >= 0.9 "
+        "while safeguarding rainfall and tidal predictors), alongside a 40.6%-reduced PCA baseline. Second, "
+        "tree-based ensembles (Random Forest, LightGBM, XGBoost) and Spatial-Temporal Graph Neural Networks "
+        "(ST-GNN) are evaluated with temporal purging. Third, SHAP TreeExplainer quantifies rainfall and tidal "
+        "contributions, visualized dynamically through an interactive Folium propagation heatmap. Finally, "
+        "predicted severe-congestion probabilities P(y = 2) feed a 24-node Traffic Knowledge Graph equipped "
+        "with flood- and congestion-penalized Dynamic Dijkstra routing and a tool-calling AI Agent.",
+    )
+    add_todo(
+        doc,
+        "Hôn ([H2])",
+        "Điền bổ sung 2 con số Recall lớp 2 và F1 lớp 2 cuối cùng của ST-GNN vào cuối Tóm tắt và Abstract sau khi chốt [T2], [K2].",
+    )
 
     doc.add_page_break()
     add_p(doc, "MỤC LỤC", bold=True, size=15, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=10)
@@ -494,7 +517,41 @@ def build_report() -> docx.Document:
         "Tĩnh) và Ung Văn Khiêm dễ bị ngập, làm vận tốc phương tiện giảm đột ngột và đẩy nhanh tốc độ lan truyền "
         "sóng kẹt xe.",
     )
-    add_todo(doc, "Sơn ([S1]) + Hôn", "Mở rộng bối cảnh thực địa cụm Hàng Xanh (khoảng 1.5 - 2 trang), nêu hạn chế của bản đồ giao thông tĩnh hiện tại (Google Maps, Vietmap) và lý do cần kết hợp dự báo đồ thị, XAI SHAP và Traffic Knowledge Graph.")
+    add_p(
+        doc,
+        "Xét về cấu trúc hình học mạng đường, cụm Hàng Xanh có tính bất đối xứng chiều lưu thông rất rõ rệt. "
+        "Ở nhánh phía Bắc, tuyến Xô Viết Nghệ Tĩnh đoạn từ vòng xoay Hàng Xanh qua Cầu Sơn đến ngã tư Ung Văn "
+        "Khiêm (E_05, E_27) chỉ cho phép lưu thông một chiều hướng Bắc, trong khi toàn bộ luồng phương tiện từ "
+        "Bình Triệu và Quốc lộ 13 đổ về trung tâm bắt buộc dồn qua trục một chiều hướng Nam của Cầu Đinh Bộ Lĩnh "
+        "và đường Đinh Bộ Lĩnh (E_31, E_13). Tại trung tâm nút giao, Cầu vượt thép Hàng Xanh (E_07, E_10) cho phép "
+        "dòng xe dọc trục Điện Biên Phủ đi thẳng qua nút mặt đường HX_01, nhưng các luồng rẽ trái hoặc quay đầu "
+        "vẫn phải hội tụ dưới gầm cầu. Ở biên Đông Bắc, tuyến Ung Văn Khiêm (E_36, một chiều hướng Đông từ Xô Viết "
+        "Nghệ Tĩnh sang Nguyễn Gia Trí) và trục nhánh Nguyễn Gia Trí (D2, hai chiều) đóng vai trò đường gom thoát "
+        "tải sang khu vực Văn Thánh và Cầu Sài Gòn.",
+    )
+    add_p(
+        doc,
+        "Đặc thù thứ hai của khu vực Bình Thạnh là hiện tượng ngập kép (compound flooding) do mưa cường độ cao "
+        "kết hợp triều cường bán nhật triều trên sông Sài Gòn và rạch Văn Thánh - Cầu Sơn [3]. Theo dữ liệu mực "
+        "nước trạm Phú An trên sông Sài Gòn [9], khi đỉnh triều đạt ngưỡng báo động BĐ1 (1.40 m), BĐ2 (1.50 m) "
+        "hoặc vượt BĐ3 (1.60 m), khả năng tiêu thoát nước tự chảy của hệ thống cống tại các đoạn nền thấp như "
+        "Đinh Bộ Lĩnh, chân Cầu Sơn và Ung Văn Khiêm suy giảm mạnh. Khi xuất hiện mưa lớn trùng pha triều lên, "
+        "nước ngập mặt đường làm thu hẹp mặt cắt lưu thông hữu hiệu, khiến vận tốc dòng xe giảm dưới 30% vận tốc "
+        "tự do chỉ sau vài bước 15 phút và tạo sóng ùn tắc dội ngược về vòng xoay HX_01 cũng như trục Bạch Đằng.",
+    )
+    add_p(
+        doc,
+        "Các ứng dụng dẫn đường phổ biến hiện nay như Google Maps hay Vietmap chủ yếu phản ánh trạng thái vận tốc "
+        "tức thời từ thiết bị định vị mà còn ba khoảng trống đối với bài toán điều hướng chủ động khi mưa ngập: "
+        "(1) thiếu dự báo trước 15 đến 60 phút về sự lan truyền sóng kẹt xe trên đồ thị có hướng khi mưa và triều "
+        "cường đang tăng; (2) mô hình hộp đen không định lượng được mức đóng góp tách biệt giữa lưu lượng quá khứ, "
+        "cường độ mưa và mực nước triều tại từng nút giao; và (3) bộ tìm đường tĩnh dễ dẫn phương tiện đi vào đoạn "
+        "ngắn hơn về mặt hình học nhưng có nguy cơ ngập sâu cao (như E_13 hoặc E_36). Do đó, việc kết hợp mô hình "
+        "học máy trên đồ thị (Baseline ML và ST-GNN), giải thích mô hình bằng SHAP [5] và đồ thị tri thức giao "
+        "thông (Traffic Knowledge Graph) gắn trọng số động Dynamic Dijkstra là hướng tiếp cận thiết thực để vừa dự "
+        "báo sớm, vừa giải thích nguyên nhân và gợi ý lộ trình né ngập, né kẹt an toàn.",
+    )
+    add_todo(doc, "Sơn ([S1])", "Rà soát và bổ sung thêm dẫn chứng thực tế hoặc liên kết với phần khảo sát [1]-[4] nếu cần khi hoàn thiện Chương 1.")
 
     doc.add_heading("1.2. Mục tiêu và phạm vi nghiên cứu", level=2)
     add_bullet(doc, "- Mục tiêu 1 (Đồ thị và dữ liệu): ", "Trích xuất mạng đường cụm Hàng Xanh từ OpenStreetMap (20 nút, 38 cạnh có hướng kèm cờ flood_prone) và kết hợp thời tiết Open-Meteo, lịch triều Phú An; đối chứng thuật toán trên tập cảm biến thật METR-LA.")
@@ -575,7 +632,24 @@ def build_report() -> docx.Document:
         left_cols={0, 2},
         font_size=10.5,
     )
-    add_todo(doc, "Hôn + Duy", "Chèn Hình 2.1 (ảnh chụp hang_xanh_gis_check.html) minh họa 20 nút giao, chiều đường một chiều/hai chiều và 5 cạnh ngập.")
+    add_figure(
+        doc,
+        GIS_GRAPH_IMG,
+        "Hình 2.1. Đồ thị mạng đường có hướng cụm Ngã tư Hàng Xanh (20 nút, 38 cạnh, 6 nút và 5 cạnh dễ ngập)",
+        width_cm=14.5,
+    )
+    add_p(
+        doc,
+        "Quan sát Hình 2.1 cho thấy rõ cấu trúc phân luồng và các điểm nghẽn thủy văn trên mạng lưới đã chuẩn hóa. "
+        "Sáu nút dễ ngập (HX_03, HX_04, HX_11, HX_14, HX_15, HX_18, đánh dấu vòng tròn đứt nét) và năm cạnh dễ ngập "
+        "(E_05, E_13, E_27, E_31, E_36) tập trung toàn bộ ở nửa phía Bắc của cụm đồ thị dọc theo lưu vực rạch Cầu "
+        "Sơn và hành lang Ung Văn Khiêm. Nút HX_14 là điểm nhập biên phía Bắc từ Cầu Đinh Bộ Lĩnh (in_degree = 0, "
+        "out_degree = 1, khớp thực tế đường một chiều trên OpenStreetMap), dẫn luồng xe qua E_31 và E_13 về HX_03. "
+        "Ở hướng ngược lại, luồng thoát từ trung tâm Hàng Xanh đi Bình Triệu phải qua chuỗi cạnh một chiều E_05 -> "
+        "E_27, còn luồng rẽ sang Văn Thánh đi qua E_36 về HX_15 rồi mới kết nối được với trục hai chiều Nguyễn Gia "
+        "Trí (HX_15 <-> HX_10 <-> HX_07). Phía Nam vòng xoay, việc khôi phục cạnh ngược E_38 (HX_20 -> HX_17) bảo "
+        "đảm tính liên thông hai chiều hoàn chỉnh trên trục Xô Viết Nghệ Tĩnh hướng về Quận 1.",
+    )
 
     doc.add_heading("2.3. Quy ước cột dữ liệu và gán nhãn ùn tắc", level=2)
     add_p(
@@ -838,10 +912,79 @@ def build_report() -> docx.Document:
     add_chapter(doc, "CHƯƠNG 6. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN")
 
     doc.add_heading("6.1. Kết quả đạt được", level=2)
-    add_todo(doc, "Hôn ([H2]) & Cả nhóm", "Tổng kết định lượng kết quả đạt được theo từng mục tiêu của Đề cương (Feature Selection, Baseline ML vs ST-GNN, SHAP, bản đồ nhiệt Folium, Traffic KG & AI Agent, bộ unit test).")
+    add_p(
+        doc,
+        "Đối chiếu với bốn mục tiêu đề ra trong Đề cương chi tiết, đồ án đã xây dựng và kiểm chứng trọn vẹn quy "
+        "trình khép kín từ thu thập dữ liệu, chọn lọc đặc trưng, huấn luyện mô hình dự báo, giải thích XAI đến "
+        "khai thác đồ thị tri thức hỗ trợ cảnh báo lộ trình:",
+    )
+    add_bullet(
+        doc,
+        "- Về đồ thị mạng đường và dữ liệu đa phương thức: ",
+        "Trích xuất và chuẩn hóa thành công đồ thị có hướng cụm Ngã tư Hàng Xanh từ OpenStreetMap gồm 20 nút giao "
+        "(sai số tọa độ <= 5 m), 38 cạnh có hướng (khắc phục nút biên cụt bằng cạnh E_38, tách tầng Cầu vượt Hàng "
+        "Xanh E_07/E_10, gắn cờ 6 nút và 5 cạnh flood_prone), đồng bộ chuỗi thời tiết Open-Meteo (backward merge "
+        "chống lộ thông tin tương lai) và lịch triều trạm Phú An theo bước 15 phút (UTC+7), kết hợp nhánh dữ liệu "
+        "cảm biến thực METR-LA làm đối chứng khách quan.",
+    )
+    add_bullet(
+        doc,
+        "- Về lựa chọn đặc trưng chống rò rỉ dữ liệu: ",
+        "Xây dựng pipeline scikit-learn fit độc lập trên từng fold của 5-fold TimeSeriesSplit. Nhánh giữ tên biến "
+        "gốc chọn 30/32 đặc trưng cho mô hình cây và SHAP (kiểm định Chi-bình phương xác nhận cờ flood_prone_1 đạt "
+        "chi2 xấp xỉ 76 > 5.99 ở cả 3 mốc dự báo), rút gọn còn 27 đặc trưng (15 động, 12 tĩnh, giảm 15.6%) cho "
+        "ST-GNN sau khi loại đa cộng tuyến |r| >= 0.9 mà vẫn bảo toàn biến mưa và triều cường; nhánh đối chứng PCA "
+        "giữ 95% phương sai giúp giảm 40.6% số chiều.",
+    )
+    add_bullet(
+        doc,
+        "- Về mô hình dự báo, giải thích SHAP và trực quan hóa GIS: ",
+        "Thiết lập quy trình đánh giá TimeSeriesSplit có khoảng đệm (purging 1, 2, 4 bước) cho các mô hình Baseline "
+        "ML (Random Forest, LightGBM, XGBoost) và ST-GNN tại t+15', t+30', t+60'. Phân tích SHAP TreeExplainer định "
+        "lượng nhóm biến mưa đóng góp 25% - 34% tổng |SHAP| đối với lớp kẹt xe nghiêm trọng (lớp 2), đồng thời xuất "
+        "bản đồ nhiệt tương tác Folium theo dõi diễn biến P(y = 2) theo từng bước 15 phút.",
+    )
+    add_bullet(
+        doc,
+        "- Về Traffic Knowledge Graph và AI Agent gợi ý lộ trình: ",
+        "Thiết kế đồ thị tri thức 24 nút trên NetworkX tích hợp thuật toán Dynamic Dijkstra phạt đồng thời xác suất "
+        "kẹt xe dự báo và nguy cơ ngập đường (alpha, beta), kết nối với prototype AI Agent hỗ trợ gọi công cụ tự "
+        "động (chế độ offline tất định và OpenAI Function Calling). Toàn bộ kho mã nguồn được bảo vệ bởi bộ unit "
+        "test tự động bằng pytest giúp kiểm soát chặt định dạng đầu ra và tính đúng đắn giữa các phân hệ.",
+    )
+    add_todo(
+        doc,
+        "Hôn ([H2])",
+        "Bổ sung 1 câu số liệu tổng kết Recall lớp 2, F1 lớp 2 và PR-AUC cuối cùng của ST-GNN so với Baseline ML sau khi chốt [T2], [K2].",
+    )
 
     doc.add_heading("6.2. Hạn chế còn tồn tại", level=2)
-    add_todo(doc, "Hôn ([H2]) & Cả nhóm", "Tổng hợp ngắn gọn các giới hạn về nguồn dữ liệu vận tốc thực địa tại TP.HCM, phạm vi 20 nút cụm Hàng Xanh và mức độ chi tiết của dữ liệu ngập lụt.")
+    add_p(
+        doc,
+        "Bên cạnh các kết quả đạt được, nghiên cứu trong khuôn khổ học phần vẫn còn một số giới hạn thực nghiệm cần "
+        "được nhìn nhận khách quan:",
+    )
+    add_bullet(
+        doc,
+        "- Thiếu nguồn cảm biến vận tốc công khai liên tục tại TP.HCM: ",
+        "Do chưa có API mở cung cấp vận tốc và lưu lượng thực theo từng nút giao 15 phút tại khu vực Hàng Xanh, "
+        "nhóm phải sử dụng chuỗi vận tốc mô phỏng có điều kiện trên nền đồ thị OSM thật, mưa Open-Meteo thật và "
+        "triều Phú An thật, đồng thời dùng thêm tập cảm biến thực METR-LA để bù đắp việc kiểm chứng thuật toán.",
+    )
+    add_bullet(
+        doc,
+        "- Phạm vi không gian của đồ thị thử nghiệm còn gọn: ",
+        "Đồ thị cụm Hàng Xanh hiện giới hạn ở 20 nút giao chính trong bán kính khoảng 1.000 m, chưa bao phủ các "
+        "nút nguồn xa hơn như Cầu Sài Gòn, Cầu Bình Triệu hay ngã tư Hàng Xanh - Đinh Tiên Hoàng nên chưa mô phỏng "
+        "hết hiện tượng dồn ứ ngoại biên đổ vào các nút cửa ngõ HX_14, HX_16, HX_19 và HX_20.",
+    )
+    add_bullet(
+        doc,
+        "- Độ chi tiết không gian của dữ liệu mưa và ngập lụt: ",
+        "Thuộc tính ngập hiện biểu diễn bằng cờ nhị phân tĩnh flood_prone kết hợp ngưỡng mưa/triều toàn cụm (dữ "
+        "liệu mưa Open-Meteo lấy theo ô lưới khí tượng), chưa có số liệu đo độ sâu ngập thực tế (cm) từ cảm biến "
+        "ngập cục bộ tại từng đoạn cống.",
+    )
 
     doc.add_heading("6.3. Hướng phát triển tiếp theo", level=2)
     add_bullet(doc, "- Tích hợp dữ liệu thực địa: ", "Kết nối API camera giao thông / dữ liệu GPS thực tế tại TP.HCM và cảm biến mực nước ngập theo tuyến đường thay cho cờ ngập nhị phân.")
@@ -881,12 +1024,13 @@ def build_report() -> docx.Document:
         rows_data=[
             ("Mục đích", "Lệnh chạy từ thư mục gốc repo"),
             ("Cài thư viện", "pip install -r requirements.txt"),
+            ("Xuất bản đồ tĩnh đồ thị (Hình 2.1)", "python 01_data_sample/plot_gis_graph_figure.py"),
             ("Chạy lọc đặc trưng", "python 02_feature_selection/01_feature_selection_pipeline.py"),
-            ("Chạy Baseline ML & xuất xác suất", "python 03_models_evaluation/mock_ml_pipeline.py && python 03_models_evaluation/export_p_class2.py"),
+            ("Chạy Baseline ML & xuất xác suất", "python 03_models_evaluation/mock_ml_pipeline.py ; python 03_models_evaluation/export_p_class2.py"),
             ("Chạy phân tích SHAP", "python 03_models_evaluation/shap_analysis.py"),
             ("Xuất bản đồ nhiệt Folium & ảnh", "python 01_data_sample/build_propagation_heatmap.py"),
-            ("Chạy thử Dynamic Dijkstra & Agent", "python 04_knowledge_graph_demo/dynamic_routing.py && python 04_knowledge_graph_demo/traffic_kg_agent.py"),
-            ("Chạy toàn bộ unit tests (36 tests)", "python -m pytest 01_data_sample/tests 02_feature_selection/tests 04_knowledge_graph_demo/tests -v"),
+            ("Chạy thử Dynamic Dijkstra & Agent", "python 04_knowledge_graph_demo/dynamic_routing.py ; python 04_knowledge_graph_demo/traffic_kg_agent.py"),
+            ("Chạy toàn bộ unit tests", "python -m pytest 01_data_sample/tests 02_feature_selection/tests 03_models_evaluation/tests 04_knowledge_graph_demo/tests -v"),
         ],
         col_widths_cm=[5.2, 10.1],
         left_cols={0, 1},
