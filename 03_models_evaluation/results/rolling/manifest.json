@@ -1,0 +1,10 @@
+{
+  "completed_utc": "2026-12-03T14:36:42.593869+00:00",
+  "protocol_sha256": "8c95fffeb429641e48fdebe5f41b672fd4da4ee0a55c2b944315b1a462d099d0",
+  "run_key": "9bbb186411e729de0f270b38413902d94c34dc7f8f71ffd1105fbca85a377b63",
+  "local_cache_key": "9bbb186411e729de",
+  "folds": 2,
+  "seen_data_disclosure": "All 119 source days were inspected in prior work; do not present these as unseen generalization scores",
+  "production_exports_changed": false,
+  "checkpoint_policy": "all new weights/state/private predictions ignored; session checkpoints only .git/"
+}

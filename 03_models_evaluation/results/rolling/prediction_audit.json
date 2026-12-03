@@ -1,0 +1,19 @@
+{
+  "verified_confusion_matrices": 42,
+  "restored_models": [
+    {
+      "fold": 1,
+      "model": "Diffusion_seq2seq",
+      "forecasts": 1428300,
+      "max_probability_difference": 0.0
+    },
+    {
+      "fold": 2,
+      "model": "Diffusion_seq2seq",
+      "forecasts": 1487916,
+      "max_probability_difference": 0.0
+    }
+  ],
+  "independent_holdout": false,
+  "local_checkpoints_not_committed": true
+}

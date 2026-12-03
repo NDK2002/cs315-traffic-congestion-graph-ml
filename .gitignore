@@ -69,3 +69,4 @@ checkpoints/
 
 # Full-network experiment caches regenerate locally (weights and large arrays).
 03_models_evaluation/weights/fullgraph/
+03_models_evaluation/weights/rolling/

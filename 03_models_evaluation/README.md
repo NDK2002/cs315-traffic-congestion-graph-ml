@@ -208,3 +208,104 @@ Lượt hiện tại tái lập đủ 2.084.076 dự báo của mô hình đư�
 bằng chứng gọn nằm trong `prediction_audit.json`. Trọng số, cache và checkpoint phiên làm việc vẫn chỉ ở máy.
 Các lượt tái lập dùng chung thư mục cache trọng số `weights/fullgraph/`; nếu muốn giữ nhiều bộ trọng số,
 sao lưu thư mục này trước khi chạy lượt mới. `--output-dir` tách bảng kết quả, không tách cache trọng số.
+
+## Lượt tối ưu tiếp: mật độ học, lịch sử dài và diffusion encoder–decoder
+
+`rolling_metr_la.py` triển khai lượt thử riêng trên toàn bộ 207 cảm biến. **Toàn bộ 119 ngày
+đã được xem ở các thử nghiệm trước**: kết quả mới được gắn `retrospective_rolling_origin`,
+`independent_holdout=False`. Đây là bằng chứng phát triển/độ ổn định theo thời gian, không phải
+tập kiểm tra độc lập mới và không dùng để tuyên bố đã chứng minh khả năng tổng quát hóa.
+
+Hai cửa sổ theo ngày nguồn, mô hình chỉ fit phần quá khứ của mỗi cửa sổ:
+
+| Cửa sổ | Fit | Validation chọn epoch/ngưỡng/ensemble | Assessment hồi cứu |
+| :--- | :--- | :--- | :--- |
+| 1 | 1–56 | 57–70 | 71–94 |
+| 2 | 1–80 | 81–94 | 95–119 |
+
+Purge 4 mốc ở cuối fit/validation/assessment để nhãn của ba horizon đều nằm trong đúng kỳ.
+Assessment của hai cửa sổ không chồng nhau. Scaler dùng cùng prefix fit cho mọi cấu hình;
+tuần đầu chỉ dùng làm lịch sử/ngữ cảnh, không lấy làm anchor huấn luyện. Input/assessment giữ
+bước 15 phút. Giữ nguyên nhãn, đủ nút cô lập, mask nhãn thiếu và 11 biến K1 khả dụng.
+
+Ba cấu hình cố định, joint Huber hệ số .5 và bối cảnh ngày/tuần từ đúng các biến K1 đã quan sát:
+
+- `TCN_base`: lịch sử 12 mốc (3 giờ), train anchor cách 4 mốc, hidden 24, dilation 1/2/4.
+- `TCN_dense_long`: lịch sử 24 mốc (6 giờ), train anchor cách 2 mốc, hidden 24, dilation 1/2/4/8.
+  Vùng thời gian tiếp nhận tăng từ 15 lên 31 mốc để mạng thực sự dùng được dữ liệu cũ hơn.
+  Cấu hình gộp thay đổi mật độ/lịch sử/vùng tiếp nhận, không tách riêng công của từng yếu tố.
+- `Diffusion_seq2seq`: encoder–decoder với diffusion GRU vào/ra bậc 2, sparse random-walk powers;
+  lịch sử 12 mốc, train anchor cách 2 mốc, hidden 16. Decoder sinh liên tiếp bốn bước,
+  chấm phân lớp/hồi quy ở bước 1/2/4. Scheduled sampling chỉ dùng khi train, xác suất dùng
+  tốc độ thực giảm tuyến tính từ gần .5 về 0; phép đo thiếu luôn dùng dự báo thay thế.
+  Evaluation không truyền teacher tương lai. Đây là bản thích nghi PyTorch lấy ý tưởng từ
+  [DCRNN](https://arxiv.org/abs/1707.01926), **không phải tái lập nguyên kiến trúc/cấu hình hoặc
+  điểm số hồi quy của bài báo**. Đồ thị cố định; không học lại K1.
+
+Seed 31514, CPU 4 luồng, batch 32, AdamW lr .0015/weight decay .001, class weight căn bậc hai,
+tối đa 24 epoch/patience 5/min_delta .001; chọn epoch trên mỗi hai mốc validation,
+ngưỡng cuối trên toàn bộ validation. TCN ở lượt này dùng hidden 24 để giới hạn tài nguyên,
+khác hidden 32 của lượt trước; chỉ so trực tiếp các model trong cùng lượt/cửa sổ.
+LightGBM: 240 cây, learning rate .04, 31 lá, class weight balanced, cùng anchor stride 2.
+
+Hai chính sách ensemble dùng cùng tập model/grid trọng số graph 0/.25/.5/.75/1:
+`Global_Ensemble` chọn một nhánh và trọng số chung cho ba horizon theo điểm validation trung bình;
+`Horizon_Ensemble` chọn nhánh/trọng số/ngưỡng riêng cho 15/30/60 phút. Nếu trọng số graph bằng 0
+thì đó là cây thuần. Đóng băng quyết định từng cửa sổ trước khi chấm assessment, không chọn lại
+theo kết quả assessment. Baseline persistence chấm cùng quan sát hợp lệ.
+
+Chạy sau khi tạo cache toàn mạng:
+
+```powershell
+python 03_models_evaluation/rolling_metr_la.py
+```
+
+`results/rolling/protocol.json` ghi thiết kế/code/data fingerprint trước train;
+`validation_models.csv`, `validation_blends.csv` và `frozen_fold*.json` lưu các lựa chọn;
+`split_audit.csv`, `fold_metrics.csv`, `summary.csv` lưu ranh giới, kết quả từng cửa sổ và mean/std.
+Mean/std của hai cửa sổ không phải khoảng tin cậy và không chứng minh ý nghĩa thống kê.
+Các nghiên cứu/đầu ra Hàng Xanh và fullgraph trước được giữ nguyên.
+
+Trọng số, optimizer, RNG/shuffle state và dự báo lớn nằm trong `weights/rolling/<run_key>/`
+được Git bỏ qua. Chạy lại cùng lệnh sẽ tiếp tục từ cuối epoch đã lưu và kiểm tra fingerprint;
+cửa sổ đã hoàn tất được đối chiếu hash và dùng lại. Mỗi thiết kế có thư mục cache riêng,
+không ghi đè cache fullgraph trước. Checkpoint phiên làm việc chỉ nằm trong `.git/`.
+
+### Kết quả thực chạy của lượt rolling
+
+Đã chạy 6 lần fit trên hai cửa sổ (119 epoch thực tế, có early stopping), cùng mask assessment
+cho cả bảy phương án. Bảng sau là **trung bình hai cửa sổ, đơn vị phần trăm**; CSV giữ từng cửa
+sổ và độ lệch chuẩn. Không so các số này trực tiếp với holdout/thời kỳ khác của lượt trước.
+
+| Mốc | TCN base F1 | TCN 6 giờ/dày hơn F1 | Diffusion F1 | LightGBM F1 | Ensemble Recall / F1 |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| t+15 | 75,58 | 76,23 | 76,57 | 75,55 | 82,07 / 77,00 |
+| t+30 | 67,13 | 69,32 | 69,59 | 67,55 | 75,09 / 70,06 |
+| t+60 | 56,32 | 61,55 | 62,37 | 57,56 | 67,43 / 62,79 |
+
+Ensemble tăng F1 so với LightGBM cùng lượt khoảng **1,45 / 2,52 / 5,23 điểm phần trăm**;
+so với TCN base là 1,43 / 2,94 / 6,48 điểm. Cấu hình gộp lịch sử/mật độ/vùng tiếp nhận có cải thiện;
+diffusion tăng thêm F1 so với bản TCN 6 giờ khoảng 0,34 / 0,28 / 0,83 điểm. Không tách riêng công
+của lịch sử và mật độ khi chưa có ablation riêng cho từng yếu tố.
+
+**Chọn trọng số riêng chưa tạo lợi ích trong lượt này:** cả hai cửa sổ, cả ba horizon đều chọn
+75% `Diffusion_seq2seq` + 25% LightGBM. Vì vậy `Horizon_Ensemble` và `Global_Ensemble` trùng
+toàn bộ dự báo. Đây là kết quả thực nghiệm, không khẳng định chính sách chọn riêng luôn tốt hơn.
+
+**Chưa đạt đồng thời Recall 85% và F1 80%** ở bất kỳ horizon/cửa sổ nào của lượt này.
+Ensemble trên từng cửa sổ (Recall / F1):
+
+| Cửa sổ | t+15 | t+30 | t+60 |
+| :--- | ---: | ---: | ---: |
+| 1 | 82,54 / 77,46 | 75,65 / 70,31 | 68,06 / 63,53 |
+| 2 | 81,59 / 76,55 | 74,53 / 69,81 | 66,80 / 62,05 |
+
+Độ lệch chuẩn F1 của ensemble giữa hai cửa sổ là khoảng 0,65 / 0,36 / 1,05 điểm phần trăm,
+chỉ mang tính mô tả. Tất cả ngày nguồn đã được xem trước; cần dữ liệu/đánh giá độc lập khác
+để xác nhận mức tăng ngoài quá trình phát triển. Không thay kết quả holdout lịch sử bằng các điểm hồi cứu này.
+
+`python 03_models_evaluation/rolling_audit.py` kiểm tra fingerprint, ranh giới, lựa chọn trên
+validation, confusion matrix và mean/std; tạo `results/rolling/model_comparison.png`.
+Thêm `--verify-local` khi có cache để kiểm tra hash các trọng số đã đóng băng và khôi phục dự báo.
+Lượt này đã đếm lại độc lập **42 confusion matrix**, tái lập **2.916.216 dự báo** của hai model
+được chọn với sai lệch xác suất lớn nhất bằng 0; bằng chứng gọn ở `prediction_audit.json`.
