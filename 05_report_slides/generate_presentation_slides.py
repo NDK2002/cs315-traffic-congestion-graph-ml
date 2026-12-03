@@ -22,6 +22,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 OUT_PPTX = Path(__file__).resolve().parent / "Slide bảo vệ Đồ án CS315.pptx"
 
 IMG_GRAPH_2_1 = REPO_ROOT / "01_data_sample" / "hang_xanh_gis_graph_map.png"
+IMG_FS_2_2 = REPO_ROOT / "02_feature_selection" / "results" / "feature_selection_mi_pca_slide.png"
 IMG_HEATMAP_4_3 = REPO_ROOT / "01_data_sample" / "hang_xanh_traffic_propagation_frames.png"
 IMG_SHAP_SUMMARY = REPO_ROOT / "03_models_evaluation" / "results" / "shap" / "summary_lightgbm_y_t15.png"
 IMG_SHAP_FORCE = REPO_ROOT / "03_models_evaluation" / "results" / "shap" / "force_lightgbm_y_t15_node04.png"
@@ -967,21 +968,21 @@ def build_slides() -> Presentation:
     # Slide 10: Xếp hạng Mutual Information & lý do tách riêng PCA
     s10 = new_blank_slide(prs)
     add_chrome(s10, "Phần 2/5 • MI & PCA", "Xếp hạng Mutual Information & Lý do tách riêng nhánh PCA", "Nguyễn Duy Khang (4.5')", 10, TEAL)
-    add_placeholder_box(
+    add_picture_fit(
         s10,
+        IMG_FS_2_2,
         0.55,
         1.28,
         7.15,
-        4.55,
-        "[TODO - Khang] Chèn Hình 2.2 từ 01_Feature_Selection.ipynb",
-        "Biểu đồ xếp hạng Mutual Information trung bình 5 fold và đường phương sai tích lũy PCA (95%).",
+        5.56,
+        caption="Hình 2.2. Xếp hạng Mutual Information (y_t15, trung bình 5 fold) và phương sai tích lũy PCA.",
     )
     add_card(
         s10,
         7.95,
         1.28,
         4.83,
-        4.55,
+        5.56,
         "2 lưu ý phương pháp quan trọng",
         [
             ("1. Vì sao tách riêng PCA: ", "Mỗi trục PC1, PC2 trộn lẫn vận tốc, mưa và thuộc tính tĩnh; SHAP không thể chỉ ra ngưỡng mưa hay độ nhạy triều cường nếu chạy trên PCA."),
@@ -990,15 +991,6 @@ def build_slides() -> Presentation:
         ],
         accent=AMBER,
         font_size=12.5,
-    )
-    add_todo_banner(
-        s10,
-        0.55,
-        6.00,
-        12.23,
-        0.84,
-        "Khang ([K1])",
-        "Xuất ảnh PNG biểu đồ Mutual Information & PCA từ 01_Feature_Selection.ipynb vào repo và chèn thay khung Hình 2.2.",
     )
 
     # =========================================================================
