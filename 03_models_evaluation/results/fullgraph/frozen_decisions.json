@@ -1,0 +1,50 @@
+{
+  "frozen_utc": "2026-12-03T12:14:28.939083+00:00",
+  "selected_graph": "graph_joint_periodic",
+  "graph_weight": 0.75,
+  "thresholds": {
+    "local_tcn": [
+      0.5550270676612854,
+      0.5322814583778381,
+      0.45752012729644775
+    ],
+    "graph_tcn": [
+      0.47656604647636414,
+      0.4947940707206726,
+      0.37398838996887207
+    ],
+    "graph_joint": [
+      0.446711003780365,
+      0.5010020732879639,
+      0.3860629200935364
+    ],
+    "graph_joint_periodic": [
+      0.4785830080509186,
+      0.5034611225128174,
+      0.4062351882457733
+    ],
+    "LightGBM": [
+      0.6660764217376709,
+      0.666652500629425,
+      0.6374850869178772
+    ],
+    "Ensemble": [
+      0.5211603045463562,
+      0.534866988658905,
+      0.44728851318359375
+    ],
+    "Persistence": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "protocol_sha256": "c2535bf50e5327a6041c17dbe1a449717f76a0710892a506dff44e61bf79aaa2",
+  "weights_sha256": {
+    "graph_joint.pt": "172684c7de927cce8bd06cbdfd2595087fe359c6b6805e43b0259e530d77c3cf",
+    "graph_joint_periodic.pt": "8b1cbc95269cad7718032e31df0f335522e9191095ec1cb554c841fe16315e23",
+    "graph_tcn.pt": "4b78d59f2b3c420769282a5d3c54607ef49fbc810bb679b5ea1212e8201e02c0",
+    "lightgbm.joblib": "2f4e5a89231e485b1da76b5663e60d76e1f25affe1d912d8f8a3db31cb67fb13",
+    "local_tcn.pt": "e42f043bda4012c0d3ded58d58504a6917acd8c49f61f32aceaf2bacb2ece046"
+  }
+}

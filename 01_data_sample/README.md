@@ -60,3 +60,14 @@ python 01_data_sample/build_multi_rain_dataset.py
 Kiểm chứng sóng lan: `03_models_evaluation/results/multi_rain_propagation_diagnostics.csv` và
 `week7_propagation_diagnostic.png` ghi thời điểm từng nút bắt đầu vào lớp 2 theo cơn mưa.
 
+## Cache toàn mạng cho thử nghiệm tối ưu tiếp
+
+`python 01_data_sample/prepare_metr_la_full.py` tạo riêng `raw/metr_la_full_15min.npz` và metadata.
+Đủ 207 cảm biến, 119 ngày/11.424 mốc 15 phút; không ghi đè CSV 32 nút đang bàn giao.
+Cache nén nằm trong `raw/` được Git bỏ qua và có SHA-256 nội dung từng array để kiểm tra tái lập.
+Nhãn tính ở float64 trước khi nén feature/ratio thành float32; thiếu đo dùng nhãn `-1` bị mask.
+Script kiểm tra cả ba nhãn tương lai trên 257.792 dòng chung với CSV cũ, khớp hoàn toàn.
+Đặc trưng upstream/degree tính lại trên toàn graph nên khác tập con là đúng.
+Thử nghiệm mô hình và ranh giới fit/validation/test mới xem `03_models_evaluation/fullgraph_metr_la.py`
+và README mô hình. Giữ nguyên quy ước timestamp tái dựng, ngưỡng nhãn và các giới hạn nguồn đã nêu.
+

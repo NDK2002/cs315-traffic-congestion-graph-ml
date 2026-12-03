@@ -66,3 +66,6 @@ checkpoints/
 
 # Small ST-GNN checkpoints include scalers and graph; tree joblib files regenerate locally.
 !03_models_evaluation/weights/*_stgnn.pt
+
+# Full-network experiment caches regenerate locally (weights and large arrays).
+03_models_evaluation/weights/fullgraph/

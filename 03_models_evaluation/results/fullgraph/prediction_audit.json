@@ -1,0 +1,9 @@
+{
+  "frozen_weights_hashes_verified": 5,
+  "confusion_matrices_independently_recomputed": 21,
+  "restored_model": "graph_joint_periodic",
+  "restored_forecasts": 2084076,
+  "max_absolute_probability_difference": 0.0,
+  "comparison_tolerance": 1e-06,
+  "local_weights_predictions_not_committed": true
+}

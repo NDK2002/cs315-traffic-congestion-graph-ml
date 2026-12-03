@@ -1,0 +1,103 @@
+{
+  "created_utc": "2026-12-03T11:34:40.459901+00:00",
+  "seed": 31514,
+  "epochs": 35,
+  "patience": 8,
+  "history": 12,
+  "hidden": 32,
+  "batch_size": 32,
+  "learning_rate": 0.0015,
+  "weight_decay": 0.001,
+  "class_weight_power": 0.5,
+  "auxiliary_huber_weight": 0.5,
+  "fit_anchor_stride": 4,
+  "epoch_validation_stride": 2,
+  "candidates": [
+    {
+      "name": "local_tcn",
+      "graph": false,
+      "joint": false,
+      "periodic": false
+    },
+    {
+      "name": "graph_tcn",
+      "graph": true,
+      "joint": false,
+      "periodic": false
+    },
+    {
+      "name": "graph_joint",
+      "graph": true,
+      "joint": true,
+      "periodic": false
+    },
+    {
+      "name": "graph_joint_periodic",
+      "graph": true,
+      "joint": true,
+      "periodic": true
+    }
+  ],
+  "features": [
+    "speed_ratio",
+    "speed_lag1",
+    "speed_lag4",
+    "upstream_speed_min",
+    "upstream_congested_cnt",
+    "hour_sin",
+    "hour_cos",
+    "free_flow_kmh",
+    "in_degree",
+    "out_degree",
+    "time_slot"
+  ],
+  "selection_sha256": "678c0cf395e3e2f329193e6bdfe2ec9966534dc633342469817f2ead2b5e0a4e",
+  "data_content_sha256": "8229ef4973d184dcf2990bea8824d9c2635c712586f6a5b13c14a6e00482f27b",
+  "common_period": {
+    "matched_rows": 257792,
+    "exact_future_labels": true,
+    "local_feature_atol": 1e-05,
+    "graph_features_compared": false
+  },
+  "periods": {
+    "fit": "1-70",
+    "validation": "71-84 (previously seen; development)",
+    "test": "85-119"
+  },
+  "splits": {
+    "fit": {
+      "first": "2012-03-08 15:15:00",
+      "last_anchor": "2012-05-10 13:15:00",
+      "last_target": "2012-05-10 14:15:00",
+      "anchors": 1511
+    },
+    "validation": {
+      "first": "2012-05-10 15:15:00",
+      "last_anchor": "2012-05-24 14:00:00",
+      "last_target": "2012-05-24 15:00:00",
+      "anchors": 1340
+    },
+    "test": {
+      "first": "2012-05-24 15:15:00",
+      "last_anchor": "2012-06-28 14:00:00",
+      "last_target": "2012-06-28 15:00:00",
+      "anchors": 3356
+    }
+  },
+  "selection_rule": "maximize mean validation min(Recall/.85,F1/.8), tie-break mean F1",
+  "ensemble_grid": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "test_policy": "all fixed ablations scored once; no test selection",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "3.1.1",
+    "torch": "2.15.0+cpu",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0"
+  }
+}

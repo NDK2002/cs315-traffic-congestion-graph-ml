@@ -136,3 +136,75 @@ Checksum văn bản chuẩn hóa CRLF thành LF trước SHA-256; archive và tr
 không đổi khi cập nhật metadata. Không chọn lại cấu hình dựa trên metric holdout.
 Notebook mặc định `RETRAIN=False` để kiểm tra cache/checkpoint nhanh; `True` học lại đầy đủ.
 Log lượt học thực tế nằm trong `results/stgnn_training_execution.txt`.
+
+## Thử nghiệm mở rộng 207 cảm biến
+
+`fullgraph_metr_la.py` chạy riêng, không ghi đè các CSV bàn giao Hàng Xanh hay benchmark 32 nút.
+Tạo cache nén từ cùng archive bằng `python 01_data_sample/prepare_metr_la_full.py`, sau đó chạy
+`python 03_models_evaluation/fullgraph_metr_la.py`. Cache dữ liệu, trọng số và xác suất toàn mạng
+ở các đường dẫn được Git bỏ qua; kết quả/bằng chứng nhỏ nằm trong `results/fullgraph/`.
+
+Toàn bộ **207 nút, 119 ngày, bước 15 phút**, kể cả nút cô lập. Ngày nguồn 1–70 fit,
+71–84 validation, **85–119 test mới**. Ngày 71–84 đã được xem trong thử nghiệm trước nên
+được khai báo là dữ liệu phát triển. Tất cả mô hình dùng cùng cohort, mask nhãn đo được và
+purge 4 bước cho ba đầu dự báo 15/30/60 phút. Scaler chỉ fit trên thời gian train.
+Train lấy anchor cách 4 bước; input và test vẫn đủ bước 15 phút. Bỏ tuần đầu khỏi fit cho
+mọi cấu hình để đối chứng lịch sử tuần có đúng cùng tập mẫu. Không đổi K1 hoặc ngưỡng nhãn.
+
+Bốn cấu hình cố định dùng cùng causal TCN 12 mốc, hidden 32, embedding nút và prior trạng thái
+hiện tại: `local_tcn`, `graph_tcn`, `graph_joint`, `graph_joint_periodic`. Nhánh graph thêm
+trung bình có trọng số theo cạnh vào/ra, chuẩn hóa từng hàng, không truyền thông tin tương lai.
+`local_tcn` vẫn có aggregate upstream trong K1; đây chỉ là đối chứng bỏ **thông điệp đồ thị bổ sung**.
+Joint thêm Huber loss dự báo speed_ratio đo được, hệ số .5; nhãn thiếu bị mask ở cả hai loss.
+Periodic lấy lại đúng 11 biến K1 ở `t-96+h` và `t-672+h`; mọi mốc đều đã quan sát trước t.
+TCN dùng convolution nhân quả với dilation 1/2/4; ý tưởng từ
+[Bai et al., 2018](https://arxiv.org/abs/1803.01271), không phải bản tái lập nguyên mô hình bài báo.
+
+Seed 31514, CPU 4 luồng, batch 32, AdamW lr .0015/weight decay .001, trọng số lớp căn bậc hai,
+tối đa 35 epoch/patience 8, min_delta=.001. Epoch dùng validation anchor cách 2 bước; ngưỡng cuối dùng toàn bộ
+validation. Chọn cấu hình theo trung bình `min(Recall/.85,F1/.80)`, tie-break F1.
+LightGBM dùng cùng fit anchors/biến K1; ensemble trộn cấu hình thắng với cây theo trọng số graph
+0/.25/.5/.75/1 trên validation; hai đầu 0/1 tương ứng cây thuần/graph thuần, không được mô tả là
+cải thiện nhờ kết hợp nếu chọn một đầu này. Có đối chứng persistence. **Mọi quyết định đóng băng trước khi chấm test**;
+chấm cả bốn ablation cố định, không chọn lại theo kết quả test. Script chặn ghi đè test đã chấm.
+
+`protocol.json` lưu giao thức trước train; `validation_search.csv`/`training_curves.csv` lưu lựa chọn;
+`frozen_decisions.json` và `frozen_operating_points.csv` lưu ngưỡng/trọng số/hash trước test;
+`test_metrics.csv` là kết quả cùng test mới; `manifest.json` ghi giới hạn. Cache nén dùng hash
+nội dung array, không phụ thuộc timestamp trong ZIP. Script chuẩn bị đã đối chiếu nhãn tương lai
+trên 257.792 dòng chung với CSV cũ, khớp hoàn toàn; graph features được tính lại trên toàn mạng.
+Không so trực tiếp điểm của 207 nút/ngày 85–119 với điểm 32 nút/ngày 71–84 để nhận công cải thiện.
+Một seed/một test period chưa cho phép kết luận về độ ổn định. Xác suất chưa hiệu chuẩn; không có mưa thật.
+
+### Kết quả thực chạy trên test mới ngày 85–119
+
+Validation chọn `graph_joint_periodic` (epoch 30), ensemble gồm 75% nhánh này + 25% LightGBM.
+Tất cả số dưới đây là phần trăm, cùng 207 cảm biến/cùng mask. Có khoảng 622 nghìn nhãn đo được
+và 17.123 mẫu lớp 2 cho mỗi horizon. Cả bốn ablation, cây và persistence đều có trong `test_metrics.csv`.
+
+| Mốc | Local TCN F1 | LightGBM F1 | Graph joint + periodic Recall / F1 | Ensemble Recall / F1 |
+| :--- | ---: | ---: | ---: | ---: |
+| t+15 | 75,30 | 75,28 | 80,70 / 76,13 | 80,58 / 76,25 |
+| t+30 | 67,95 | 67,08 | 73,14 / 69,34 | 73,02 / 69,46 |
+| t+60 | 58,43 | 56,35 | 63,95 / 61,46 | 63,88 / 61,22 |
+
+**Vẫn chưa đạt đồng thời Recall 85% và F1 80% trên METR-LA.** Ensemble tăng F1 so với LightGBM
+cùng test khoảng 0,97 / 2,38 / 4,87 điểm phần trăm; tại t+60, ensemble có F1 thấp hơn graph thuần
+đã chọn khoảng 0,23 điểm. Không chọn lại trọng số theo kết quả test này.
+
+Ablation thêm thông điệp graph vào Local TCN tăng F1 khoảng 0,88 / 0,75 / 1,25 điểm;
+thêm loss tốc độ chưa tạo lợi ích rõ. Nhánh có bối cảnh ngày/tuần có F1 tốt hơn nhánh graph joint
+ở cả ba mốc, nhất là t+60 (59,61% lên 61,46%); đây là kết quả một lượt thử, chưa có kiểm chứng nhiều seed.
+Không dùng chênh lệch so với benchmark 32 nút/thời kỳ cũ để khẳng định tăng hiệu năng.
+
+`python 03_models_evaluation/fullgraph_audit.py` kiểm tra ranh giới, checksum, quyết định validation,
+cùng cohort và confusion matrix, rồi tạo `results/fullgraph/model_comparison.png`.
+`source_at_start.json` ghi hash mã trong giai đoạn fit đầu tiên, trước khi chấm test;
+`data_metadata.json` ghi nguồn, hash nội dung cache, biến khả dụng và giới hạn timestamp.
+Notebook có phần riêng đọc/kiểm tra kết quả toàn mạng; mặc định không huấn luyện lại.
+Sau khi có cache/trọng số cục bộ, thêm `--verify-local` vào lệnh audit để khôi phục mô hình,
+đếm lại confusion matrix từ xác suất đã lưu và kiểm tra hash trọng số đã đóng băng.
+Lượt hiện tại tái lập đủ 2.084.076 dự báo của mô hình được chọn, chênh lệch xác suất lớn nhất bằng 0;
+bằng chứng gọn nằm trong `prediction_audit.json`. Trọng số, cache và checkpoint phiên làm việc vẫn chỉ ở máy.
+Các lượt tái lập dùng chung thư mục cache trọng số `weights/fullgraph/`; nếu muốn giữ nhiều bộ trọng số,
+sao lưu thư mục này trước khi chạy lượt mới. `--output-dir` tách bảng kết quả, không tách cache trọng số.
