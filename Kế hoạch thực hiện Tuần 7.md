@@ -63,7 +63,7 @@ flowchart TD
 | `[T1]` | Phạm Thành Trung | `03/12` | 50% | **Ưu tiên 1:** đang hoàn thiện `METR-LA` 15 phút và Hàng Xanh đa mức mưa (`5/15/30/50 mm/h`) dùng đúng 6 nút `flood_prone` có độ trễ lan truyền. |
 | `[T2]` | Phạm Thành Trung | `05/12` | 0% | **Ưu tiên 1:** chờ `[T1]`; huấn luyện ST-GNN / Ensemble trong `02_Model_Training.ipynb` và xuất `p_class2_stgnn.csv`. |
 | `[H1]` | Trần Hoàng Hôn | `04/12` | 100% | Đã xong (`02/12`): dựng khung `05_report_slides/Báo cáo Đồ án CS315.docx` chuẩn UIT (A4, 6 chương, 25 mục, 13 bảng, 3 hình, TOC tự động, 9 trích dẫn IEEE), `generate_final_report_template.py` và `Hướng dẫn viết báo cáo.md`. |
-| `[K1]` | Nguyễn Duy Khang | `05/12` | 0% | Làm ngay Chương 2 báo cáo; chạy lại `01_feature_selection_pipeline.py` ngay khi `[T1]` cập nhật dữ liệu mới. |
+| `[K1]` | Nguyễn Duy Khang | `05/12` | 80% | Đã viết xong Chương 2 (`03/12`, 8 trang): 2.1 hai nhánh dữ liệu `METR-LA` và Hàng Xanh, Bảng 2.2 nhóm cột, kết quả $\chi^2$ (Bảng 2.3), giảm chiều (Bảng 2.4) và Hình 2.2 (MI & PCA, 300 DPI, xuất bằng `02_feature_selection/plot_feature_selection_figure.py`); đã chèn Hình 2.2 vào Slide 10. **Còn lại:** chạy lại `01_feature_selection_pipeline.py` và cập nhật Bảng 2.3, Bảng 2.4, Hình 2.2 khi `[T1]` bàn giao dữ liệu mới. |
 | `[D1]` | Vũ Văn Duy | `05/12` | 0% | Làm ngay phần phương pháp SHAP và bản đồ nhiệt cho Chương 4 báo cáo. |
 | `[S1]` | Hoàng Cao Sơn | `05/12` | 0% | Làm ngay Chương 1 (khảo sát 4 bài báo có DOI) và Chương 5 (Traffic KG, Dynamic Dijkstra, AI Agent) + kịch bản hỏi đáp demo. |
 | `[K2]` | Nguyễn Duy Khang | `07/12` | 0% | Chờ `[T2]`: lập `benchmark_comparison_table.csv` và hoàn thiện phần phân tích thực nghiệm Chương 4. |
