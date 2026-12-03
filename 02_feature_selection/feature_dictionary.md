@@ -2,7 +2,7 @@
 
 - Phụ trách: Nguyễn Duy Khang (`26410055`), bản v0.1 (`16/11/2026`, cập nhật tên cột thời tiết và ngưỡng triều ngày `18/11/2026`)
 - Người sử dụng: Trung (`[T2]` sinh mock, `[T3]` ML pipeline), Khang (`[K2]` Feature Selection), Duy (`[D2]` SHAP trên tên biến gốc)
-- Nguồn đầu vào: [`01_data_sample/nodes.csv`](../01_data_sample/nodes.csv), [`01_data_sample/edges.csv`](../01_data_sample/edges.csv) (`[H3]`), `open_meteo_sample.csv`, `phu_an_tide_reference.csv` (`[T1]`) và Nội dung 2 trong [Đề cương](../De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md)
+- Nguồn đầu vào: [`01_data_sample/nodes.csv`](../01_data_sample/nodes.csv), [`01_data_sample/edges.csv`](../01_data_sample/edges.csv) (`[H3]`), `open_meteo_sample.csv`, `phu_an_tide_reference.csv` (`[T1]`) và Nội dung 2 trong [Đề cương](../Đề%20cương%20chi%20tiết%20Đồ%20án%20Máy%20học%20nâng%20cao.md)
 
 ---
 
@@ -213,7 +213,7 @@ df = df.sort_values(["timestamp", "node_id"]).reset_index(drop=True)
 | :---: | :--- | :--- | :--- |
 | 1 | Tên cột và mốc thời gian trong `open_meteo_sample.csv` (`time`, `precipitation`, `temperature_2m`, `relative_humidity_2m`?) | **Trung** (`[T1]`) | Giữ đúng tên của API Open-Meteo, đổi tên khi ghép (Mục VI) |
 | 2 | Đơn vị và mốc chuẩn của `tide_level`; ngưỡng báo động BĐ1/BĐ2/BĐ3 trạm Phú An | **Trung** (`[T1]`) | Mét; bản tin Đài KTTV Nam Bộ tháng 11/2026 nêu `1.40 / 1.50 / 1.60 m` ([bản tin số 307/2026](https://www.phongchonglutbaotphcm.gov.vn/phocadownload/2026/11-2026/HCMC_TVHN_20261103.pdf)). Mực nước trong tệp nguồn là dự báo cực trị, không phải số đo. |
-| 3 | **Mâu thuẫn quy tắc Pearson:** [Đề cương dòng 128](../De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md#L128) ghi *"lọc các biến `\|r\| ≥ 0.5`"*, còn [Kế hoạch Tuần 4](../Ke_Hoach_Thuc_Hien_Tuan_4.md) ghi *"chỉ tham khảo, không lọc cứng"* | **Cả nhóm** (`[H5]`) | Theo Kế hoạch Tuần 4. Pearson chỉ đo quan hệ **tuyến tính**, trong khi tác động của mưa và triều là **phi tuyến** (theo chính Đề cương). Lọc cứng có thể loại mất `rain_mm_h` và `tide_level_m`, là hai biến trung tâm của đề tài và của phần giải thích SHAP. Báo cáo sẽ trình bày bảng Pearson như một phân tích, không dùng làm bộ lọc |
+| 3 | **Mâu thuẫn quy tắc Pearson:** [Đề cương dòng 128](../Đề%20cương%20chi%20tiết%20Đồ%20án%20Máy%20học%20nâng%20cao.md#L128) ghi *"lọc các biến `\|r\| ≥ 0.5`"*, còn [Kế hoạch Tuần 4](../Kế%20hoạch%20thực%20hiện%20Tuần%204.md) ghi *"chỉ tham khảo, không lọc cứng"* | **Cả nhóm** (`[H5]`) | Theo Kế hoạch Tuần 4. Pearson chỉ đo quan hệ **tuyến tính**, trong khi tác động của mưa và triều là **phi tuyến** (theo chính Đề cương). Lọc cứng có thể loại mất `rain_mm_h` và `tide_level_m`, là hai biến trung tâm của đề tài và của phần giải thích SHAP. Báo cáo sẽ trình bày bảng Pearson như một phân tích, không dùng làm bộ lọc |
 | 4 | Ngưỡng nhãn `0.6 / 0.3` và `free_flow_kmh` mỗi nút trong mock | **Trung** + **Khang** | Như Mục III; điều chỉnh nếu tỉ lệ lớp `2` lệch khỏi khoảng `5–15%` |
 | 5 | Quy tắc lấy `road_type` cho nút có nhiều cấp đường | **Hôn** (`[H3]`) | Lấy cấp cao nhất (Mục IV.6) |
 | 6 | *(Tuần 6)* Giá trị `flood_prone` cho nhánh `METR-LA` (cao tốc Los Angeles, không có dữ liệu vùng ngập) | **Trung** (`[T1]`) + **Khang** | Gán `0` cho mọi cảm biến. Khi đó cột là hằng số nên pipeline tự loại ($\chi^2 = 0$), và hai nhánh vẫn dùng chung một schema |

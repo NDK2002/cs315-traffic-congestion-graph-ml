@@ -8,7 +8,7 @@ from docx.oxml.ns import nsdecls
 from docx.shared import Inches, Pt, RGBColor
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-OUT_PATH = Path(__file__).resolve().parent / "Bao_Cao_Tuan_6.docx"
+OUT_PATH = Path(__file__).resolve().parent / "Báo cáo Tuần 6.docx"
 HEATMAP_IMG = REPO_ROOT / "01_data_sample" / "hang_xanh_traffic_propagation_frames.png"
 
 doc = docx.Document()

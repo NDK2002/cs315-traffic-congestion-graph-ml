@@ -16,7 +16,7 @@ from docx.oxml.ns import nsdecls, qn
 from docx.shared import Cm, Inches, Pt, RGBColor
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-OUT_PATH = Path(__file__).resolve().parent / "Bao_Cao_Do_An_CS315.docx"
+OUT_PATH = Path(__file__).resolve().parent / "Báo cáo Đồ án CS315.docx"
 SHAP_DIR = REPO_ROOT / "03_models_evaluation" / "results" / "shap"
 HEATMAP_IMG = REPO_ROOT / "01_data_sample" / "hang_xanh_traffic_propagation_frames.png"
 GIS_GRAPH_IMG = REPO_ROOT / "01_data_sample" / "hang_xanh_gis_graph_map.png"

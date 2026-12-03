@@ -2,13 +2,13 @@
 
 - Học phần: `CS315.G12.LT.TTNT` (Máy học nâng cao), Nhóm 14
 - Thời gian: Thứ Tư `25/11/2026` đến Thứ Ba `01/12/2026`
-- Tài liệu tham chiếu: [De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md](./De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md) | [Ke_Hoach_Thuc_Hien_Tuan_5.md](./Ke_Hoach_Thuc_Hien_Tuan_5.md) | [README.md](./README.md)
+- Tài liệu tham chiếu: [Đề cương chi tiết Đồ án Máy học nâng cao.md](./Đề%20cương%20chi%20tiết%20Đồ%20án%20Máy%20học%20nâng%20cao.md) | [Kế hoạch thực hiện Tuần 5.md](./Kế%20hoạch%20thực%20hiện%20Tuần%205.md) | [README.md](./README.md)
 - Mục tiêu chính trong Tuần 6:
   1. Huấn luyện mô hình đồ thị (ST-GNN / GAT) kết hợp Ensemble (LightGBM/XGBoost) cho lớp 2 (kẹt nặng), hướng tới $\text{Recall} \ge 85\%$ và $\text{F1-Score} \ge 80\%$.
   2. Tận dụng kết quả SHAP từ PR #8 và phối hợp mở rộng dữ liệu mô phỏng nhiều mức mưa để kiểm tra ngưỡng mưa gây kẹt xe.
   3. Hoàn thiện Dynamic Dijkstra trên Traffic KG 24 nút với trọng số động theo xác suất kẹt $P(y=2)$ và cờ ngập `flood_prone`.
   4. Dựng prototype AI Agent gọi công cụ (`03_Traffic_KG_Agent_Demo.ipynb`) tra cứu trạng thái nút và gợi ý lộ trình né ngập, né kẹt.
-  5. Họp nhóm, review PR và lập Báo cáo Tuần 6 (`05_report_slides/Bao_Cao_Tuan_6.docx`).
+  5. Họp nhóm, review PR và lập Báo cáo Tuần 6 (`05_report_slides/Báo cáo Tuần 6.docx`).
 
 ## I. Sơ đồ phụ thuộc đầu việc
 
@@ -67,7 +67,7 @@ flowchart TD
 | `[D1]` | Vũ Văn Duy | `29/11` | 100% | Đã xong (PR #11 merge `30/11/2026`): `build_propagation_heatmap.py` xuất `hang_xanh_traffic_propagation_heatmap.html` (thanh trượt bước 15', màu theo `P(lớp 2)`, lớp `flood_prone` của `[H1]`) và ảnh 6 khung hình `hang_xanh_traffic_propagation_frames.png`. Tạm dùng xác suất `LightGBM` từ `export_p_class2.py`; khi `[T2]` xong chỉ cần chạy lại với `--proba`. Ghi nhận hạn chế mock chưa có độ trễ lan truyền và lệch định nghĩa 11 nút / 6 nút ngập trong `propagation_heatmap_notes.md`. |
 | `[S2]` | Hoàng Cao Sơn | `29/11` | 100% | Đã xong (PR #12 merge `01/12/2026`): `traffic_kg_agent.py` (System Prompt, JSON Schema cho `get_route_recommendation` và `inspect_intersection_status`, chạy `mock` offline và OpenAI Function Calling), `03_Traffic_KG_Agent_Demo.ipynb` (4 kịch bản có sẵn output) và `tests/test_traffic_kg_agent.py`. Tạm nạp từ `p_class2_lightgbm.csv`; khi `[T2]` xong chỉ cần đổi `proba_csv`. |
 | `[K2]` | Nguyễn Duy Khang | `30/11` | 0% | Chờ `[T2]`: tổng hợp bảng so sánh Baseline ML với ST-GNN trên 2 nhánh (`METR-LA` và Hàng Xanh). |
-| `[H2]` | Trần Hoàng Hôn | `01/12` | 90% | Đã review, sửa lỗi và merge PR #8-#12, chuẩn hóa văn phong hồ sơ và xuất `05_report_slides/Bao_Cao_Tuan_6.docx`; chờ bổ sung `[T1]`, `[T2]`, `[K2]` đầu Tuần 7. |
+| `[H2]` | Trần Hoàng Hôn | `01/12` | 90% | Đã review, sửa lỗi và merge PR #8-#12, chuẩn hóa văn phong hồ sơ và xuất `05_report_slides/Báo cáo Tuần 6.docx`; chờ bổ sung `[T1]`, `[T2]`, `[K2]` đầu Tuần 7. |
 
 ## III. Bảng phụ thuộc giữa 5 thành viên
 
@@ -86,7 +86,7 @@ flowchart TD
 | Mã CV & Hạn | Nội dung công việc | Đầu vào | Trạng thái / Ghi chú | Sản phẩm bàn giao |
 | :--- | :--- | :--- | :--- | :--- |
 | `[H1]`<br>25/11<br>(Đã xong) | Chốt và đẩy lên GitHub bộ đồ thị Hàng Xanh 20 nút, 38 cạnh có `flood_prone` | `extract_hang_xanh_graph.py`, `nodes.csv`, `edges.csv`, `adjacency_matrix.csv`, `hang_xanh.graphml` | Đã hoàn tất (commit `fe4191c`). | Bộ file đồ thị trên nhánh `main`. |
-| `[H2]`<br>30/11 - 01/12 | Họp nhóm, review PR và xuất Báo cáo Tuần 6 | Sản phẩm của 4 thành viên (`[T2]`, `[K2]`, `[D1]`, `[S2]`) | Đã review và merge PR #8-#12; kiểm tra chống rò rỉ dữ liệu, unit test và đường dẫn tương đối. | Toàn bộ PR Tuần 6 merge lên `main`, `05_report_slides/Bao_Cao_Tuan_6.docx` và cập nhật bảng Excel tiến độ. |
+| `[H2]`<br>30/11 - 01/12 | Họp nhóm, review PR và xuất Báo cáo Tuần 6 | Sản phẩm của 4 thành viên (`[T2]`, `[K2]`, `[D1]`, `[S2]`) | Đã review và merge PR #8-#12; kiểm tra chống rò rỉ dữ liệu, unit test và đường dẫn tương đối. | Toàn bộ PR Tuần 6 merge lên `main`, `05_report_slides/Báo cáo Tuần 6.docx` và cập nhật bảng Excel tiến độ. |
 
 ### 2. Phạm Thành Trung (`26410141`) - Dữ liệu và ST-GNN / Ensemble
 
@@ -133,4 +133,4 @@ flowchart TD
   - [x] `03_Traffic_KG_Agent_Demo.ipynb` và `traffic_kg_agent.py` demo Agent gọi tool tra cứu đường đi và trạng thái nút (PR #12 merge `01/12`).
 - [ ] **6. Báo cáo và đồng bộ GitHub (`[H2]`):**
   - [ ] Merge đủ các PR Tuần 6 lên nhánh `main`.
-  - [x] Xuất `05_report_slides/Bao_Cao_Tuan_6.docx` (phản ánh đủ kết quả PR #8-#12 và phần chuyển sang Tuần 7).
+  - [x] Xuất `05_report_slides/Báo cáo Tuần 6.docx` (phản ánh đủ kết quả PR #8-#12 và phần chuyển sang Tuần 7).

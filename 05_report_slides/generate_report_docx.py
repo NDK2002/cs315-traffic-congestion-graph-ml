@@ -265,7 +265,7 @@ for r_idx, row in enumerate(wbs_data):
 add_normal_p("Chi tiết từng đầu việc:")
 
 tasks_t4 = [
-    ("Trần Hoàng Hôn - [H1] (11/11 - 12/11): ", "Chốt thông tin Nhóm 14 và nộp file đăng ký DS_Nhom_CS315.G12.LT.TTNT.xlsx (100%)."),
+    ("Trần Hoàng Hôn - [H1] (11/11 - 12/11): ", "Chốt thông tin Nhóm 14 và nộp file đăng ký Danh sách nhóm CS315.G12.LT.TTNT.xlsx (100%)."),
     ("Trần Hoàng Hôn - [H2] (11/11 - 12/11): ", "Tạo cấu trúc 5 thư mục, .gitignore và requirements.txt (100%, commit a35cd8b)."),
     ("Trần Hoàng Hôn - [H3] (12/11 - 13/11): ", "Trích xuất đồ thị Hàng Xanh từ OSMnx, xuất nodes.csv, edges.csv, adjacency_matrix.csv và hang_xanh.graphml (100%, commit 57dc344)."),
     ("Trần Hoàng Hôn - [H4] (13/11): ", "Chốt phương án 2 nhánh dữ liệu (METR-LA và Hàng Xanh) và các nguyên tắc chia fold, lọc đặc trưng (100%)."),
@@ -431,7 +431,7 @@ next_t5 = [
 for prefix, body in next_t5:
     add_bullet_item("- " + prefix, body)
 
-out_path = Path(__file__).resolve().parent / "Bao_Cao_Tuan_4.docx"
+out_path = Path(__file__).resolve().parent / "Báo cáo Tuần 4.docx"
 out_path.parent.mkdir(parents=True, exist_ok=True)
 doc.save(out_path)
 print(f"Đã xuất: {out_path}")

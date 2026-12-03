@@ -1,6 +1,6 @@
 # Hướng dẫn viết và phân mục Báo cáo Đồ án CS315 (`[H1]` Tuần 7)
 
-- File khung Word chuẩn UIT: `05_report_slides/Bao_Cao_Do_An_CS315.docx`
+- File khung Word chuẩn UIT: `05_report_slides/Báo cáo Đồ án CS315.docx`
 - Script dựng khung tái tạo được: `05_report_slides/generate_final_report_template.py`
 - Mục tiêu dung lượng: **40 - 50 trang** (không tính phụ lục), hoàn thành bản thảo ghép toàn văn vào ngày `08/12/2026`.
 
@@ -17,7 +17,7 @@
 | **Chương 6** | Kết luận, đối chiếu các mục tiêu đã đạt, hạn chế còn tồn tại và hướng phát triển | Trần Hoàng Hôn (`[H2]`) | Cả nhóm góp ý | 2 - 3 | `08/12` |
 | **Tham khảo & Phụ lục** | Danh mục tài liệu tham khảo chuẩn IEEE, cấu trúc kho GitHub và lệnh tái lập kết quả (`pytest`, notebook) | Trần Hoàng Hôn (`[H2]`) | Cả nhóm bổ sung trích dẫn | 3 - 4 | `08/12` |
 
-## 2. Quy chuẩn trình bày Word (đã thiết lập sẵn trong `Bao_Cao_Do_An_CS315.docx`)
+## 2. Quy chuẩn trình bày Word (đã thiết lập sẵn trong `Báo cáo Đồ án CS315.docx`)
 
 - **Khổ giấy và lề:** A4 (`21.0 x 29.7 cm`), lề trái `3.5 cm` (đóng gáy), lề phải `2.0 cm`, lề trên `2.5 cm`, lề dưới `2.5 cm`.
 - **Font và đoạn văn:** `Times New Roman`, nội dung `13 pt`, màu đen, giãn dòng `1.3`, cách đoạn sau `6 pt`, căn đều (`Justify`). Không đổi font sang Calibri hay Arial.
@@ -59,4 +59,4 @@
 
 - Viết câu ngắn gọn, trực tiếp, khách quan; không dùng emoji, không chèn dấu gạch ngang dài `—` trong câu văn, tránh các từ phóng đại.
 - Phân biệt rõ kết quả trên dữ liệu thật (`METR-LA`) với kết quả trên dữ liệu mô phỏng Hàng Xanh; ghi trung thực mọi hạn chế (ví dụ biên độ triều cường trong mock, độ trễ lan truyền, hay số lượng cơn mưa trong tập kiểm tra).
-- Các thành viên viết trực tiếp trên bản sao của `Bao_Cao_Do_An_CS315.docx` (chỉ chỉnh các đoạn `[TODO - Tên]` thuộc chương mình) hoặc gửi file Word/Markdown riêng kèm ảnh PNG vào nhóm trước tối `07/12` để Hôn ghép và rà soát toàn văn trong ngày `08/12`.
+- Các thành viên viết trực tiếp trên bản sao của `Báo cáo Đồ án CS315.docx` (chỉ chỉnh các đoạn `[TODO - Tên]` thuộc chương mình) hoặc gửi file Word/Markdown riêng kèm ảnh PNG vào nhóm trước tối `07/12` để Hôn ghép và rà soát toàn văn trong ngày `08/12`.

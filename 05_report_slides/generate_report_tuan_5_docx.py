@@ -373,7 +373,7 @@ add_normal_p(
 )
 
 next_t6 = [
-    ("Trần Hoàng Hôn ([H1], [H2]): ", "Duy trì bộ đồ thị 20 nút 38 cạnh, họp nhóm, review và merge các PR Tuần 6, lập Báo cáo Tuần 6 (05_report_slides/Bao_Cao_Tuan_6.docx)."),
+    ("Trần Hoàng Hôn ([H1], [H2]): ", "Duy trì bộ đồ thị 20 nút 38 cạnh, họp nhóm, review và merge các PR Tuần 6, lập Báo cáo Tuần 6 (05_report_slides/Báo cáo Tuần 6.docx)."),
     ("Phạm Thành Trung ([T1], [T2]): ", "Hoàn thiện tập Hàng Xanh đa mức mưa (5/15/30/50 mm/h) và nhánh METR-LA; huấn luyện ST-GNN / Ensemble hướng tới Recall >= 85% và F1 >= 80% cho lớp 2."),
     ("Nguyễn Duy Khang ([K1], [K2]): ", "Xuất selected_features.json và notebook 01_Feature_Selection.ipynb; tổng hợp bảng so sánh Baseline ML với ST-GNN trên 2 nhánh dữ liệu."),
     ("Vũ Văn Duy ([D1], [D2]): ", "Dựng bản đồ nhiệt tương tác Folium (hang_xanh_traffic_propagation_heatmap.html) hiển thị diễn biến xác suất kẹt nặng theo bước 15 phút."),
@@ -382,7 +382,7 @@ next_t6 = [
 for prefix, body in next_t6:
     add_bullet_item("- " + prefix, body)
 
-out_path = Path(__file__).resolve().parent / "Bao_Cao_Tuan_5.docx"
+out_path = Path(__file__).resolve().parent / "Báo cáo Tuần 5.docx"
 out_path.parent.mkdir(parents=True, exist_ok=True)
 doc.save(out_path)
 print(f"Đã xuất: {out_path}")

@@ -2,7 +2,7 @@
 
 - Học phần: `CS315.G12.LT.TTNT` (Máy học nâng cao), Nhóm 14
 - Thời gian: Thứ Tư `18/11/2026` đến Thứ Ba `24/11/2026`
-- Tài liệu tham chiếu: [De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md](./De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md) | [Ke_Hoach_Thuc_Hien_Tuan_4.md](./Ke_Hoach_Thuc_Hien_Tuan_4.md) | [README.md](./README.md)
+- Tài liệu tham chiếu: [Đề cương chi tiết Đồ án Máy học nâng cao.md](./Đề%20cương%20chi%20tiết%20Đồ%20án%20Máy%20học%20nâng%20cao.md) | [Kế hoạch thực hiện Tuần 4.md](./Kế%20hoạch%20thực%20hiện%20Tuần%204.md) | [README.md](./README.md)
 - Mục tiêu chính trong Tuần 5:
   1. Sửa 2 lỗi GIS từ Tuần 4 (`E_35` thiếu cạnh ngược và cờ `oneway` Nguyễn Gia Trí), đồng thời gắn cờ vùng dễ ngập `flood_prone` cho đồ thị Hàng Xanh.
   2. Chuẩn hóa 2 nhánh dữ liệu: `METR-LA` (đối chứng) và Hàng Xanh (có biến ngập và kịch bản mưa).
@@ -87,7 +87,7 @@ flowchart TD
 | Mã CV & Hạn | Nội dung công việc | Đầu vào | Trạng thái / Ghi chú | Sản phẩm bàn giao |
 | :--- | :--- | :--- | :--- | :--- |
 | `[H1]`<br>18/11 - 19/11<br>(Đã xong) | Sửa lỗi `E_35`, chuẩn hóa `oneway` Nguyễn Gia Trí và gắn cờ `flood_prone` | `01_data_sample/gis_check_notes.md`, `extract_hang_xanh_graph.py` | Đã xong ngày `24/11/2026`: thêm `E_38` (`20 -> 17`), đặt `oneway=False` cho `E_26`/`E_32`, gắn `flood_prone` cho 6 nút và 5 cạnh. | `extract_hang_xanh_graph.py`, `nodes.csv` (20 nút), `edges.csv` (38 cạnh), `adjacency_matrix.csv`, `hang_xanh.graphml`, cập nhật Mục V của `gis_check_notes.md`. |
-| `[H2]`<br>23/11 - 24/11 | Họp nhóm, review PR và xuất Báo cáo Tuần 5 | Sản phẩm của `[K2]`, `[T3]`, `[D2]`, `[S2]` | Chờ các PR Tuần 5; kiểm tra chống rò rỉ dữ liệu, unit test và đường dẫn tương đối. | Merge PR lên `main`, `05_report_slides/Bao_Cao_Tuan_5.docx` và cập nhật bảng Excel tiến độ. |
+| `[H2]`<br>23/11 - 24/11 | Họp nhóm, review PR và xuất Báo cáo Tuần 5 | Sản phẩm của `[K2]`, `[T3]`, `[D2]`, `[S2]` | Chờ các PR Tuần 5; kiểm tra chống rò rỉ dữ liệu, unit test và đường dẫn tương đối. | Merge PR lên `main`, `05_report_slides/Báo cáo Tuần 5.docx` và cập nhật bảng Excel tiến độ. |
 
 ### 2. Phạm Thành Trung (`26410141`) - Dữ liệu và Baseline ML
 
@@ -140,4 +140,4 @@ flowchart TD
   - [ ] Hoàn thiện Traffic KG 24 nút đồng bộ `flood_prone`.
   - [ ] Cài đặt Dynamic Dijkstra chứng minh đổi tuyến né ngập khi mưa lớn.
 - [ ] **6. Báo cáo và GitHub (`[H2]`):**
-  - [ ] Merge các PR Tuần 5 lên `main` và xuất `05_report_slides/Bao_Cao_Tuan_5.docx`.
+  - [ ] Merge các PR Tuần 5 lên `main` và xuất `05_report_slides/Báo cáo Tuần 5.docx`.

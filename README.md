@@ -27,13 +27,13 @@
 ├── 03_models_evaluation/                      # TimeSeriesSplit có purge, Baseline ML / ST-GNN, đánh giá Recall/F1/PR-AUC & SHAP
 ├── 04_knowledge_graph_demo/                   # Traffic Knowledge Graph (NetworkX), Dynamic Dijkstra & prototype AI Agent
 ├── 05_report_slides/                          # Tài liệu khảo sát, script tạo báo cáo Word, Báo cáo tuần, slide & video demo
-├── De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.docx  # Đề cương chi tiết bản Word (nộp giảng viên)
-├── De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md    # Đề cương chi tiết bản Markdown
-├── Ke_Hoach_Thuc_Hien_Do_An_May_Hoc_Nang_Cao.xlsx # Bảng theo dõi tiến độ Tuần 3 - Tuần 8 (Excel)
-├── Ke_Hoach_Thuc_Hien_Tuan_4.md               # Kế hoạch chi tiết Tuần 4 (11/11 - 17/11/2026)
-├── Ke_Hoach_Thuc_Hien_Tuan_5.md               # Kế hoạch chi tiết Tuần 5 (18/11 - 24/11/2026)
-├── Ke_Hoach_Thuc_Hien_Tuan_6.md               # Kế hoạch chi tiết Tuần 6 (25/11 - 01/12/2026)
-├── Ke_Hoach_Thuc_Hien_Tuan_7.md               # Kế hoạch chi tiết Tuần 7 (02/12 - 08/12/2026)
+├── Đề cương chi tiết Đồ án Máy học nâng cao.docx  # Đề cương chi tiết bản Word (nộp giảng viên)
+├── Đề cương chi tiết Đồ án Máy học nâng cao.md    # Đề cương chi tiết bản Markdown
+├── Kế hoạch thực hiện Đồ án Máy học nâng cao.xlsx # Bảng theo dõi tiến độ Tuần 3 - Tuần 8 (Excel)
+├── Kế hoạch thực hiện Tuần 4.md                   # Kế hoạch chi tiết Tuần 4 (11/11 - 17/11/2026)
+├── Kế hoạch thực hiện Tuần 5.md                   # Kế hoạch chi tiết Tuần 5 (18/11 - 24/11/2026)
+├── Kế hoạch thực hiện Tuần 6.md                   # Kế hoạch chi tiết Tuần 6 (25/11 - 01/12/2026)
+├── Kế hoạch thực hiện Tuần 7.md                   # Kế hoạch chi tiết Tuần 7 (02/12 - 08/12/2026)
 ├── requirements.txt                           # Thư viện Python 3.10+ (chạy local & Colab)
 ├── .gitignore                                 # Loại trừ môi trường ảo, cache và file tạm
 └── README.md                                  # Tổng quan kho mã nguồn

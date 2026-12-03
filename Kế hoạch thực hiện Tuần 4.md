@@ -2,7 +2,7 @@
 
 - Học phần: `CS315.G12.LT.TTNT` (Máy học nâng cao), Nhóm 14
 - Thời gian: Thứ Tư `11/11/2026` đến Thứ Ba `17/11/2026` (gộp PR và tổng kết ngày `19/11/2026`)
-- Tài liệu tham chiếu: [De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md](./De_Cuong_Chi_Tiet_Do_An_May_Hoc_Nang_Cao.md) | [Ke_Hoach_Thuc_Hien_Do_An_May_Hoc_Nang_Cao.xlsx](./Ke_Hoach_Thuc_Hien_Do_An_May_Hoc_Nang_Cao.xlsx) | [README.md](./README.md)
+- Tài liệu tham chiếu: [Đề cương chi tiết Đồ án Máy học nâng cao.md](./Đề%20cương%20chi%20tiết%20Đồ%20án%20Máy%20học%20nâng%20cao.md) | [Kế hoạch thực hiện Đồ án Máy học nâng cao.xlsx](./Kế%20hoạch%20thực%20hiện%20Đồ%20án%20Máy%20học%20nâng%20cao.xlsx) | [README.md](./README.md)
 - Phạm vi: liệt kê các đầu việc của 5 thành viên trong Tuần 4, ghi rõ đầu vào, phần việc phụ thuộc và sản phẩm bàn giao. Các file `.py` tạo ở Tuần 4 đóng vai trò module chung để các notebook Tuần 5-7 (`01_Feature_Selection.ipynb`, `02_Model_Training.ipynb`, `03_Traffic_KG_Agent_Demo.ipynb`) import lại.
 
 ## I. Sơ đồ phụ thuộc đầu việc
@@ -71,11 +71,11 @@ flowchart LR
 
 | Mã CV & Hạn | Nội dung công việc | Đầu vào | Trạng thái / Phụ thuộc | Sản phẩm bàn giao |
 | :--- | :--- | :--- | :--- | :--- |
-| `[H1]`<br>11/11 - 12/11<br>(Đã xong) | Chốt thông tin và nộp đăng ký Nhóm 14 trên file lớp | `DS_Nhom_CS315.G12.LT.TTNT.xlsx` (hàng 45-49) | Đã nộp đăng ký Nhóm 14. | Thông tin Nhóm 14 điền đủ Cột D, Cột E và nộp trước `12/11`. |
+| `[H1]`<br>11/11 - 12/11<br>(Đã xong) | Chốt thông tin và nộp đăng ký Nhóm 14 trên file lớp | `Danh sách nhóm CS315.G12.LT.TTNT.xlsx` (hàng 45-49) | Đã nộp đăng ký Nhóm 14. | Thông tin Nhóm 14 điền đủ Cột D, Cột E và nộp trước `12/11`. |
 | `[H2]`<br>11/11 - 12/11<br>(Đã xong) | Tạo cấu trúc 5 thư mục repo, `.gitignore` và `requirements.txt` | Danh sách công nghệ trong [README.md](./README.md) | Đã commit `a35cd8b` và push lên GitHub. | 5 thư mục `01_data_sample/` đến `05_report_slides/`, `requirements.txt`, `.gitignore`. |
 | `[H3]`<br>12/11 - 13/11<br>(Đã xong) | Trích xuất và rút gọn đồ thị mạng đường cụm Hàng Xanh bằng `OSMnx` | Tâm Ngã tư Hàng Xanh `(10.8012, 106.7114)`, bán kính `1000m`, 6 trục đường chính | Đã commit `57dc344` (20 nút, 37 cạnh, ma trận kề 20x20). | `01_data_sample/extract_hang_xanh_graph.py`, `nodes.csv`, `edges.csv`, `adjacency_matrix.csv`, `hang_xanh.graphml`. |
 | `[H4]`<br>Tối 13/11<br>(Đã xong) | Thống nhất phương án 2 nhánh dữ liệu và quy chuẩn kỹ thuật Tuần 5 | Nội dung `[H1]`, số liệu `[H3]`, khảo sát `[S1]` | Đã chốt tối `13/11`: dùng `METR-LA` đối chứng + Hàng Xanh mô phỏng; $\chi^2=5.99$, `TimeSeriesSplit` có purge, SHAP giữ biến gốc. | Tổng hợp biên bản chốt phương án vào Báo cáo Tuần 4. |
-| `[H5]`<br>16/11 - 19/11<br>(Đã xong) | Họp nhóm, khớp schema/`node_id`, review PR và lập Báo cáo Tuần 4 | Toàn bộ sản phẩm `[K2]`, `[T3]`, `[D1]`, `[D2]`, `[S1]`, `[S2]` | Đã merge 7 PR (PR #1 đến PR #7, commit `b76ecb4`) ngày `19/11/2026`. | Nhánh `main` gộp đủ bài Tuần 4, `05_report_slides/Bao_Cao_Tuan_4.docx` và cập nhật bảng tiến độ. |
+| `[H5]`<br>16/11 - 19/11<br>(Đã xong) | Họp nhóm, khớp schema/`node_id`, review PR và lập Báo cáo Tuần 4 | Toàn bộ sản phẩm `[K2]`, `[T3]`, `[D1]`, `[D2]`, `[S1]`, `[S2]` | Đã merge 7 PR (PR #1 đến PR #7, commit `b76ecb4`) ngày `19/11/2026`. | Nhánh `main` gộp đủ bài Tuần 4, `05_report_slides/Báo cáo Tuần 4.docx` và cập nhật bảng tiến độ. |
 
 ### 2. Phạm Thành Trung (`26410141`) - Dữ liệu thời tiết và mô hình ML
 
@@ -108,9 +108,9 @@ flowchart LR
 
 ## IV. Tiêu chí hoàn thành Tuần 4 (Hạn `17/11/2026`, chốt ngày `19/11/2026`)
 
-- [x] Đăng ký đề tài (`[H1]`): Nhóm 14 đã nộp thông tin đầy đủ trên `DS_Nhom_CS315.G12.LT.TTNT.xlsx`.
+- [x] Đăng ký đề tài (`[H1]`): Nhóm 14 đã nộp thông tin đầy đủ trên `Danh sách nhóm CS315.G12.LT.TTNT.xlsx`.
 - [x] Chốt phương án dữ liệu và quy chuẩn (`[H4]`): dùng 2 nhánh `METR-LA` + Hàng Xanh, ngưỡng $\chi^2=5.99$, `TimeSeriesSplit` có purge và SHAP giữ biến gốc.
 - [x] Đồ thị và GIS (`[H3]`, `[D1]`): đã xuất `nodes.csv` (20 nút), `edges.csv` (37 cạnh), `adjacency_matrix.csv`, `hang_xanh.graphml` và đối chiếu thực địa trên `hang_xanh_gis_check.html` (ghi nhận 2 lỗi cần sửa sang Tuần 5).
 - [x] Tiền xử lý, lọc đặc trưng, mock ML và SHAP (`[K1]`, `[K2]`, `[T1]`-`[T3]`, `[D2]`): hoàn tất toàn bộ ngày `19/11/2026` (PR #1, #2, #3, #6).
 - [x] Tài liệu khảo sát và Traffic KG (`[S1]`, `[S2]`): xong `literature_survey_notes.md` và `traffic_kg_schema.py` (PR #5).
-- [x] Đồng bộ cuối tuần (`[H5]`): merge đủ 7 PR (PR #1 đến PR #7, commit `b76ecb4`) và xuất `05_report_slides/Bao_Cao_Tuan_4.docx`.
+- [x] Đồng bộ cuối tuần (`[H5]`): merge đủ 7 PR (PR #1 đến PR #7, commit `b76ecb4`) và xuất `05_report_slides/Báo cáo Tuần 4.docx`.
