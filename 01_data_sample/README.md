@@ -18,3 +18,45 @@
 - Các khoảng mưa `rain_mm_h > 30` được chèn có chủ đích thành sáu kịch bản stress-test, mỗi đợt 3 giờ (18/60 giờ của cửa sổ mô phỏng). Cột `rain_scenario_synthetic` chỉ là cờ provenance, không phải đặc trưng mô hình. Tần suất này được thiết kế để kiểm tra pipeline, không đại diện tần suất thời tiết thật; không diễn giải metric trên bộ mock là hiệu năng ngoài đời.
 - Tạo lại mock đúng theo các snapshot đã lưu: `python 01_data_sample/build_mock_hang_xanh_dataset.py`. Có thể gọi `fetch_open_meteo_sample.py` để tải lại API; Open-Meteo có thể cập nhật bản tái phân tích, nên CSV hiện có được giữ trong repo làm snapshot của lần chạy này. Tide extrema được giữ kèm URL bản tin trong CSV để truy nguyên.
 
+# [T1] Tuần 7 — dữ liệu bàn giao của Phạm Thành Trung
+
+Chạy từ thư mục gốc:
+
+```powershell
+python 01_data_sample/prepare_metr_la.py
+python 01_data_sample/build_multi_rain_dataset.py
+```
+
+- `metr_la_sample.csv`, `metr_la_adj.csv`, `metr_la_metadata.json`: dữ liệu cảm biến thật,
+  mặc định 32 nút liên thông chọn theo topology và 84 ngày đầu (257.792 dòng sau cắt biên lag/nhãn).
+  Có thể dùng `--sensors 207` và tăng `--days` để mở rộng; **kết quả bàn giao hiện là tập con**, không phải
+  benchmark DCRNN đầy đủ. ID là vị trí trong mảng gốc, không phải mã trạm PeMS.
+  Ngày nguồn 1-21 chọn sơ bộ kiến trúc; bản cuối fit ngày 1-56, validation ngày 57-70, giữ riêng ngày 71-84 để chấm.
+  Train lấy anchor cách 2 mốc theo lịch cố định, độc lập với nhãn; chuỗi input và mọi mốc test vẫn ở bước 15 phút.
+  Với `--sensors 207`, giữ cả cảm biến cô lập của đồ thị gốc.
+- Nguồn tải được công bố trong
+  [METRLADatasetLoader](https://github.com/benedekrozemberczki/pytorch_geometric_temporal/blob/master/torch_geometric_temporal/dataset/metr_la.py),
+  dựa trên [DCRNN](https://github.com/liyaguang/DCRNN). SHA-256 archive nằm trong metadata.
+  Tốc độ mph được đổi sang km/h, gộp 3 mẫu thành bin 15 phút, yêu cầu ít nhất 2 phép đo dương;
+  timestamp ở **cuối bin**, không chứa phép đo tương lai. Giá trị 0 được coi là thiếu đo.
+  Input chỉ forward-fill (đầu chuỗi dùng 65 mph cố định); nhãn thiếu đo giữ NaN và bị loại khỏi loss/metric.
+  Không dùng nội suy hai chiều hoặc tốc độ phân vị trên toàn chuỗi.
+- NPY không có ngày/giờ gốc; timestamp được tái dựng từ mốc 01/03/2012 của DCRNN, dùng PST cố định
+  288 slot/ngày rồi đổi UTC+7. Metadata nêu rõ quy ước này **chưa xác minh timestamp tuyệt đối/DST**.
+  Biến giờ cao điểm vẫn tính theo đồng hồ nguồn. Ngưỡng nhãn chung: tỷ số tốc độ so với 65 mph
+  `<0.3` là lớp 2, `<0.6` là lớp 1, còn lại lớp 0. METR-LA không có mưa/triều/lưu lượng trong archive này.
+- `mock_hang_xanh_multi_rain.csv`, `hang_xanh_multi_rain_metadata.json`: 21 ngày mô phỏng,
+  40.160 dòng, đủ mức mưa `5/15/30/50 mm/h`; lịch mưa sinh độc lập với fold đánh giá.
+  Cờ `flood_prone` lấy trực tiếp từ `nodes.csv`: **3, 4, 11, 14, 15, 18**.
+  Dùng tích nước và thoát nước khác nhau theo nút; hàng đợi từ nút cuối cạnh ở t-1 gây ùn ngược
+  về nút đầu cạnh ở t. Các nút thường cũng có thể ùn do sóng lan, không có nghĩa chúng là nút ngập.
+  Lượng mưa tích lũy 3 giờ bằng tổng 12 mẫu `rain_mm_h / 4`.
+- Toàn bộ giao thông, mưa và ngày mở rộng của Hàng Xanh là mô phỏng. Nhiệt độ/độ ẩm replay cửa sổ
+  Open-Meteo Tuần 4; đường triều replay nội suy các cực trị dự báo Phú An. Đây không phải quan trắc
+  giao thông/thời tiết mới. Metadata ghi rõ nguồn và quy tắc sinh.
+- `build_mock_hang_xanh_dataset.py` và `mock_hang_xanh_traffic_weather.csv` là bản lịch sử Tuần 4–6
+  dùng heuristic 11 nút. T1/T2 Tuần 7 dùng **bản multi-rain mới**; giữ bản lịch sử để tái lập baseline/SHAP cũ.
+
+Kiểm chứng sóng lan: `03_models_evaluation/results/multi_rain_propagation_diagnostics.csv` và
+`week7_propagation_diagnostic.png` ghi thời điểm từng nút bắt đầu vào lớp 2 theo cơn mưa.
+

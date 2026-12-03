@@ -1,0 +1,3 @@
+# Full Week 7 T1/T2 environment; keep the team's basic requirements lightweight.
+-r requirements.txt
+torch>=2.2.0

@@ -60,3 +60,9 @@ checkpoints/
 
 # SHAP smoke-test output ([D2])
 03_models_evaluation/_smoke_output/
+
+# Downloaded source archives/arrays; regenerate via prepare_metr_la.py
+01_data_sample/raw/
+
+# Small ST-GNN checkpoints include scalers and graph; tree joblib files regenerate locally.
+!03_models_evaluation/weights/*_stgnn.pt
