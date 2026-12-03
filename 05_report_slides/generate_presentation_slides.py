@@ -987,6 +987,7 @@ def build_slides() -> Presentation:
         [
             ("1. Vì sao tách riêng PCA: ", "Mỗi trục PC1, PC2 trộn lẫn vận tốc, mưa và thuộc tính tĩnh; SHAP không thể chỉ ra ngưỡng mưa hay độ nhạy triều cường nếu chạy trên PCA."),
             ("2. Cách đọc MI biến môi trường: ", "Trên chuỗi mock ngắn (~2.4 ngày), tide_level_m và humidity_pct dùng chung cho 20 nút nên đóng vai trò 'đồng hồ', làm MI bị thổi phồng."),
+            ("Số liệu χ² flood_prone_1: ", "Chỉ hạng 27/32 theo MI (t+15') nhưng χ² ≈ 76 (gấp ~13 lần ngưỡng 5.99) ở cả 3 chân trời; tỷ lệ kẹt nặng (lớp 2) ở 6 nút dễ ngập là 20.7%, so với 7.4% ở 14 nút còn lại."),
             ("Kết luận: ", "Dùng SHAP và dữ liệu đa mức mưa [T1] để đo tác động nhân quả thực của mưa/triều."),
         ],
         accent=AMBER,
