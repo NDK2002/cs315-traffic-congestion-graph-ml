@@ -113,7 +113,7 @@ def build_figure(ranking_path: Path = RANKING_PATH, data_path: Path = fs.DATA_PA
     frame = fs.load_dataset(data_path)
 
     fig, (ax_mi, ax_pca) = plt.subplots(
-        2, 1, figsize=(8, 11.5), dpi=300, gridspec_kw={"height_ratios": [3.2, 1]}
+        2, 1, figsize=(8, 9.6), dpi=300, gridspec_kw={"height_ratios": [3.3, 1]}
     )
     plot_mi_ranking(ax_mi, ranking)
     plot_pca_curve(ax_pca, frame)
