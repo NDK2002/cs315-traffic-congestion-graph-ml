@@ -224,9 +224,11 @@ def add_styled_table(
     col_widths_cm: list[float],
     left_cols: set[int] | None = None,
     font_size: float = 11.0,
+    keep_together: bool = False,
 ) -> None:
+    """keep_together=True: giữ tiêu đề và toàn bộ bảng trên cùng một trang (dùng cho bảng ngắn)."""
     if caption:
-        add_p(
+        cap = add_p(
             doc,
             caption,
             bold=True,
@@ -235,6 +237,8 @@ def add_styled_table(
             space_before=6,
             space_after=4,
         )
+        if keep_together:
+            cap.paragraph_format.keep_with_next = True
     table = doc.add_table(rows=len(rows_data), cols=len(rows_data[0]))
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.style = "Table Grid"
@@ -257,6 +261,12 @@ def add_styled_table(
             r.font.name = "Times New Roman"
             r.font.size = Pt(font_size)
             r.bold = ri == 0
+            if keep_together and ri < len(rows_data) - 1:
+                p.paragraph_format.keep_with_next = True
+        if keep_together:
+            tr_pr = table.rows[ri]._tr.get_or_add_trPr()
+            cant_split = OxmlElement("w:cantSplit")
+            tr_pr.append(cant_split)
 
     add_p(doc, "", space_before=0, space_after=2)
 
@@ -896,6 +906,7 @@ def build_report() -> docx.Document:
         col_widths_cm=[4.2, 2.2, 2.2, 2.2, 4.4],
         left_cols={0, 4},
         font_size=10.0,
+        keep_together=True,
     )
     add_p(
         doc,
@@ -937,20 +948,15 @@ def build_report() -> docx.Document:
         "chúng: tide_level_m đứng hạng 5 theo MI nhưng hạng 12 theo SHAP. Thứ hai, tác động của mưa mang tính "
         "ngưỡng: rain_cum_3h_mm đứng hạng 15 theo MI nhưng hạng 2 theo SHAP. Đây cũng là lý do pipeline không lọc "
         "biến mưa và triều bằng Pearson hay MI. Hình 2.2b cho thấy nhánh PCA cần 10 thành phần chính để giữ 95% "
-        "phương sai của 21 biến số.",
+        "phương sai của 21 biến số. Toàn bộ số liệu Mục 2.4 được tính trên bộ mô phỏng 4.640 dòng và sẽ được cập "
+        "nhật khi có dữ liệu mới (các lệnh tái lập ở Bảng A.2).",
     )
     add_figure(
         doc,
         FS_MI_PCA_IMG,
         "Hình 2.2. Xếp hạng đặc trưng theo Mutual Information (a) và phương sai tích lũy của nhánh PCA (b)",
-        width_cm=12.0,
+        width_cm=11.5,
     )
-    add_p(
-        doc,
-        "Toàn bộ số liệu Mục 2.4 được tính trên bộ mô phỏng 4.640 dòng và sẽ được cập nhật khi có dữ liệu mới "
-        "(các lệnh tái lập ở Bảng A.2).",
-    )
-    add_todo(doc, "Khang ([K1])", "Cập nhật Bảng 2.3, Bảng 2.4, Hình 2.2 và các số liệu trong Mục 2.4 sau khi chạy lại pipeline trên dữ liệu mới của [T1].")
 
     # =========================================================================
     # CHƯƠNG 3
