@@ -131,6 +131,6 @@ flowchart TD
 - [x] **5. Traffic KG và AI Agent (`[S1]`, `[S2]`):**
   - [x] `dynamic_routing.py` đổi tuyến né ngập trên đồ thị 24 nút (PR #10 merge `26/11`).
   - [x] `03_Traffic_KG_Agent_Demo.ipynb` và `traffic_kg_agent.py` demo Agent gọi tool tra cứu đường đi và trạng thái nút (PR #12 merge `01/12`).
-- [ ] **6. Báo cáo và đồng bộ GitHub (`[H2]`):**
-  - [ ] Merge đủ các PR Tuần 6 lên nhánh `main`.
+- [x] **6. Báo cáo và đồng bộ GitHub (`[H2]`):**
+  - [x] Merge toàn bộ các PR Tuần 6 đã hoàn tất (PR #8-#12) lên nhánh `main`; phần `[T1]`/`[T2]`/`[K2]` chuyển theo dõi sang [Kế hoạch thực hiện Tuần 7.md](./Kế%20hoạch%20thực%20hiện%20Tuần%207.md).
   - [x] Xuất `05_report_slides/Báo cáo Tuần 6.docx` (phản ánh đủ kết quả PR #8-#12 và phần chuyển sang Tuần 7).

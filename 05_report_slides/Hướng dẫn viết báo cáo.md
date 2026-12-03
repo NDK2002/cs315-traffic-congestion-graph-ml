@@ -60,3 +60,11 @@
 - Viết câu ngắn gọn, trực tiếp, khách quan; không dùng emoji, không chèn dấu gạch ngang dài `—` trong câu văn, tránh các từ phóng đại.
 - Phân biệt rõ kết quả trên dữ liệu thật (`METR-LA`) với kết quả trên dữ liệu mô phỏng Hàng Xanh; ghi trung thực mọi hạn chế (ví dụ biên độ triều cường trong mock, độ trễ lan truyền, hay số lượng cơn mưa trong tập kiểm tra).
 - Các thành viên viết trực tiếp trên bản sao của `Báo cáo Đồ án CS315.docx` (chỉ chỉnh các đoạn `[TODO - Tên]` thuộc chương mình) hoặc gửi file Word/Markdown riêng kèm ảnh PNG vào nhóm trước tối `07/12` để Hôn ghép và rà soát toàn văn trong ngày `08/12`.
+
+## 6. Quy trình ghép bài an toàn cho Trưởng nhóm (`[H2]`)
+
+- File `generate_final_report_template.py` chỉ dùng để khởi tạo/cập nhật khung trước khi ghép nội dung viết tay. Một khi các thành viên đã chỉnh trực tiếp trên `Báo cáo Đồ án CS315.docx`, **không chạy đè lại script khởi tạo khung** để tránh mất nội dung văn bản đã viết.
+- Khi nhận bản thảo từng chương vào ngày `07/12 - 08/12`:
+  1. Xóa bảng phân công nội bộ nằm ngay sau `Danh mục chữ viết tắt và ký hiệu`.
+  2. Điền đầy đủ số liệu cuối từ `[T2]`/`[K2]` vào các đoạn `[TODO - Hôn ([H2])]` ở Tóm tắt, Abstract và Chương 6; xóa toàn bộ thẻ `[TODO - ...]` sau khi kiểm tra đủ nội dung.
+  3. Mở file bằng Microsoft Word, chuột phải vào Mục lục -> **Update Field** -> **Update entire table** để cập nhật số trang La Mã (`i, ii...`) và Ả Rập (`1, 2...`), sau đó xuất bản `.pdf` song song với `.docx`.

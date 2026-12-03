@@ -6,6 +6,7 @@ Chạy:
 
 from __future__ import annotations
 
+import csv
 from pathlib import Path
 
 import docx
@@ -21,6 +22,7 @@ OUT_PATH = Path(__file__).resolve().parent / "Báo cáo Đồ án CS315.docx"
 SHAP_DIR = REPO_ROOT / "03_models_evaluation" / "results" / "shap"
 HEATMAP_IMG = REPO_ROOT / "01_data_sample" / "hang_xanh_traffic_propagation_frames.png"
 GIS_GRAPH_IMG = REPO_ROOT / "01_data_sample" / "hang_xanh_gis_graph_map.png"
+NODES_CSV = REPO_ROOT / "01_data_sample" / "nodes.csv"
 
 
 def set_cell_shading(cell, color_hex: str) -> None:
@@ -469,6 +471,7 @@ def build_report() -> docx.Document:
         "Bảng 5.2. Tổng hợp 4 kịch bản kiểm chứng AI Agent Tool-calling",
         "Bảng A.1. Cấu trúc các thư mục chính trong kho mã nguồn",
         "Bảng A.2. Các lệnh chính để tái lập kết quả và chạy bộ kiểm thử",
+        "Bảng A.3. Danh mục 20 nút giao chuẩn hóa cụm Ngã tư Hàng Xanh",
     ]:
         add_bullet(doc, "- ", item)
 
@@ -731,6 +734,29 @@ def build_report() -> docx.Document:
         "E_27, còn luồng rẽ sang Văn Thánh đi qua E_36 về HX_15 rồi mới kết nối được với trục hai chiều Nguyễn Gia "
         "Trí (HX_15 <-> HX_10 <-> HX_07). Phía Nam vòng xoay, việc khôi phục cạnh ngược E_38 (HX_20 -> HX_17) bảo "
         "đảm tính liên thông hai chiều hoàn chỉnh trên trục Xô Viết Nghệ Tĩnh hướng về Quận 1.",
+    )
+    add_p(
+        doc,
+        "Tổng hợp vai trò kết nối của 6 hành lang đường bộ trong đồ thị chuẩn hóa (chi tiết 20 nút xem Bảng A.3 ở Phụ lục):",
+    )
+    add_bullet(
+        doc,
+        "- Trục Điện Biên Phủ (cấp trunk/primary, 5 nút dọc trục + Cầu vượt thép): ",
+        "Đảm nhận lưu lượng xuyên tâm từ Quận 1 qua HX_16 -> HX_03 -> HX_01 -> HX_02 -> HX_08 -> HX_09 -> HX_19 "
+        "hướng Cầu Sài Gòn; hai cạnh E_07 và E_10 tách tầng Cầu vượt Hàng Xanh nối thẳng HX_02 <-> HX_03.",
+    )
+    add_bullet(
+        doc,
+        "- Cặp đường một chiều Xô Viết Nghệ Tĩnh (phía Bắc) và Đinh Bộ Lĩnh: ",
+        "Xô Viết Nghệ Tĩnh hướng Bắc qua Cầu Sơn (E_05, E_27) thoát xe từ HX_01 -> HX_11 -> HX_18; Đinh Bộ Lĩnh "
+        "hướng Nam từ HX_14 qua E_31 -> HX_04 -> E_13 -> HX_03 đổ về trung tâm, toàn bộ đều thuộc vùng dễ ngập.",
+    )
+    add_bullet(
+        doc,
+        "- Trục Xô Viết Nghệ Tĩnh (phía Nam), Bạch Đằng, Ung Văn Khiêm và Nguyễn Gia Trí: ",
+        "Xô Viết Nghệ Tĩnh phía Nam (HX_01 <-> HX_05 <-> HX_12 <-> HX_17 <-> HX_20) và Bạch Đằng (HX_01 <-> HX_04 <-> "
+        "HX_06 <-> HX_13) hoạt động hai chiều; Ung Văn Khiêm (E_36, một chiều hướng Đông, dễ ngập) nối sang trục "
+        "hai chiều Nguyễn Gia Trí (HX_15 <-> HX_10 <-> HX_07) đóng vai trò đường vòng thoát kẹt về Điện Biên Phủ.",
     )
 
     doc.add_heading("2.3. Quy ước cột dữ liệu và gán nhãn ùn tắc", level=2)
@@ -1134,6 +1160,39 @@ def build_report() -> docx.Document:
         left_cols={0, 1},
         font_size=10.0,
     )
+    add_p(
+        doc,
+        "Lưu ý môi trường cho phần mở rộng: khi chạy mô hình ST-GNN (03_models_evaluation/02_Model_Training.ipynb) hoặc "
+        "chế độ LLM thật của AI Agent trên máy cá nhân / Google Colab, cài đặt bổ sung PyTorch, PyTorch Geometric và "
+        "OpenAI SDK (đã chú thích sẵn cuối requirements.txt) bằng lệnh: "
+        "pip install torch torch-geometric openai.",
+        size=11.5,
+    )
+    if NODES_CSV.exists():
+        node_rows: list[tuple[str, ...]] = [
+            ("Mã nút", "Các tuyến đường giao nhau", "Tọa độ (lat, lon)", "Bậc (vào/ra)", "Cách tâm (m)", "Vùng ngập"),
+        ]
+        with open(NODES_CSV, encoding="utf-8-sig", newline="") as f:
+            for row in csv.DictReader(f):
+                is_fp = str(row["flood_prone"]).strip().lower() in {"true", "1", "yes"}
+                node_rows.append(
+                    (
+                        row["node_code"],
+                        row["roads"],
+                        f"{float(row['lat']):.5f}, {float(row['lon']):.5f}",
+                        f"{row['in_degree']} / {row['out_degree']}",
+                        f"{float(row['dist_center_m']):.1f}",
+                        "Có" if is_fp else "Không",
+                    )
+                )
+        add_styled_table(
+            doc,
+            caption="Bảng A.3. Danh mục 20 nút giao chuẩn hóa cụm Ngã tư Hàng Xanh",
+            rows_data=node_rows,
+            col_widths_cm=[1.6, 5.8, 3.2, 1.7, 1.6, 1.4],
+            left_cols={1},
+            font_size=9.5,
+        )
 
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     doc.save(OUT_PATH)

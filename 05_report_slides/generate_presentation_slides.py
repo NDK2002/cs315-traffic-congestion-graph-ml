@@ -131,7 +131,8 @@ def add_chrome(
     """Thêm thanh tiêu đề, nhãn phần/người trình bày và chân trang đồng bộ."""
     add_rect(slide, 0.0, 0.0, 13.333, 0.08, NAVY)
 
-    pill = add_rect(slide, 0.55, 0.22, 2.35, 0.30, accent, rounded=True)
+    pill_w = max(2.35, min(6.2, 0.115 * len(part_label) + 0.45))
+    pill = add_rect(slide, 0.55, 0.22, pill_w, 0.30, accent, rounded=True)
     tf = pill.text_frame
     tf.word_wrap = False
     tf.vertical_anchor = MSO_ANCHOR.MIDDLE
@@ -380,18 +381,20 @@ def add_picture_fit(
     with Image.open(img_path) as im:
         iw, ih = im.size
     ratio = iw / ih
+    pad = 0.08
     cap_h = 0.34 if caption else 0.0
-    avail_h = max(0.5, max_height - cap_h)
+    avail_w = max(0.5, max_width - 2 * pad)
+    avail_h = max(0.5, max_height - cap_h - 2 * pad)
 
-    if max_width / avail_h > ratio:
+    if avail_w / avail_h > ratio:
         draw_h = avail_h
         draw_w = draw_h * ratio
     else:
-        draw_w = max_width
+        draw_w = avail_w
         draw_h = draw_w / ratio
 
     x = left + (max_width - draw_w) / 2.0
-    y = top + (avail_h - draw_h) / 2.0
+    y = top + pad + (avail_h - draw_h) / 2.0
 
     add_rect(slide, left, top, max_width, max_height, WHITE, line_color=BORDER_GRAY, line_width_pt=1.0, rounded=True)
     slide.shapes.add_picture(str(img_path), Inches(x), Inches(y), width=Inches(draw_w), height=Inches(draw_h))
@@ -525,7 +528,10 @@ def build_slides() -> Presentation:
     )
     set_notes(
         s1,
-        "Slide 1 (Trần Hoàng Hôn - ~30 giây): Chào Thầy Đặng Việt Dũng, giới thiệu tên đề tài, bối cảnh cụm Hàng Xanh và 5 thành viên Nhóm 14.",
+        "Slide 1 — Trang bìa (Trần Hoàng Hôn | 0:00 - 0:30):\n"
+        "- Chào Thầy Đặng Việt Dũng và giới thiệu Nhóm 14 (5 thành viên, lớp CS315.G12.LT.TTNT).\n"
+        "- Giới thiệu ngắn đề tài: dự báo sự lan truyền sóng ùn tắc trên đồ thị giao thông cụm Ngã tư Hàng Xanh (TP.HCM), kết hợp dữ liệu thời tiết đa phương thức (mưa Open-Meteo, triều Phú An) và Traffic Knowledge Graph hỗ trợ cảnh báo lộ trình.\n"
+        "- Nhấn mạnh bố cục trình bày: 22-25 phút chia đều 5 phần cho 5 thành viên + 3 phút Video Demo thực tế.",
     )
 
     # Slide 2: Bài toán thực tế tại cụm Ngã tư Hàng Xanh
@@ -537,7 +543,7 @@ def build_slides() -> Presentation:
         1.30,
         3.90,
         5.45,
-        "1. Bất đối xứng hình học mạng đường",
+        "1. Bất đối xứng hình học đường",
         [
             ("Giao điểm 6 trục chính: ", "Điện Biên Phủ, Xô Viết Nghệ Tĩnh, Đinh Bộ Lĩnh, Bạch Đằng, Nguyễn Gia Trí (D2), Ung Văn Khiêm."),
             ("Cặp một chiều lệch pha: ", "XVNT hướng Bắc qua Cầu Sơn (E_05, E_27) tách riêng với Đinh Bộ Lĩnh hướng Nam về Hàng Xanh (E_31, E_13)."),
@@ -581,7 +587,9 @@ def build_slides() -> Presentation:
     )
     set_notes(
         s2,
-        "Slide 2 (~1 phút): Nhấn mạnh 2 đặc thù của Hàng Xanh: (1) bất đối xứng 1 chiều & cầu vượt; (2) ngập kép mưa >30mm/h + triều Phú An, và 3 khoảng trống so với bản đồ tĩnh.",
+        "Slide 2 — Bài toán thực tế tại cụm Hàng Xanh (Trần Hoàng Hôn | 0:30 - 1:30):\n"
+        "- Trình bày 2 đặc thù địa phương của cụm Hàng Xanh: (1) bất đối xứng hình học 1 chiều (Xô Viết Nghệ Tĩnh hướng Bắc qua Cầu Sơn tách khỏi Đinh Bộ Lĩnh hướng Nam; Cầu vượt thép E_07/E_10 tách dòng đi thẳng khỏi nút mặt đường HX_01); (2) hiện tượng ngập kép khi mưa >30 mm/h trùng đỉnh triều sông Sài Gòn (Phú An > BĐ1-BĐ3).\n"
+        "- Chỉ ra 3 khoảng trống của bản đồ tĩnh hiện nay (Google Maps/Vietmap): phản ánh muộn khi kẹt đã lan, chưa dự báo trước 15-60 phút theo cấu trúc đồ thị, không giải thích định lượng được nguyên nhân mưa/triều và dễ dẫn xe vào đoạn trũng ngập (E_13, E_36).",
     )
 
     # Slide 3: Khảo sát 4 công trình 2022 - 2024 & Điểm mới
@@ -590,9 +598,9 @@ def build_slides() -> Presentation:
     add_table_styled(
         s3,
         0.55,
-        1.28,
+        1.22,
         12.23,
-        3.35,
+        3.12,
         rows_data=[
             ("Công trình (DOI đã xác minh)", "Phương pháp chính", "Dữ liệu / Bối cảnh", "Khoảng trống còn lại"),
             ("Shao et al. (2022) [1]\nD2STGNN (PVLDB)", "Decoupled Dynamic ST-GNN tách khuếch tán & nội tại", "METR-LA, PEMS-BAY\n(cao tốc Mỹ)", "Chưa xét biến mưa/triều cường và chưa có phần giải thích mô hình"),
@@ -607,9 +615,9 @@ def build_slides() -> Presentation:
     add_card(
         s3,
         0.55,
-        4.85,
+        4.50,
         12.23,
-        1.98,
+        2.34,
         "Điểm kết nối và đóng góp của Nhóm 14 (CS315)",
         [
             ("1. Hai nhánh dữ liệu bổ trợ: ", "Chạy song song cảm biến thật METR-LA (đối chứng khách quan) và cụm Hàng Xanh (OSMnx + Open-Meteo + lịch triều Phú An + mô phỏng đa mức mưa)."),
@@ -618,11 +626,13 @@ def build_slides() -> Presentation:
         ],
         accent=TEAL,
         fill=BG_TEAL_SOFT,
-        font_size=12.5,
+        font_size=12.0,
     )
     set_notes(
         s3,
-        "Slide 3 (~1 phút): Trình bày 4 bài báo đều có DOI xác minh (2022-2024) và chỉ rõ cách đồ án nối 3 mảnh ghép: Đồ thị + Mưa/Triều -> ST-GNN/SHAP -> KG/Agent.",
+        "Slide 3 — Khảo sát 4 công trình 2022-2024 & Điểm mới (Trần Hoàng Hôn | 1:30 - 2:30):\n"
+        "- Điểm qua nhanh 4 công trình có DOI đã xác minh: D2STGNN (2022) & STGAFormer (2024) mạnh về mô hình hóa không gian-thời gian nhưng thiếu yếu tố mưa ngập & giải thích; Amaral et al. (2023) chứng minh cơ chế ngập kép tại TP.HCM nhưng dừng ở thủy văn; KFGNN (2023) kết hợp KG với GNN nhưng chưa có SHAP và AI Agent hỏi đáp.\n"
+        "- Chốt 3 đóng góp nối khớp của Nhóm 14: (1) chạy song song 2 nhánh dữ liệu METR-LA & Hàng Xanh; (2) tách riêng PCA để giữ tên gốc cho SHAP; (3) đưa xác suất P(y=2) vào Traffic KG 24 nút, Dynamic Dijkstra và AI Agent.",
     )
 
     # Slide 4: Kiến trúc luồng xử lý 5 phân hệ
@@ -630,7 +640,7 @@ def build_slides() -> Presentation:
     add_chrome(s4, "Phần 1/5 • Kiến trúc", "Kiến trúc luồng xử lý 5 phân hệ (End-to-End Pipeline)", "Trần Hoàng Hôn (4.5')", 4, BLUE)
 
     stages = [
-        ("1. Dữ liệu & Đồ thị", "01_data_sample/", "OSMnx 20 nút 38 cạnh\nOpen-Meteo + Triều Phú An\nĐối chứng METR-LA 15'", BLUE),
+        ("1. Dữ liệu & Đồ thị", "01_data_sample/", "OSMnx 20 nút 38 cạnh\nOpen-Meteo + Triều\nĐối chứng METR-LA 15'", BLUE),
         ("2. Lọc đặc trưng", "02_feature_selection/", "Variance + Chi2 > 5.99\nBảo vệ mưa/triều (|r|>=0.9)\nTách riêng nhánh PCA", TEAL),
         ("3. Mô hình & Đánh giá", "03_models_evaluation/", "TimeSeriesSplit (Purging)\nRF, LightGBM, XGBoost\n& ST-GNN -> P(y=2)", NAVY),
         ("4. XAI & Bản đồ GIS", "shap + Folium", "SHAP TreeExplainer\nĐóng góp Mưa / Lực đẩy\nHeatmap bước 15 phút", AMBER),
@@ -688,7 +698,9 @@ def build_slides() -> Presentation:
     )
     set_notes(
         s4,
-        "Slide 4 (~1 phút): Đi qua 5 khối từ 01 đến 04/05, nhấn mạnh 2 hợp đồng dữ liệu trung gian (selected_features.json và p_class2 CSV) giúp 5 thành viên làm song song không xung đột.",
+        "Slide 4 — Kiến trúc luồng xử lý 5 phân hệ (Trần Hoàng Hôn | 2:30 - 3:30):\n"
+        "- Dẫn tuần tự qua 5 khối từ 01_data_sample -> 02_feature_selection -> 03_models_evaluation -> XAI/Folium -> 04_knowledge_graph_demo.\n"
+        "- Nhấn mạnh 2 nguyên tắc kỹ thuật: (1) chống rò rỉ dữ liệu xuyên suốt (merge_asof backward, FeatureSelector fit trong fold train, TimeSeriesSplit purging 1/2/4 bước); (2) chuẩn hóa 2 hợp đồng dữ liệu (selected_features.json và p_class2_*.csv) kèm bộ unit test pytest bảo vệ liên thông.",
     )
 
     # Slide 5: Chuẩn hóa đồ thị OSMnx cụm Hàng Xanh ([H1])
@@ -735,7 +747,10 @@ def build_slides() -> Presentation:
     )
     set_notes(
         s5,
-        "Slide 5 (~1 phút): Chỉ trực tiếp lên Hình 2.1 vị trí 6 nút/5 cạnh ngập tập trung ở nửa Bắc (Đinh Bộ Lĩnh, Cầu Sơn XVNT, Ung Văn Khiêm), cầu vượt E_07/E_10 và cạnh E_38 mới thêm.",
+        "Slide 5 — Chuẩn hóa đồ thị OSMnx cụm Hàng Xanh (Trần Hoàng Hôn | 3:30 - 4:30):\n"
+        "- Chỉ trực tiếp lên Hình 2.1: đồ thị cuối có 20 nút (HX_01..HX_20), 38 cạnh có hướng (E_01..E_38), sai số tọa độ <= 5 m.\n"
+        "- Nêu 3 hiệu chỉnh quan trọng sau kiểm tra GIS thực địa: (1) bổ sung cạnh E_38 (20 -> 17) xử lý nút cụt HX_20; (2) đồng nhất oneway=False cho 2 chiều Nguyễn Gia Trí (E_26, E_32); (3) gắn cờ flood_prone thống nhất cho 6 nút và 5 cạnh phía Bắc (Đinh Bộ Lĩnh, Cầu Sơn XVNT, Ung Văn Khiêm).\n"
+        "- Chuyển lời sang bạn Nguyễn Duy Khang trình bày Phần 2 (Dữ liệu 2 nhánh & Feature Selection).",
     )
 
     # =========================================================================
@@ -767,7 +782,7 @@ def build_slides() -> Presentation:
         1.28,
         5.95,
         4.25,
-        "Nhánh 2: Cụm Hàng Xanh (Đồ thị thật + Thời tiết/Triều thật)",
+        "Nhánh 2: Cụm Hàng Xanh (Đồ thị & Thời tiết thật)",
         [
             ("Hình học đường thật: ", "20 nút, 38 cạnh OSMnx kèm cờ flood_prone từ [H1]."),
             ("Thời tiết thật (Open-Meteo): ", "Ghép 1h -> 15' bằng pd.merge_asof(..., direction='backward') chống lộ tương lai."),
@@ -805,7 +820,7 @@ def build_slides() -> Presentation:
             ("5. Phân loại thời tiết/triều (2)", "rain_level (0-4), tide_alert (0-3 theo BĐ1/BĐ2/BĐ3)", "ORD"),
             ("6. Thuộc tính tĩnh nút (9)", "free_flow_kmh, lanes_in_mean, maxspeed, degree, road_type, flood_prone", "SỐ/NOM"),
         ],
-        col_widths_in=[2.35, 3.85, 1.15],
+        col_widths_in=[2.25, 3.70, 1.40],
         font_size=11.0,
         left_cols={0, 1},
     )
@@ -1336,7 +1351,7 @@ def build_slides() -> Presentation:
         6.55,
         1.26,
         6.23,
-        2.95,
+        2.66,
         rows_data=[
             ("Nhóm đặc trưng (LightGBM)", "t+15'", "t+30'", "t+60'"),
             ("Giao thông hiện tại & quá khứ", "65.8%", "63.8%", "72.4%"),
@@ -1353,16 +1368,16 @@ def build_slides() -> Presentation:
     add_card(
         s19,
         6.55,
-        4.35,
+        4.04,
         6.23,
-        1.55,
+        1.86,
         "Cách tính Group SHAP công bằng",
         [
             ("Cộng trước, trị tuyệt đối sau: ", "Cộng SHAP các biến cùng nhóm trên từng mẫu trước khi lấy trung bình |SHAP| để không thổi phồng nhóm nhiều biến tương quan."),
             ("Phát hiện chính: ", "Nhóm Mưa đóng góp 25.1% - 34.1% vào quyết định cảnh báo lớp 2."),
         ],
         accent=TEAL,
-        font_size=11.5,
+        font_size=11.0,
     )
     add_todo_banner(
         s19,
@@ -1691,6 +1706,12 @@ def build_slides() -> Presentation:
         "Hôn ([H2])",
         "Điền 1 dòng tổng kết con số Recall lớp 2, F1 lớp 2 và PR-AUC cuối cùng của ST-GNN so với Baseline ML sau khi chốt [T2], [K2].",
     )
+    set_notes(
+        s27,
+        "Slide 27 — Tổng kết kết quả & Khả năng tái lập (Trần Hoàng Hôn | ~45 giây):\n"
+        "- Tóm tắt 4 đóng góp kỹ thuật đã hoàn thành khép kín từ đồ thị OSMnx/dữ liệu đa phương thức, Feature Selection chống rò rỉ, mô hình dự báo ST-GNN + SHAP + bản đồ nhiệt đến Traffic KG & AI Agent.\n"
+        "- Nhấn mạnh kho mã nguồn sạch 5 thư mục, toàn bộ bộ kiểm thử tự động pytest (42/42 sau khi chốt [T1]/[T2]) và 3 notebook chạy lại được trên máy cá nhân hoặc Google Colab.",
+    )
 
     # Slide 28: Hạn chế, Hướng phát triển & Lời cảm ơn (Hôn - hoàn thiện sẵn)
     s28 = new_blank_slide(prs)
@@ -1752,10 +1773,14 @@ def build_slides() -> Presentation:
     )
     set_notes(
         s28,
+        "Slide 28 — Hạn chế, Hướng phát triển & Trả lời phản biện (Trần Hoàng Hôn | ~45 giây):\n"
+        "- Nhìn nhận trung thực 3 hạn chế: thiếu cảm biến vận tốc thực tại TP.HCM (bù đắp bằng đối chứng METR-LA), quy mô đồ thị gọn 20 nút/1.000 m và cờ ngập nhị phân tĩnh.\n"
+        "- Nêu 3 hướng mở rộng thực tế: kết nối camera/GPS & cảm biến ngập, phủ rộng toàn Q. Bình Thạnh, đóng gói Web App Streamlit thời gian thực.\n"
+        "- Cảm ơn Thầy Đặng Việt Dũng và mời Thầy đặt câu hỏi.\n\n"
         "4 CÂU HỎI PHẢN BIỆN DỰ KIẾN (từ Dàn ý slide bảo vệ Tuần 8.md):\n"
         "1. Vì sao tách riêng PCA? -> PCA trộn các biến gốc thành PC1, PC2... làm SHAP TreeExplainer không tách được đóng góp của rain_mm_h hay tide_level_m.\n"
         "2. Chống rò rỉ dữ liệu ở đâu? -> (1) merge_asof backward cho thời tiết; (2) FeatureSelector fit trong tập train từng fold; (3) TimeSeriesSplit purge_gap=1,2,4 bước.\n"
-        "3. Khi nào ST-GNN vượt trội hơn LightGBM? -> Ở mốc xa t+30', t+60' khi sóng ùn tắc lan qua 2-3 bậc lân cận.\n"
+        "3. Khi nào ST-GNN vượt trội hơn LightGBM? -> Ở mốc xa t+30', t+60' khi sóng ùn tắc lan qua 2-3 bậc lân cận trên đồ thị.\n"
         "4. AI Agent có bịa số liệu (hallucination) không? -> Không, mọi khoảng cách, P(y=2) và cờ ngập do Dynamic Dijkstra & KG tính tất định.",
     )
 

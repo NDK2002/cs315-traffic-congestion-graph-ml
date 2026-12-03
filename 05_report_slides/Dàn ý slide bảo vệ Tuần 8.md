@@ -125,3 +125,24 @@
    - *Trả lời:* Ở mốc gần `t+15'`, vận tốc hiện tại của chính nút đó (`speed_ratio`, `speed_lag1`) đã mang nhiều thông tin nên LightGBM rất mạnh. Tuy nhiên ở mốc xa hơn (`t+30'`, `t+60'`) khi sóng ùn tắc lan qua 2-3 bậc lân cận trên đồ thị có hướng, cơ chế truyền thông điệp qua ma trận kề $A$ của ST-GNN nắm bắt cấu trúc lan truyền đa bậc tốt hơn.
 4. **AI Agent có nguy cơ tự "bịa" tên đường hoặc xác suất kẹt xe (hallucination) không?**
    - *Trả lời:* Không, vì mọi con số khoảng cách, xác suất $P(y=2)$ và cờ ngập đều do hàm công cụ `Dynamic Dijkstra` truy xuất tất định từ `Traffic Knowledge Graph` và file `p_class2_stgnn.csv`; tầng ngôn ngữ chỉ đóng vai trò phân tích tham số đầu vào và diễn đạt lại kết quả trả về từ công cụ.
+
+---
+
+## V. Kịch bản lời dẫn gợi ý cho Trưởng nhóm (Slide 1 - 5 & Slide 27 - 28)
+
+Lời dẫn chi tiết đã được nhúng trực tiếp vào phần **Speaker Notes** của `Slide bảo vệ Đồ án CS315.pptx`:
+- **Slide 1 (`0:00 - 0:30`):** Chào Thầy Đặng Việt Dũng, giới thiệu Nhóm 14, tên đề tài và bố cục trình bày `22 - 25 phút` + `3 phút` Video Demo.
+- **Slide 2 (`0:30 - 1:30`):** Nêu 2 đặc thù thực địa cụm Hàng Xanh (bất đối xứng 1 chiều / Cầu vượt thép và ngập kép mưa `>30 mm/h` + triều Phú An) cùng 3 khoảng trống của bản đồ hiện tại.
+- **Slide 3 (`1:30 - 2:30`):** Trình bày 4 công trình khảo sát (2022-2024 có DOI) và chỉ rõ 3 điểm kết nối của Nhóm 14.
+- **Slide 4 (`2:30 - 3:30`):** Đi qua luồng 5 phân hệ, nhấn mạnh 3 chốt chặn chống rò rỉ dữ liệu và 2 hợp đồng dữ liệu (`selected_features.json`, `p_class2_*.csv`).
+- **Slide 5 (`3:30 - 4:30`):** Chỉ trực tiếp lên `Hình 2.1` các chỉnh sửa thực địa (`E_38`, `oneway=False` Nguyễn Gia Trí, `6` nút & `5` cạnh `flood_prone`), sau đó chuyển lời sang Nguyễn Duy Khang.
+- **Slide 27 - 28 (`~1.5 phút cuối`):** Chốt 4 đóng góp kỹ thuật, xác nhận kết quả `pytest`, nêu trung thực 3 hạn chế / 3 hướng phát triển và mời Thầy đặt câu hỏi phản biện.
+
+---
+
+## VI. Checklist tổng duyệt & ghép hồ sơ (`[H2]` — `07/12 - 15/12/2026`)
+
+- [ ] **07/12:** Nhận đủ bản thảo 6 chương từ 4 thành viên, chạy `pytest -v` xác nhận `42/42` test xanh trên nhánh `main`.
+- [ ] **08/12:** Ghép toàn văn `Báo cáo Đồ án CS315.docx` (40-50 trang, cập nhật TOC trong Word, xóa bảng phân công nội bộ và thẻ `[TODO]`), xuất thêm bản `.pdf` và chốt `Báo cáo Tuần 7.docx`.
+- [ ] **09/12 - 12/12:** Hoàn thiện toàn bộ 28 slide trong `Slide bảo vệ Đồ án CS315.pptx` (gỡ bỏ banner `[TODO]`) và quay/dựng Video Demo 3 phút đủ 4 cảnh.
+- [ ] **13/12 - 14/12:** Tổng duyệt chạy giờ cả 5 thành viên (`22 - 25 phút`), rà soát 4 câu hỏi phản biện và kiểm tra đường dẫn repo GitHub sạch trước ngày bảo vệ `15/12/2026`.

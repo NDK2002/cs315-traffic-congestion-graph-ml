@@ -67,3 +67,15 @@
 - Giải thích mô hình: `shap` (`TreeExplainer`)
 - Đồ thị tri thức và Agent: `networkx`, OpenAI Function Calling / mock tool-calling offline
 - Quản lý mã nguồn: Git & GitHub (`mrkiss-it/cs315-traffic-congestion-graph-ml`)
+
+## Cài đặt và chạy kiểm thử nhanh
+
+```bash
+pip install -r requirements.txt
+# Tùy chọn khi huấn luyện ST-GNN (02_Model_Training.ipynb) hoặc chạy AI Agent chế độ OpenAI:
+# pip install torch torch-geometric openai
+
+pytest -v
+```
+
+Tất cả script và đường dẫn tương đối đều chạy trực tiếp từ thư mục gốc `Đồ án/`. Xem danh sách đầy đủ các lệnh tái lập từng phân hệ tại `Bảng A.2` trong [Báo cáo Đồ án CS315.docx](./05_report_slides/Báo%20cáo%20Đồ%20án%20CS315.docx).
