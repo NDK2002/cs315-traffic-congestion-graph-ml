@@ -9,11 +9,12 @@ from __future__ import annotations
 from pathlib import Path
 
 import docx
+from docx.enum.section import WD_SECTION
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
-from docx.shared import Cm, Inches, Pt, RGBColor
+from docx.shared import Cm, Pt, RGBColor
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OUT_PATH = Path(__file__).resolve().parent / "Báo cáo Đồ án CS315.docx"
@@ -46,10 +47,41 @@ def enable_update_fields_on_open(doc: docx.Document) -> None:
     settings.append(update_fields)
 
 
-def add_page_number_to_footer(section) -> None:
-    section.different_first_page_header_footer = True
+def apply_uit_page_setup(section) -> None:
+    """Thiết lập khổ A4 và lề chuẩn UIT (trái 3.5 cm, phải 2.0 cm, trên/dưới 2.5 cm)."""
+    section.page_width = Cm(21.0)
+    section.page_height = Cm(29.7)
+    section.top_margin = Cm(2.5)
+    section.bottom_margin = Cm(2.5)
+    section.left_margin = Cm(3.5)
+    section.right_margin = Cm(2.0)
+
+
+def set_section_page_number_format(section, fmt: str = "decimal", start: int | None = 1) -> None:
+    """Đặt kiểu đánh số trang (lowerRoman/decimal) và số bắt đầu trong OOXML sectPr."""
+    sect_pr = section._sectPr
+    existing = sect_pr.find(qn("w:pgNumType"))
+    if existing is not None:
+        sect_pr.remove(existing)
+
+    pg_num = OxmlElement("w:pgNumType")
+    pg_num.set(qn("w:fmt"), fmt)
+    if start is not None:
+        pg_num.set(qn("w:start"), str(start))
+
+    pg_mar = sect_pr.find(qn("w:pgMar"))
+    if pg_mar is not None:
+        pg_mar.addnext(pg_num)
+    else:
+        sect_pr.append(pg_num)
+
+
+def add_page_number_to_footer(section, show_on_first_page: bool = True) -> None:
+    section.different_first_page_header_footer = not show_on_first_page
     footer = section.footer
+    footer.is_linked_to_previous = False
     p = footer.paragraphs[0]
+    p.text = ""
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     run_left = p.add_run("Nhóm 14 - CS315 (Máy học nâng cao)   |   Trang ")
     run_left.font.name = "Times New Roman"
@@ -263,15 +295,10 @@ def build_report() -> docx.Document:
     enable_update_fields_on_open(doc)
     configure_styles(doc)
 
-    # Khổ A4, lề chuẩn UIT: trái 3.5 cm (đóng gáy), phải 2.0 cm, trên 2.5 cm, dưới 2.5 cm
-    section = doc.sections[0]
-    section.page_width = Cm(21.0)
-    section.page_height = Cm(29.7)
-    section.top_margin = Cm(2.5)
-    section.bottom_margin = Cm(2.5)
-    section.left_margin = Cm(3.5)
-    section.right_margin = Cm(2.0)
-    add_page_number_to_footer(section)
+    # Section 0: Trang bìa chuẩn UIT (không đánh số trang)
+    section_cover = doc.sections[0]
+    apply_uit_page_setup(section_cover)
+    section_cover.different_first_page_header_footer = True
 
     # =========================================================================
     # TRANG BÌA CHUẨN UIT
@@ -357,9 +384,12 @@ def build_report() -> docx.Document:
     )
 
     # =========================================================================
-    # PHẦN MỞ ĐẦU (LỜI CẢM ƠN, TÓM TẮT, MỤC LỤC, DANH MỤC)
+    # PHẦN MỞ ĐẦU (LỜI CẢM ƠN, TÓM TẮT, MỤC LỤC, DANH MỤC) - Đánh số La Mã i, ii...
     # =========================================================================
-    doc.add_page_break()
+    section_front = doc.add_section(WD_SECTION.NEW_PAGE)
+    apply_uit_page_setup(section_front)
+    set_section_page_number_format(section_front, fmt="lowerRoman", start=1)
+    add_page_number_to_footer(section_front, show_on_first_page=True)
     add_p(doc, "LỜI CẢM ƠN", bold=True, size=15, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=12)
     add_p(
         doc,
@@ -437,6 +467,8 @@ def build_report() -> docx.Document:
         "Bảng 4.2. Tỷ trọng đóng góp trung bình |SHAP| theo nhóm biến cho lớp 2 (LightGBM)",
         "Bảng 5.1. Danh mục loại nút và quan hệ trong Traffic Knowledge Graph 24 nút",
         "Bảng 5.2. Tổng hợp 4 kịch bản kiểm chứng AI Agent Tool-calling",
+        "Bảng A.1. Cấu trúc các thư mục chính trong kho mã nguồn",
+        "Bảng A.2. Các lệnh chính để tái lập kết quả và chạy bộ kiểm thử",
     ]:
         add_bullet(doc, "- ", item)
 
@@ -463,9 +495,15 @@ def build_report() -> docx.Document:
             ("GNN / ST-GNN / GAT", "Graph Neural Network / Spatial-Temporal GNN / Graph Attention Network"),
             ("KG", "Knowledge Graph (Đồ thị tri thức)"),
             ("XAI / SHAP", "Explainable AI / SHapley Additive exPlanations"),
-            ("OSM / GIS", "OpenStreetMap / Geographic Information System"),
+            ("OSM / OSMnx / GIS", "OpenStreetMap / Thư viện trích xuất đồ thị OSMnx / Geographic Information System"),
+            ("Folium", "Thư viện Python dựng bản đồ GIS tương tác trên nền Leaflet.js"),
+            ("RF / LightGBM / XGBoost", "Random Forest / Light Gradient-Boosting Machine / Extreme Gradient Boosting"),
             ("PCA / MI", "Principal Component Analysis / Mutual Information"),
-            ("PR-AUC", "Area Under the Precision-Recall Curve"),
+            ("MAE / RMSE / PR-AUC", "Mean Absolute Error / Root Mean Squared Error / Area Under the PR Curve"),
+            ("API / CSV / JSON", "Application Programming Interface / Comma-Separated Values / JavaScript Object Notation"),
+            ("LLM", "Large Language Model (Mô hình ngôn ngữ lớn)"),
+            ("UIT / CBHD", "Trường Đại học Công nghệ Thông tin (ĐHQG-HCM) / Cán bộ hướng dẫn"),
+            ("UTC+7", "Múi giờ chuẩn Việt Nam (Asia/Ho_Chi_Minh)"),
             ("BĐ1, BĐ2, BĐ3", "Các ngưỡng báo động triều cường trạm Phú An (1.40m, 1.50m, 1.60m)"),
             ("G = (V, E), A", "Đồ thị có hướng gồm tập nút V, tập cạnh E và ma trận kề A"),
             ("X (T, N, F)", "Tensor đặc trưng không gian - thời gian gồm T mốc, N nút, F đặc trưng"),
@@ -503,9 +541,13 @@ def build_report() -> docx.Document:
     )
 
     # =========================================================================
-    # CHƯƠNG 1
+    # CHƯƠNG 1 - Đánh số Ả Rập bắt đầu từ trang 1
     # =========================================================================
-    add_chapter(doc, "CHƯƠNG 1. TỔNG QUAN ĐỀ TÀI VÀ CÁC NGHIÊN CỨU LIÊN QUAN")
+    section_main = doc.add_section(WD_SECTION.NEW_PAGE)
+    apply_uit_page_setup(section_main)
+    set_section_page_number_format(section_main, fmt="decimal", start=1)
+    add_page_number_to_footer(section_main, show_on_first_page=True)
+    add_chapter(doc, "CHƯƠNG 1. TỔNG QUAN ĐỀ TÀI VÀ CÁC NGHIÊN CỨU LIÊN QUAN", page_break=False)
 
     doc.add_heading("1.1. Đặt vấn đề và bối cảnh giao thông TP.HCM", level=2)
     add_p(
@@ -610,11 +652,51 @@ def build_report() -> docx.Document:
     doc.add_heading("2.2. Trích xuất và kiểm tra đồ thị mạng đường cụm Hàng Xanh", level=2)
     add_p(
         doc,
-        "Đồ thị được tải bằng OSMnx [7] trong bán kính 1.000m quanh tâm Ngã tư Hàng Xanh (10.8012, 106.7114), "
-        "lọc giữ 6 trục đường chính (Điện Biên Phủ, Xô Viết Nghệ Tĩnh, Đinh Bộ Lĩnh, Bạch Đằng, Nguyễn Gia "
-        "Trí/D2 và Ung Văn Khiêm). Qua kiểm tra đối chiếu với OpenStreetMap trên bản đồ GIS (build_gis_check_map.py), "
-        "nhóm đã khắc phục nút cụt HX_20 bằng cách bổ sung cạnh ngược E_38 (20 -> 17), đồng nhất cờ oneway=False "
-        "cho cả 2 chiều Nguyễn Gia Trí (E_26, E_32) và gắn cờ flood_prone cho các nút/cạnh trũng ngập.",
+        "Đồ thị được tải từ OpenStreetMap bằng thư viện OSMnx [7] qua script 01_data_sample/extract_hang_xanh_graph.py "
+        "với tham số network_type='drive', simplify=True trong bán kính 1.000 m quanh tâm Ngã tư Hàng Xanh "
+        "(10.8012, 106.7114). Bộ lọc Overpass giữ lại các tuyến đường trục chính (trunk, primary, secondary, tertiary "
+        "và các nhánh nối *_link), sau đó lọc riêng 6 hành lang nghiên cứu gồm Điện Biên Phủ, Xô Viết Nghệ Tĩnh, Đinh Bộ "
+        "Lĩnh, Bạch Đằng, Nguyễn Gia Trí (D2) và Ung Văn Khiêm (bao gồm các cầu và nút vòng xoay liên thông, loại bỏ "
+        "đường hẻm nội khu) rồi lấy thành phần liên thông yếu lớn nhất.",
+    )
+    add_p(
+        doc,
+        "Để đưa đồ thị từ mức chi tiết hình học OpenStreetMap về quy mô 15 - 25 nút giao phù hợp cho bài toán mô hình "
+        "đồ thị không gian - thời gian, script thực hiện tuần tự ba bước chuẩn hóa trên hệ tọa độ phẳng UTM: "
+        "(1) gộp các nút giao gần nhau tại vòng xoay và nút tách làn (consolidate_intersections với tolerance = 30,0 m, "
+        "kết hợp merge_close_nodes ngưỡng 65,0 m); (2) rút gọn các nút trung gian bậc 2 trên cùng một tuyến đường có tổng "
+        "chiều dài gộp <= 450,0 m (contract_short_splits); và (3) hợp nhất các cạnh song song trùng hướng, rồi đánh mã "
+        "HX_01 .. HX_20 tăng dần theo khoảng cách Euclid từ tâm Ngã tư Hàng Xanh.",
+    )
+    add_p(
+        doc,
+        "Qua bước kiểm tra tự động và đối chiếu trực tiếp với thẻ oneway trên OpenStreetMap bằng bản đồ GIS "
+        "(01_data_sample/build_gis_check_map.py, khung 106.703, 10.791, 106.721, 10.811), toàn bộ 20/20 nút đạt sai số "
+        "tọa độ <= 5 m so với dist_center_m và 37/37 cạnh ban đầu có tỷ lệ chiều dài so với đường chim bay nằm trong "
+        "khoảng hợp lệ 0,9 - 2,0. Từ kết quả kiểm tra thực địa này, nhóm hiệu chỉnh ba hạng mục kỹ thuật trong bước "
+        "curate_and_enrich_graph để bảo đảm tính đúng đắn cho toàn bộ pipeline phía sau:",
+    )
+    add_bullet(
+        doc,
+        "- Khắc phục nút cụt HX_20 (bổ sung cạnh E_38): ",
+        "Do HX_20 nằm ở rìa vùng tải (1.117,4 m, gần Cầu Thị Nghè) nên chiều đi hướng Bắc trên Xô Viết Nghệ Tĩnh bị cắt "
+        "khi tải dữ liệu. Nhóm bổ sung cạnh ngược đối xứng 20 -> 17 (E_38, dài 200,51 m, 2 làn, cấp primary), đưa bậc ra "
+        "của HX_20 từ 0 lên 1 và bảo đảm không còn nút cụt đầu ra trên toàn đồ thị.",
+    )
+    add_bullet(
+        doc,
+        "- Đồng nhất thuộc tính hai chiều đường Nguyễn Gia Trí (E_26, E_32): ",
+        "Trên OpenStreetMap có một đoạn ngắn tách dải phân cách giữa đường làm hàm gộp cạnh lấy nhầm oneway=True cho "
+        "chiều 15 -> 10. Nhóm chuẩn hóa oneway=False cho cả hai chiều E_26 (10 -> 15, dài 370,31 m) và E_32 (15 -> 10, "
+        "dài 370,59 m), đưa số cặp hai chiều lệch cờ về 0.",
+    )
+    add_bullet(
+        doc,
+        "- Tích hợp cờ vùng trũng ngập flood_prone: ",
+        "Gắn cờ nhị phân flood_prone=True vào cả nodes.csv (6 nút: HX_03, HX_04, HX_11, HX_14, HX_15, HX_18) và edges.csv "
+        "(5 cạnh: E_05, E_13, E_27, E_31, E_36) dọc theo Đinh Bộ Lĩnh, Cầu Sơn / Xô Viết Nghệ Tĩnh và Ung Văn Khiêm. "
+        "Ma trận kề adjacency_matrix.csv (20 x 20, tổng 38 cạnh) và file hang_xanh.graphml được dùng làm nguồn chuẩn duy "
+        "nhất cho các phân hệ lọc đặc trưng, ST-GNN, bản đồ nhiệt và Traffic Knowledge Graph.",
     )
     add_styled_table(
         doc,
@@ -1020,17 +1102,33 @@ def build_report() -> docx.Document:
     )
     add_styled_table(
         doc,
-        caption="Bảng A.1. Các lệnh chính để tái lập kết quả và chạy bộ kiểm thử",
+        caption="Bảng A.1. Cấu trúc các thư mục chính trong kho mã nguồn",
+        rows_data=[
+            ("Thư mục / Tệp", "Nội dung chính và vai trò trong hệ thống"),
+            ("01_data_sample/", "Đồ thị OSMnx (20 nút, 38 cạnh), Open-Meteo, lịch triều Phú An, bản đồ GIS kiểm tra và bản đồ nhiệt Folium"),
+            ("02_feature_selection/", "Từ điển đặc trưng (feature_dictionary.md), pipeline lọc chống rò rỉ (Variance/Pearson/Chi2/PCA) và 01_Feature_Selection.ipynb"),
+            ("03_models_evaluation/", "TimeSeriesSplit có purging, Baseline ML / ST-GNN, phân tích SHAP, xuất P(y=2) và kiểm thử hợp đồng test_t1_t2_contracts.py"),
+            ("04_knowledge_graph_demo/", "Traffic KG 24 nút (NetworkX), thuật toán Dynamic Dijkstra, AI Agent gọi công cụ và 03_Traffic_KG_Agent_Demo.ipynb"),
+            ("05_report_slides/", "Ghi chú khảo sát tài liệu [1]-[4], Báo cáo tuần 4-7, khung Báo cáo đồ án, slide thuyết trình và script sinh Word"),
+            ("pytest.ini, requirements.txt", "Cấu hình pytest cho 4 phân hệ kiểm thử và danh sách thư viện Python 3.10+ (chạy local & Google Colab)"),
+        ],
+        col_widths_cm=[4.8, 10.5],
+        left_cols={0, 1},
+        font_size=10.0,
+    )
+    add_styled_table(
+        doc,
+        caption="Bảng A.2. Các lệnh chính để tái lập kết quả và chạy bộ kiểm thử",
         rows_data=[
             ("Mục đích", "Lệnh chạy từ thư mục gốc repo"),
             ("Cài thư viện", "pip install -r requirements.txt"),
             ("Xuất bản đồ tĩnh đồ thị (Hình 2.1)", "python 01_data_sample/plot_gis_graph_figure.py"),
             ("Chạy lọc đặc trưng", "python 02_feature_selection/01_feature_selection_pipeline.py"),
-            ("Chạy Baseline ML & xuất xác suất", "python 03_models_evaluation/mock_ml_pipeline.py ; python 03_models_evaluation/export_p_class2.py"),
+            ("Chạy Baseline ML & xuất xác suất", "python 03_models_evaluation/mock_ml_pipeline.py\npython 03_models_evaluation/export_p_class2.py"),
             ("Chạy phân tích SHAP", "python 03_models_evaluation/shap_analysis.py"),
             ("Xuất bản đồ nhiệt Folium & ảnh", "python 01_data_sample/build_propagation_heatmap.py"),
-            ("Chạy thử Dynamic Dijkstra & Agent", "python 04_knowledge_graph_demo/dynamic_routing.py ; python 04_knowledge_graph_demo/traffic_kg_agent.py"),
-            ("Chạy toàn bộ unit tests", "python -m pytest 01_data_sample/tests 02_feature_selection/tests 03_models_evaluation/tests 04_knowledge_graph_demo/tests -v"),
+            ("Chạy thử Dynamic Dijkstra & Agent", "python 04_knowledge_graph_demo/dynamic_routing.py\npython 04_knowledge_graph_demo/traffic_kg_agent.py"),
+            ("Chạy toàn bộ unit tests", "pytest -v\n(hoặc: python -m pytest 01_data_sample/tests 02_feature_selection/tests 03_models_evaluation/tests 04_knowledge_graph_demo/tests -v)"),
         ],
         col_widths_cm=[5.2, 10.1],
         left_cols={0, 1},

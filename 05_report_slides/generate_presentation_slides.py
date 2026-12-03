@@ -1,0 +1,1769 @@
+"""Tạo bộ slide thuyết trình bảo vệ Đồ án CS315 (28 slide, tỷ lệ 16:9) cho Tuần 8.
+
+Bám sát cấu trúc tại:
+    05_report_slides/Dàn ý slide bảo vệ Tuần 8.md
+
+Chạy:
+    python 05_report_slides/generate_presentation_slides.py
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from PIL import Image
+from pptx import Presentation
+from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.util import Inches, Pt
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+OUT_PPTX = Path(__file__).resolve().parent / "Slide bảo vệ Đồ án CS315.pptx"
+
+IMG_GRAPH_2_1 = REPO_ROOT / "01_data_sample" / "hang_xanh_gis_graph_map.png"
+IMG_HEATMAP_4_3 = REPO_ROOT / "01_data_sample" / "hang_xanh_traffic_propagation_frames.png"
+IMG_SHAP_SUMMARY = REPO_ROOT / "03_models_evaluation" / "results" / "shap" / "summary_lightgbm_y_t15.png"
+IMG_SHAP_FORCE = REPO_ROOT / "03_models_evaluation" / "results" / "shap" / "force_lightgbm_y_t15_node04.png"
+IMG_SHAP_DEP = REPO_ROOT / "03_models_evaluation" / "results" / "shap" / "dependence_rain_tide_lightgbm_y_t15.png"
+
+# Bảng màu thống nhất theo phong cách học thuật UIT / Giao thông đô thị
+NAVY = RGBColor(0x0F, 0x29, 0x42)
+BLUE = RGBColor(0x1D, 0x4E, 0xD8)
+TEAL = RGBColor(0x0F, 0x76, 0x6E)
+AMBER = RGBColor(0xB4, 0x53, 0x09)
+RED = RGBColor(0xB9, 0x1C, 0x1C)
+SLATE_DARK = RGBColor(0x0F, 0x17, 0x2A)
+SLATE_MUTED = RGBColor(0x47, 0x55, 0x69)
+BORDER_GRAY = RGBColor(0xCB, 0xD5, 0xE1)
+BG_LIGHT = RGBColor(0xF8, 0xFA, 0xFC)
+BG_BLUE_SOFT = RGBColor(0xEF, 0xF6, 0xFF)
+BG_TEAL_SOFT = RGBColor(0xF0, 0xFD, 0xFA)
+BG_AMBER_SOFT = RGBColor(0xFF, 0xFB, 0xEB)
+BG_RED_SOFT = RGBColor(0xFE, 0xF2, 0xF2)
+WHITE = RGBColor(0xFF, 0xFF, 0xFF)
+
+FONT_FAMILY = "Segoe UI"
+TOTAL_SLIDES = 28
+
+
+def new_blank_slide(prs: Presentation):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    bg = slide.background
+    fill = bg.fill
+    fill.solid()
+    fill.fore_color.rgb = BG_LIGHT
+    return slide
+
+
+def set_notes(slide, text: str) -> None:
+    notes_slide = slide.notes_slide
+    notes_slide.notes_text_frame.text = text
+
+
+def add_rect(
+    slide,
+    left: float,
+    top: float,
+    width: float,
+    height: float,
+    fill_color: RGBColor,
+    line_color: RGBColor | None = None,
+    line_width_pt: float = 1.0,
+    rounded: bool = False,
+):
+    shape_type = MSO_SHAPE.ROUNDED_RECTANGLE if rounded else MSO_SHAPE.RECTANGLE
+    shp = slide.shapes.add_shape(shape_type, Inches(left), Inches(top), Inches(width), Inches(height))
+    shp.fill.solid()
+    shp.fill.fore_color.rgb = fill_color
+    if line_color is not None:
+        shp.line.color.rgb = line_color
+        shp.line.width = Pt(line_width_pt)
+    else:
+        shp.line.fill.background()
+    if rounded and len(shp.adjustments) > 0:
+        shp.adjustments[0] = 0.04
+    return shp
+
+
+def add_textbox(
+    slide,
+    left: float,
+    top: float,
+    width: float,
+    height: float,
+    text: str,
+    font_size: float = 14,
+    bold: bool = False,
+    italic: bool = False,
+    color: RGBColor = SLATE_DARK,
+    align=PP_ALIGN.LEFT,
+    valign=MSO_ANCHOR.TOP,
+):
+    tb = slide.shapes.add_textbox(Inches(left), Inches(top), Inches(width), Inches(height))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    tf.vertical_anchor = valign
+    tf.margin_left = Inches(0.04)
+    tf.margin_right = Inches(0.04)
+    tf.margin_top = Inches(0.02)
+    tf.margin_bottom = Inches(0.02)
+    p = tf.paragraphs[0]
+    p.alignment = align
+    r = p.add_run()
+    r.text = text
+    r.font.name = FONT_FAMILY
+    r.font.size = Pt(font_size)
+    r.font.bold = bold
+    r.font.italic = italic
+    r.font.color.rgb = color
+    return tb
+
+
+def add_chrome(
+    slide,
+    part_label: str,
+    title: str,
+    presenter: str,
+    slide_num: int,
+    accent: RGBColor = BLUE,
+) -> None:
+    """Thêm thanh tiêu đề, nhãn phần/người trình bày và chân trang đồng bộ."""
+    add_rect(slide, 0.0, 0.0, 13.333, 0.08, NAVY)
+
+    pill = add_rect(slide, 0.55, 0.22, 2.35, 0.30, accent, rounded=True)
+    tf = pill.text_frame
+    tf.word_wrap = False
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    p = tf.paragraphs[0]
+    p.alignment = PP_ALIGN.CENTER
+    r = p.add_run()
+    r.text = part_label
+    r.font.name = FONT_FAMILY
+    r.font.size = Pt(10.5)
+    r.font.bold = True
+    r.font.color.rgb = WHITE
+
+    add_textbox(
+        slide,
+        7.8,
+        0.22,
+        4.98,
+        0.30,
+        f"Trình bày: {presenter}",
+        font_size=11,
+        bold=True,
+        color=SLATE_MUTED,
+        align=PP_ALIGN.RIGHT,
+        valign=MSO_ANCHOR.MIDDLE,
+    )
+
+    add_textbox(
+        slide,
+        0.55,
+        0.56,
+        12.23,
+        0.48,
+        title,
+        font_size=21,
+        bold=True,
+        color=NAVY,
+    )
+
+    add_rect(slide, 0.55, 1.07, 12.23, 0.02, BORDER_GRAY)
+
+    # Footer
+    add_rect(slide, 0.55, 7.06, 12.23, 0.015, BORDER_GRAY)
+    add_textbox(
+        slide,
+        0.55,
+        7.10,
+        9.8,
+        0.28,
+        "CS315.G12.LT.TTNT — Nhóm 14 | Dự báo lan truyền sóng ùn tắc & Traffic Knowledge Graph TP.HCM",
+        font_size=9.5,
+        color=SLATE_MUTED,
+    )
+    add_textbox(
+        slide,
+        10.8,
+        7.10,
+        1.98,
+        0.28,
+        f"Slide {slide_num} / {TOTAL_SLIDES}",
+        font_size=9.5,
+        bold=True,
+        color=NAVY,
+        align=PP_ALIGN.RIGHT,
+    )
+
+
+def add_card(
+    slide,
+    left: float,
+    top: float,
+    width: float,
+    height: float,
+    title: str,
+    bullets: list[tuple[str, str]],
+    accent: RGBColor = BLUE,
+    fill: RGBColor = WHITE,
+    font_size: float = 13.0,
+):
+    add_rect(slide, left, top, width, height, fill, line_color=BORDER_GRAY, line_width_pt=1.0, rounded=True)
+    add_rect(slide, left, top, 0.09, height, accent)
+
+    add_textbox(
+        slide,
+        left + 0.22,
+        top + 0.12,
+        width - 0.34,
+        0.36,
+        title,
+        font_size=font_size + 1.5,
+        bold=True,
+        color=NAVY,
+    )
+
+    tb = slide.shapes.add_textbox(
+        Inches(left + 0.22),
+        Inches(top + 0.50),
+        Inches(width - 0.34),
+        Inches(height - 0.60),
+    )
+    tf = tb.text_frame
+    tf.word_wrap = True
+    tf.margin_left = Inches(0.02)
+    tf.margin_right = Inches(0.04)
+    tf.margin_top = Inches(0.02)
+    tf.margin_bottom = Inches(0.02)
+
+    for idx, (prefix, body) in enumerate(bullets):
+        p = tf.paragraphs[0] if idx == 0 else tf.add_paragraph()
+        p.space_before = Pt(2)
+        p.space_after = Pt(6)
+        p.line_spacing = 1.2
+        if prefix:
+            rb = p.add_run()
+            rb.text = prefix
+            rb.font.name = FONT_FAMILY
+            rb.font.size = Pt(font_size)
+            rb.font.bold = True
+            rb.font.color.rgb = SLATE_DARK
+        rn = p.add_run()
+        rn.text = body
+        rn.font.name = FONT_FAMILY
+        rn.font.size = Pt(font_size)
+        rn.font.color.rgb = SLATE_DARK
+
+
+def add_todo_banner(slide, left: float, top: float, width: float, height: float, owner: str, note: str) -> None:
+    add_rect(slide, left, top, width, height, BG_AMBER_SOFT, line_color=AMBER, line_width_pt=1.2, rounded=True)
+    add_textbox(
+        slide,
+        left + 0.16,
+        top + 0.06,
+        width - 0.32,
+        height - 0.12,
+        f"[TODO - {owner}]: {note}",
+        font_size=11.5,
+        bold=True,
+        italic=True,
+        color=AMBER,
+        valign=MSO_ANCHOR.MIDDLE,
+    )
+
+
+def add_placeholder_box(slide, left: float, top: float, width: float, height: float, title: str, detail: str) -> None:
+    add_rect(slide, left, top, width, height, BG_BLUE_SOFT, line_color=BLUE, line_width_pt=1.2, rounded=True)
+    add_textbox(
+        slide,
+        left + 0.25,
+        top + height * 0.28,
+        width - 0.50,
+        0.40,
+        title,
+        font_size=14,
+        bold=True,
+        color=NAVY,
+        align=PP_ALIGN.CENTER,
+    )
+    add_textbox(
+        slide,
+        left + 0.25,
+        top + height * 0.45,
+        width - 0.50,
+        height * 0.40,
+        detail,
+        font_size=12,
+        italic=True,
+        color=SLATE_MUTED,
+        align=PP_ALIGN.CENTER,
+    )
+
+
+def add_table_styled(
+    slide,
+    left: float,
+    top: float,
+    width: float,
+    height: float,
+    rows_data: list[tuple[str, ...]],
+    col_widths_in: list[float],
+    font_size: float = 11.5,
+    left_cols: set[int] | None = None,
+    highlight_rows: set[int] | None = None,
+):
+    tbl_shape = slide.shapes.add_table(
+        len(rows_data),
+        len(rows_data[0]),
+        Inches(left),
+        Inches(top),
+        Inches(width),
+        Inches(height),
+    )
+    table = tbl_shape.table
+    for ci, w_in in enumerate(col_widths_in):
+        table.columns[ci].width = Inches(w_in)
+
+    left_set = left_cols or set()
+    hl_set = highlight_rows or set()
+
+    for ri, row in enumerate(rows_data):
+        for ci, val in enumerate(row):
+            cell = table.cell(ri, ci)
+            cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+            cell.margin_left = Inches(0.08)
+            cell.margin_right = Inches(0.08)
+            cell.margin_top = Inches(0.04)
+            cell.margin_bottom = Inches(0.04)
+            cell.fill.solid()
+            if ri == 0:
+                cell.fill.fore_color.rgb = NAVY
+            elif ri in hl_set:
+                cell.fill.fore_color.rgb = BG_BLUE_SOFT
+            else:
+                cell.fill.fore_color.rgb = WHITE if ri % 2 == 1 else BG_LIGHT
+
+            p = cell.text_frame.paragraphs[0]
+            p.alignment = PP_ALIGN.CENTER if (ri == 0 or ci not in left_set) else PP_ALIGN.LEFT
+            r = p.add_run()
+            r.text = val
+            r.font.name = FONT_FAMILY
+            r.font.size = Pt(font_size)
+            r.font.bold = (ri == 0) or (ri in hl_set)
+            r.font.color.rgb = WHITE if ri == 0 else SLATE_DARK
+    return tbl_shape
+
+
+def add_picture_fit(
+    slide,
+    img_path: Path,
+    left: float,
+    top: float,
+    max_width: float,
+    max_height: float,
+    caption: str | None = None,
+):
+    if not img_path.exists():
+        add_placeholder_box(
+            slide,
+            left,
+            top,
+            max_width,
+            max_height,
+            f"Thiếu file ảnh: {img_path.name}",
+            "Cần chạy script tương ứng để xuất lại ảnh trước khi trình chiếu.",
+        )
+        return
+
+    with Image.open(img_path) as im:
+        iw, ih = im.size
+    ratio = iw / ih
+    cap_h = 0.34 if caption else 0.0
+    avail_h = max(0.5, max_height - cap_h)
+
+    if max_width / avail_h > ratio:
+        draw_h = avail_h
+        draw_w = draw_h * ratio
+    else:
+        draw_w = max_width
+        draw_h = draw_w / ratio
+
+    x = left + (max_width - draw_w) / 2.0
+    y = top + (avail_h - draw_h) / 2.0
+
+    add_rect(slide, left, top, max_width, max_height, WHITE, line_color=BORDER_GRAY, line_width_pt=1.0, rounded=True)
+    slide.shapes.add_picture(str(img_path), Inches(x), Inches(y), width=Inches(draw_w), height=Inches(draw_h))
+    if caption:
+        add_textbox(
+            slide,
+            left + 0.08,
+            top + max_height - cap_h,
+            max_width - 0.16,
+            cap_h,
+            caption,
+            font_size=10,
+            italic=True,
+            color=SLATE_MUTED,
+            align=PP_ALIGN.CENTER,
+            valign=MSO_ANCHOR.MIDDLE,
+        )
+
+
+def build_slides() -> Presentation:
+    prs = Presentation()
+    prs.slide_width = Inches(13.333)
+    prs.slide_height = Inches(7.5)
+
+    # =========================================================================
+    # PHẦN 1. ĐẶT VẤN ĐỀ, KHẢO SÁT & ĐỒ THỊ MẠNG ĐƯỜNG (SLIDE 1 - 5 | HÔN)
+    # =========================================================================
+
+    # Slide 1: Trang bìa
+    s1 = new_blank_slide(prs)
+    add_rect(s1, 0.0, 0.0, 13.333, 2.35, NAVY)
+    add_rect(s1, 0.0, 2.35, 13.333, 0.07, BLUE)
+    add_textbox(
+        s1,
+        0.7,
+        0.24,
+        11.9,
+        0.32,
+        "ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH  |  TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN",
+        font_size=12,
+        bold=True,
+        color=RGBColor(0xBF, 0xDB, 0xFE),
+        align=PP_ALIGN.CENTER,
+    )
+    add_textbox(
+        s1,
+        0.7,
+        0.58,
+        11.9,
+        0.34,
+        "BÁO CÁO ĐỒ ÁN MÔN HỌC: MÁY HỌC NÂNG CAO (CS315.G12.LT.TTNT)",
+        font_size=14,
+        bold=True,
+        color=WHITE,
+        align=PP_ALIGN.CENTER,
+    )
+    add_textbox(
+        s1,
+        0.75,
+        1.02,
+        11.83,
+        0.82,
+        "DỰ BÁO SỰ LAN TRUYỀN SÓNG ÙN TẮC TRÊN ĐỒ THỊ GIAO THÔNG ĐÔ THỊ TP.HCM\n"
+        "KẾT HỢP DỮ LIỆU THỜI TIẾT ĐA PHƯƠNG THỨC VÀ ĐỒ THỊ TRI THỨC CẢNH BÁO LỘ TRÌNH",
+        font_size=18.5,
+        bold=True,
+        color=WHITE,
+        align=PP_ALIGN.CENTER,
+    )
+    add_textbox(
+        s1,
+        0.75,
+        1.92,
+        11.83,
+        0.34,
+        "Traffic Congestion Wave Propagation Prediction on HCMC Urban Road Graph with Weather Data & Knowledge Graph",
+        font_size=11.5,
+        italic=True,
+        color=RGBColor(0xCB, 0xD5, 0xE1),
+        align=PP_ALIGN.CENTER,
+    )
+
+    add_card(
+        s1,
+        0.7,
+        2.68,
+        4.25,
+        3.95,
+        "Thông tin đồ án & Kho mã nguồn",
+        [
+            ("Giảng viên hướng dẫn: ", "ThS. Đặng Việt Dũng"),
+            ("Nhóm thực hiện: ", "Nhóm 14 (5 thành viên)"),
+            ("Khu vực nghiên cứu: ", "Cụm Ngã tư Hàng Xanh (Q. Bình Thạnh) + Đối chứng METR-LA"),
+            ("Phạm vi thời gian: ", "Tuần 3 - Tuần 8 (04/11 - 15/12/2026)"),
+            ("Mục tiêu bảo vệ: ", "22-25 phút trình bày + 3 phút Video Demo"),
+            ("GitHub: ", "mrkiss-it/cs315-traffic-congestion-graph-ml"),
+        ],
+        accent=TEAL,
+        font_size=12.5,
+    )
+    add_table_styled(
+        s1,
+        5.2,
+        2.68,
+        7.43,
+        3.95,
+        rows_data=[
+            ("STT", "Họ và Tên", "MSSV", "Phần trình bày & phụ trách chính"),
+            ("1", "Trần Hoàng Hôn", "26410046", "Trưởng nhóm, đồ thị OSMnx Hàng Xanh & tổng hợp (Slide 1-5)"),
+            ("2", "Nguyễn Duy Khang", "26410055", "Dữ liệu 2 nhánh, Feature Selection & Benchmark (Slide 6-10)"),
+            ("3", "Phạm Thành Trung", "26410141", "TimeSeriesSplit purging, Baseline ML & ST-GNN (Slide 11-16)"),
+            ("4", "Vũ Văn Duy", "26410031", "Benchmark, giải thích SHAP & bản đồ nhiệt Folium (Slide 17-22)"),
+            ("5", "Hoàng Cao Sơn", "25730061", "Traffic KG 24 nút, Dynamic Dijkstra, AI Agent & Demo (Slide 23-28)"),
+        ],
+        col_widths_in=[0.55, 2.05, 1.15, 3.68],
+        font_size=11.0,
+        left_cols={1, 3},
+        highlight_rows={1},
+    )
+    add_textbox(
+        s1,
+        0.7,
+        6.85,
+        11.93,
+        0.35,
+        "TP. Hồ Chí Minh, ngày 15 tháng 12 năm 2026",
+        font_size=12.5,
+        bold=True,
+        color=NAVY,
+        align=PP_ALIGN.CENTER,
+    )
+    set_notes(
+        s1,
+        "Slide 1 (Trần Hoàng Hôn - ~30 giây): Chào Thầy Đặng Việt Dũng, giới thiệu tên đề tài, bối cảnh cụm Hàng Xanh và 5 thành viên Nhóm 14.",
+    )
+
+    # Slide 2: Bài toán thực tế tại cụm Ngã tư Hàng Xanh
+    s2 = new_blank_slide(prs)
+    add_chrome(s2, "Phần 1/5 • Đặt vấn đề", "Bài toán thực tế tại cụm Ngã tư Hàng Xanh (TP.HCM)", "Trần Hoàng Hôn (4.5')", 2, BLUE)
+    add_card(
+        s2,
+        0.55,
+        1.30,
+        3.90,
+        5.45,
+        "1. Bất đối xứng hình học mạng đường",
+        [
+            ("Giao điểm 6 trục chính: ", "Điện Biên Phủ, Xô Viết Nghệ Tĩnh, Đinh Bộ Lĩnh, Bạch Đằng, Nguyễn Gia Trí (D2), Ung Văn Khiêm."),
+            ("Cặp một chiều lệch pha: ", "XVNT hướng Bắc qua Cầu Sơn (E_05, E_27) tách riêng với Đinh Bộ Lĩnh hướng Nam về Hàng Xanh (E_31, E_13)."),
+            ("Phân tầng Cầu vượt thép: ", "E_07, E_10 nối thẳng HX_02 <-> HX_03 qua mặt đường HX_01; dòng rẽ vẫn dồn dưới gầm cầu."),
+            ("Hệ quả lan truyền: ", "Một điểm nghẽn làm sóng kẹt dội ngược qua các nút kề chỉ sau 15 - 30 phút."),
+        ],
+        accent=BLUE,
+        font_size=13.0,
+    )
+    add_card(
+        s2,
+        4.70,
+        1.30,
+        3.90,
+        5.45,
+        "2. Hiện tượng ngập kép Mưa + Triều",
+        [
+            ("Mưa lớn cục bộ: ", "Khi cường độ vượt ngưỡng > 30 mm/h, tốc độ dòng xe giảm mạnh dưới 30% vận tốc tự do."),
+            ("Triều cường sông Sài Gòn: ", "Trạm Phú An vượt BĐ1 (1.40 m) - BĐ3 (1.60 m) làm giảm thoát nước tự chảy."),
+            ("Các điểm trũng ngập điển hình: ", "Đinh Bộ Lĩnh (E_13, E_31), Cầu Sơn / XVNT (E_05, E_27) và Ung Văn Khiêm (E_36)."),
+            ("Tính cấp thiết: ", "Ngập kép không chỉ gây kẹt tại chỗ mà đẩy nhanh tốc độ lan sang vòng xoay HX_01."),
+        ],
+        accent=TEAL,
+        font_size=13.0,
+    )
+    add_card(
+        s2,
+        8.85,
+        1.30,
+        3.93,
+        5.45,
+        "3. Khoảng trống công cụ hiện có",
+        [
+            ("Phản ánh tức thời (reactive): ", "Google Maps / Vietmap chủ yếu tô màu theo GPS hiện tại, khi đã đỏ thì kẹt đã lan sang nhánh kề."),
+            ("Thiếu dự báo theo đồ thị: ", "Chưa dự báo trước phân phối xác suất kẹt nặng P(y=2) ở các mốc 15', 30', 60' khi mưa đang lên."),
+            ("Mô hình hộp đen: ", "Không tách bạch được đóng góp của mưa, triều cường hay nút thượng lưu."),
+            ("Dẫn đường tĩnh rủi ro: ", "Dễ hướng dẫn xe đi vào đường ngắn hơn về khoảng cách nhưng đang ngập sâu (E_13, E_36)."),
+        ],
+        accent=AMBER,
+        font_size=13.0,
+    )
+    set_notes(
+        s2,
+        "Slide 2 (~1 phút): Nhấn mạnh 2 đặc thù của Hàng Xanh: (1) bất đối xứng 1 chiều & cầu vượt; (2) ngập kép mưa >30mm/h + triều Phú An, và 3 khoảng trống so với bản đồ tĩnh.",
+    )
+
+    # Slide 3: Khảo sát 4 công trình 2022 - 2024 & Điểm mới
+    s3 = new_blank_slide(prs)
+    add_chrome(s3, "Phần 1/5 • Tổng quan", "Khảo sát 4 công trình (2022 - 2024) & Điểm mới của đồ án", "Trần Hoàng Hôn (4.5')", 3, BLUE)
+    add_table_styled(
+        s3,
+        0.55,
+        1.28,
+        12.23,
+        3.35,
+        rows_data=[
+            ("Công trình (DOI đã xác minh)", "Phương pháp chính", "Dữ liệu / Bối cảnh", "Khoảng trống còn lại"),
+            ("Shao et al. (2022) [1]\nD2STGNN (PVLDB)", "Decoupled Dynamic ST-GNN tách khuếch tán & nội tại", "METR-LA, PEMS-BAY\n(cao tốc Mỹ)", "Chưa xét biến mưa/triều cường và chưa có phần giải thích mô hình"),
+            ("Geng et al. (2024) [2]\nSTGAFormer (Info. Fusion)", "Spatial-Temporal Gated Attention + GNN", "Chuỗi lưu lượng đô thị", "Kiến trúc sâu khó giải thích nguyên nhân và chưa gắn gợi ý lộ trình"),
+            ("Amaral et al. (2023) [3]\nNHESS (TP.HCM)", "Phân tích thủy văn ngập kép (Compound Flood)", "Thực địa TP.HCM\n(mưa + triều sông Sài Gòn)", "Dừng ở thủy văn/ngập lụt, chưa nối sang ML dự báo ùn tắc 15'-60'"),
+            ("Wang et al. (2023) [4]\nKFGNN (Physica A)", "Knowledge Graph Fusion + GNN tại điểm nghẽn", "Mạng đường đô thị + ngữ cảnh", "Chưa kết hợp SHAP đo đóng góp mưa/triều và AI Agent tra cứu đường"),
+        ],
+        col_widths_in=[2.65, 3.05, 2.55, 3.98],
+        font_size=11.0,
+        left_cols={0, 1, 2, 3},
+    )
+    add_card(
+        s3,
+        0.55,
+        4.85,
+        12.23,
+        1.98,
+        "Điểm kết nối và đóng góp của Nhóm 14 (CS315)",
+        [
+            ("1. Hai nhánh dữ liệu bổ trợ: ", "Chạy song song cảm biến thật METR-LA (đối chứng khách quan) và cụm Hàng Xanh (OSMnx + Open-Meteo + lịch triều Phú An + mô phỏng đa mức mưa)."),
+            ("2. Giải thích minh bạch trên biến gốc: ", "Tách riêng nhánh PCA đối chứng để giữ nguyên tên biến (rain_mm_h, tide_level_m, flood_prone) cho SHAP TreeExplainer."),
+            ("3. Khép kín đến hành động: ", "Đưa trực tiếp xác suất P(y=2) và cờ flood_prone vào Traffic Knowledge Graph 24 nút, Dynamic Dijkstra và AI Agent gợi ý lộ trình."),
+        ],
+        accent=TEAL,
+        fill=BG_TEAL_SOFT,
+        font_size=12.5,
+    )
+    set_notes(
+        s3,
+        "Slide 3 (~1 phút): Trình bày 4 bài báo đều có DOI xác minh (2022-2024) và chỉ rõ cách đồ án nối 3 mảnh ghép: Đồ thị + Mưa/Triều -> ST-GNN/SHAP -> KG/Agent.",
+    )
+
+    # Slide 4: Kiến trúc luồng xử lý 5 phân hệ
+    s4 = new_blank_slide(prs)
+    add_chrome(s4, "Phần 1/5 • Kiến trúc", "Kiến trúc luồng xử lý 5 phân hệ (End-to-End Pipeline)", "Trần Hoàng Hôn (4.5')", 4, BLUE)
+
+    stages = [
+        ("1. Dữ liệu & Đồ thị", "01_data_sample/", "OSMnx 20 nút 38 cạnh\nOpen-Meteo + Triều Phú An\nĐối chứng METR-LA 15'", BLUE),
+        ("2. Lọc đặc trưng", "02_feature_selection/", "Variance + Chi2 > 5.99\nBảo vệ mưa/triều (|r|>=0.9)\nTách riêng nhánh PCA", TEAL),
+        ("3. Mô hình & Đánh giá", "03_models_evaluation/", "TimeSeriesSplit (Purging)\nRF, LightGBM, XGBoost\n& ST-GNN -> P(y=2)", NAVY),
+        ("4. XAI & Bản đồ GIS", "shap + Folium", "SHAP TreeExplainer\nĐóng góp Mưa / Lực đẩy\nHeatmap bước 15 phút", AMBER),
+        ("5. KG & AI Agent", "04_knowledge_graph_demo/", "NetworkX KG 24 nút\nDynamic Dijkstra né ngập\nTool-calling AI Agent", TEAL),
+    ]
+    box_w = 2.22
+    gap = 0.28
+    start_x = 0.55
+    for idx, (st_title, st_dir, st_desc, st_col) in enumerate(stages):
+        x = start_x + idx * (box_w + gap)
+        add_rect(s4, x, 1.42, box_w, 2.75, WHITE, line_color=st_col, line_width_pt=1.8, rounded=True)
+        add_rect(s4, x, 1.42, box_w, 0.48, st_col)
+        add_textbox(s4, x + 0.08, 1.46, box_w - 0.16, 0.40, st_title, font_size=12.5, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+        add_textbox(s4, x + 0.08, 1.98, box_w - 0.16, 0.30, st_dir, font_size=10.5, bold=True, color=st_col, align=PP_ALIGN.CENTER)
+        add_textbox(s4, x + 0.10, 2.34, box_w - 0.20, 1.68, st_desc, font_size=11.5, color=SLATE_DARK, align=PP_ALIGN.CENTER)
+        if idx < len(stages) - 1:
+            arr = s4.shapes.add_shape(
+                MSO_SHAPE.RIGHT_ARROW,
+                Inches(x + box_w + 0.04),
+                Inches(2.60),
+                Inches(0.20),
+                Inches(0.32),
+            )
+            arr.fill.solid()
+            arr.fill.fore_color.rgb = SLATE_MUTED
+            arr.line.fill.background()
+
+    add_card(
+        s4,
+        0.55,
+        4.45,
+        5.95,
+        2.35,
+        "Nguyên tắc kỹ thuật xuyên suốt",
+        [
+            ("Chống rò rỉ thời gian nghiêm ngặt: ", "Ghép thời tiết merge_asof(backward); FeatureSelector fit trong từng fold train; TimeSeriesSplit có purge_gap = 1, 2, 4 bước."),
+            ("Chuẩn hóa giao diện giữa phân hệ: ", "File selected_features.json ([K1]) cấp đầu vào thống nhất cho [T2]; file p_class2_*.csv (7 cột) cấp cho Heatmap [D1] và Agent [S2]."),
+        ],
+        accent=NAVY,
+        font_size=12.5,
+    )
+    add_card(
+        s4,
+        6.83,
+        4.45,
+        5.95,
+        2.35,
+        "Khả năng tái lập & Kiểm thử tự động",
+        [
+            ("Chạy trọn gói bằng Python / Colab: ", "Cố định random_state và tài nguyên mẫu tại 01_data_sample/ và 05_report_slides/."),
+            ("Bảo vệ liên thông bằng pytest: ", "Hợp nhất 4 bộ unit test + test_t1_t2_contracts.py kiểm tra ma trận kề, chống rò rỉ thời gian, trọng số routing và Agent."),
+        ],
+        accent=TEAL,
+        font_size=12.5,
+    )
+    set_notes(
+        s4,
+        "Slide 4 (~1 phút): Đi qua 5 khối từ 01 đến 04/05, nhấn mạnh 2 hợp đồng dữ liệu trung gian (selected_features.json và p_class2 CSV) giúp 5 thành viên làm song song không xung đột.",
+    )
+
+    # Slide 5: Chuẩn hóa đồ thị OSMnx cụm Hàng Xanh ([H1])
+    s5 = new_blank_slide(prs)
+    add_chrome(s5, "Phần 1/5 • Đồ thị OSMnx", "Chuẩn hóa đồ thị mạng đường cụm Hàng Xanh ([H1])", "Trần Hoàng Hôn (4.5')", 5, BLUE)
+    add_picture_fit(
+        s5,
+        IMG_GRAPH_2_1,
+        0.55,
+        1.26,
+        6.15,
+        5.58,
+        caption="Hình 2.1. Đồ thị có hướng cụm Ngã tư Hàng Xanh (20 nút, 38 cạnh, 6 nút & 5 cạnh flood_prone).",
+    )
+    add_card(
+        s5,
+        6.95,
+        1.26,
+        5.83,
+        2.62,
+        "Quy trình trích xuất & rút gọn (extract_hang_xanh_graph.py)",
+        [
+            ("Phạm vi tải: ", "Bán kính 1.000 m quanh tâm (10.8012, 106.7114), giữ 6 trục đường chính, loại hẻm nội khu."),
+            ("Chiếu UTM & gộp nút: ", "consolidate_intersections (30 m) + merge_close_nodes (65 m) + rút gọn đoạn bậc 2 <= 450 m."),
+            ("Tách tầng Cầu vượt: ", "Giữ riêng E_07, E_10 (HX_02 <-> HX_03) vượt qua nút mặt đường HX_01."),
+        ],
+        accent=BLUE,
+        font_size=12.0,
+    )
+    add_card(
+        s5,
+        6.95,
+        4.04,
+        5.83,
+        2.80,
+        "Kiểm tra GIS & hiệu chỉnh thực địa (20 nút, 38 cạnh)",
+        [
+            ("Khắc phục nút cụt HX_20: ", "Bổ sung cạnh ngược E_38 (20 -> 17, 200,51 m), 0 nút cụt đầu ra (HX_14 in_degree=0 đúng một chiều)."),
+            ("Chuẩn hóa Nguyễn Gia Trí: ", "Đặt oneway=False cho cả hai chiều E_26 và E_32 (0 cặp lệch cờ)."),
+            ("Gắn cờ vùng ngập flood_prone: ", "6 nút (HX_03, 04, 11, 14, 15, 18) và 5 cạnh (E_05, E_13, E_27, E_31, E_36) khớp 100% với ma trận kề A (20x20)."),
+        ],
+        accent=TEAL,
+        font_size=12.0,
+    )
+    set_notes(
+        s5,
+        "Slide 5 (~1 phút): Chỉ trực tiếp lên Hình 2.1 vị trí 6 nút/5 cạnh ngập tập trung ở nửa Bắc (Đinh Bộ Lĩnh, Cầu Sơn XVNT, Ung Văn Khiêm), cầu vượt E_07/E_10 và cạnh E_38 mới thêm.",
+    )
+
+    # =========================================================================
+    # PHẦN 2. DỮ LIỆU HAI NHÁNH & CHỌN LỌC ĐẶC TRƯNG (SLIDE 6 - 10 | KHANG)
+    # =========================================================================
+
+    # Slide 6: Thiết kế 2 nhánh dữ liệu thực nghiệm
+    s6 = new_blank_slide(prs)
+    add_chrome(s6, "Phần 2/5 • Dữ liệu 2 nhánh", "Thiết kế 2 nhánh dữ liệu thực nghiệm (METR-LA & Hàng Xanh)", "Nguyễn Duy Khang (4.5')", 6, TEAL)
+    add_card(
+        s6,
+        0.55,
+        1.28,
+        5.95,
+        4.25,
+        "Nhánh 1: METR-LA (Cảm biến thực tế - Đối chứng)",
+        [
+            ("Quy mô: ", "207 cảm biến giao thông cao tốc Los Angeles kèm ma trận khoảng cách thực tế."),
+            ("Chuẩn hóa: ", "Gộp từ bước 5 phút về bước 15 phút để đồng bộ chân trời dự báo với nhánh Hàng Xanh."),
+            ("Gán cột tương thích: ", "Tính free_flow_kmh theo phân vị 85 trên tập train; gán flood_prone = 0 để dùng chung schema."),
+            ("Vai trò: ", "Kiểm chứng khách quan hiệu năng Baseline ML và ST-GNN trên dữ liệu đo thật ngoài đời."),
+        ],
+        accent=BLUE,
+        font_size=12.5,
+    )
+    add_card(
+        s6,
+        6.83,
+        1.28,
+        5.95,
+        4.25,
+        "Nhánh 2: Cụm Hàng Xanh (Đồ thị thật + Thời tiết/Triều thật)",
+        [
+            ("Hình học đường thật: ", "20 nút, 38 cạnh OSMnx kèm cờ flood_prone từ [H1]."),
+            ("Thời tiết thật (Open-Meteo): ", "Ghép 1h -> 15' bằng pd.merge_asof(..., direction='backward') chống lộ tương lai."),
+            ("Lịch triều Phú An: ", "Bản tin 307/2026 Đài KTTV Nam Bộ, nội suy cosine giữa các đỉnh/chân triều."),
+            ("Chuỗi lưu lượng mô phỏng: ", "Kịch bản đa mức mưa (5/15/30/50 mm/h) có độ trễ lan truyền giữa các nút kề."),
+        ],
+        accent=TEAL,
+        font_size=12.5,
+    )
+    add_todo_banner(
+        s6,
+        0.55,
+        5.75,
+        12.23,
+        1.05,
+        "Khang ([K1])",
+        "Điền số dòng, số mốc thời gian và khoảng ngày cụ thể của metr_la_sample.csv và mock_hang_xanh_multi_rain.csv sau khi [T1] hoàn tất.",
+    )
+
+    # Slide 7: Quy ước đặc trưng & gán nhãn 3 mức ùn tắc
+    s7 = new_blank_slide(prs)
+    add_chrome(s7, "Phần 2/5 • Quy ước dữ liệu", "Quy ước 29 đặc trưng thô & gán nhãn 3 mức ùn tắc", "Nguyễn Duy Khang (4.5')", 7, TEAL)
+    add_table_styled(
+        s7,
+        0.55,
+        1.28,
+        7.35,
+        3.95,
+        rows_data=[
+            ("Nhóm biến (29 biến thô)", "Các cột chính", "Nhánh lọc"),
+            ("1. Giao thông động (9)", "speed_kmh, volume_veh, speed_ratio, lag1/2/4, delta1, upstream_*", "SỐ"),
+            ("2. Thời tiết Open-Meteo (4)", "rain_mm_h, rain_cum_3h_mm, temperature_c, humidity_pct", "SỐ"),
+            ("3. Triều cường Phú An (1)", "tide_level_m (nội suy cosine)", "SỐ"),
+            ("4. Thời gian chu kỳ (4)", "hour_sin, hour_cos (SỐ); time_slot (ORD); is_weekend (NOM)", "SỐ/ORD/NOM"),
+            ("5. Phân loại thời tiết/triều (2)", "rain_level (0-4), tide_alert (0-3 theo BĐ1/BĐ2/BĐ3)", "ORD"),
+            ("6. Thuộc tính tĩnh nút (9)", "free_flow_kmh, lanes_in_mean, maxspeed, degree, road_type, flood_prone", "SỐ/NOM"),
+        ],
+        col_widths_in=[2.35, 3.85, 1.15],
+        font_size=11.0,
+        left_cols={0, 1},
+    )
+    add_card(
+        s7,
+        8.15,
+        1.28,
+        4.63,
+        3.95,
+        "Quy tắc gán nhãn chuẩn hóa",
+        [
+            ("Tỷ số vận tốc: ", "speed_ratio = speed_kmh / free_flow_kmh (áp dụng chung cho cả Hàng Xanh ~35 km/h và cao tốc METR-LA)."),
+            ("Lớp 0 - Thông thoáng: ", "speed_ratio >= 0.6."),
+            ("Lớp 1 - Ùn ứ: ", "0.3 <= speed_ratio < 0.6."),
+            ("Lớp 2 - Kẹt nặng: ", "speed_ratio < 0.3 (mục tiêu cảnh báo sớm)."),
+            ("3 chân trời: ", "y_t15 (t+15'), y_t30 (t+30'), y_t60 (t+60')."),
+        ],
+        accent=NAVY,
+        font_size=12.0,
+    )
+    add_card(
+        s7,
+        0.55,
+        5.42,
+        12.23,
+        1.38,
+        "Cơ chế chặn rò rỉ từ khâu quy ước cột (feature_dictionary.md)",
+        [
+            ("Loại bỏ cột định danh & provenance: ", "timestamp, node_id, rain_scenario_synthetic không được đưa vào vector đặc trưng."),
+            ("Cắt sạch 2 đầu chuỗi: ", "Bỏ các dòng thiếu lag 60' ở đầu và thiếu nhãn t+60' ở cuối; mọi phép shift chạy theo từng node_id."),
+        ],
+        accent=AMBER,
+        font_size=12.0,
+    )
+
+    # Slide 8: Pipeline Feature Selection chống rò rỉ dữ liệu ([K1])
+    s8 = new_blank_slide(prs)
+    add_chrome(s8, "Phần 2/5 • Lọc đặc trưng", "Pipeline Feature Selection chống rò rỉ dữ liệu ([K1])", "Nguyễn Duy Khang (4.5')", 8, TEAL)
+    add_card(
+        s8,
+        0.55,
+        1.28,
+        5.95,
+        3.75,
+        "Nhánh 1: Biến số (Numeric) — Giữ nguyên tên gốc",
+        [
+            ("1. VarianceThreshold(0.01): ", "Chạy sau MinMaxScaler tạm thời để loại biến ít biến thiên (ví dụ speed_delta1)."),
+            ("2. Kiểm tra đa cộng tuyến Pearson |r| >= 0.9: ", "Tạo tập rút gọn selected_compact cho ST-GNN bằng cách bỏ biến có Mutual Information thấp hơn trong cặp dư thừa."),
+            ("3. Bảo vệ tuyệt đối biến mưa & triều: ", "rain_mm_h, rain_cum_3h_mm, tide_level_m không bao giờ bị loại bởi lọc đa cộng tuyến."),
+        ],
+        accent=BLUE,
+        font_size=12.5,
+    )
+    add_card(
+        s8,
+        6.83,
+        1.28,
+        5.95,
+        3.75,
+        "Nhánh 2: Biến phân loại (Ordinal / Nominal)",
+        [
+            ("Mã hóa chuẩn: ", "OrdinalEncoder cho time_slot, rain_level, tide_alert; OneHotEncoder(drop='if_binary') cho road_type, is_weekend, has_twoway, flood_prone."),
+            ("Kiểm định Chi-bình phương: ", "Giữ các cột đạt Chi2 > 5.99 (bậc tự do df = 2, mức ý nghĩa alpha = 0.05) trên từng nhãn y_t15, y_t30, y_t60."),
+            ("Chọn đa số fold: ", "Fit độc lập bên trong tập train của 5-fold TimeSeriesSplit, loại bỏ hoàn toàn rò rỉ validation."),
+        ],
+        accent=TEAL,
+        font_size=12.5,
+    )
+    add_card(
+        s8,
+        0.55,
+        5.22,
+        12.23,
+        1.58,
+        "Tách riêng nhánh đối chứng PCA (Principal Component Analysis)",
+        [
+            ("Cấu hình: ", "StandardScaler + PCA giữ 95% phương sai trên tập biến số đã qua VarianceThreshold."),
+            ("Lý do tách riêng: ", "PCA là tổ hợp tuyến tính PC1, PC2... nên làm mất ý nghĩa vật lý khi chạy SHAP; nhánh chính giữ tên gốc cho Tree/ST-GNN."),
+        ],
+        accent=AMBER,
+        font_size=12.5,
+    )
+
+    # Slide 9: Kết quả giảm chiều & Kiểm định thống kê
+    s9 = new_blank_slide(prs)
+    add_chrome(s9, "Phần 2/5 • Kết quả FS", "Kết quả giảm chiều & Kiểm định thống kê (Chi2, Pearson)", "Nguyễn Duy Khang (4.5')", 9, TEAL)
+    add_table_styled(
+        s9,
+        0.55,
+        1.28,
+        12.23,
+        2.75,
+        rows_data=[
+            ("Tập đặc trưng", "Số cột", "Giảm chiều", "Biến bị loại & Mục đích sử dụng"),
+            ("Sau mã hóa ban đầu", "32", "-", "29 biến thô (gồm flood_prone) sau One-Hot Encoding"),
+            ("selected (Variance + Chi2)", "30", "6.2%", "Loại speed_delta1 (phương sai thấp), is_weekend_1 (không đạt Chi2); dùng cho Tree + SHAP"),
+            ("selected_compact (ST-GNN)", "27 (15 động + 12 tĩnh)", "15.6%", "Loại thêm speed_kmh, speed_lag2, temperature_c (|r| >= 0.9); giữ đủ biến mưa/triều"),
+            ("Nhánh đối chứng PCA (95%)", "19 (9.8 TP số)", "40.6%", "Đạt mục tiêu giảm > 40% số chiều để đối chứng; không đưa vào SHAP"),
+        ],
+        col_widths_in=[2.85, 2.05, 1.35, 5.98],
+        font_size=11.0,
+        left_cols={0, 3},
+        highlight_rows={3, 4},
+    )
+    add_card(
+        s9,
+        0.55,
+        4.22,
+        6.00,
+        1.55,
+        "Kiểm định biến ngập flood_prone_1 ([K1])",
+        [
+            ("Giá trị thống kê: ", "Đạt Chi2 xấp xỉ 76 >> 5.99 ở cả 3 chân trời dự báo."),
+            ("Phân hóa tỷ lệ kẹt: ", "Nhóm 6 nút flood_prone có tỷ lệ lớp 2 là 20.7%, so với 7.4% ở 14 nút còn lại."),
+        ],
+        accent=TEAL,
+        font_size=12.0,
+    )
+    add_card(
+        s9,
+        6.78,
+        4.22,
+        6.00,
+        1.55,
+        "Các cặp đa cộng tuyến |r| >= 0.9 đã xử lý",
+        [
+            ("speed_kmh vs speed_ratio: ", "r = 0.964 -> giữ speed_ratio."),
+            ("speed_lag2 vs speed_lag1: ", "r = 0.937 -> giữ speed_lag1."),
+            ("temperature_c vs humidity_pct: ", "r = -0.977 -> giữ humidity_pct."),
+        ],
+        accent=BLUE,
+        font_size=12.0,
+    )
+    add_todo_banner(
+        s9,
+        0.55,
+        5.94,
+        12.23,
+        0.90,
+        "Khang ([K1])",
+        "Cập nhật lại bảng trên nếu chạy lại 01_feature_selection_pipeline.py trên dữ liệu đa mức mưa mới của [T1].",
+    )
+
+    # Slide 10: Xếp hạng Mutual Information & lý do tách riêng PCA
+    s10 = new_blank_slide(prs)
+    add_chrome(s10, "Phần 2/5 • MI & PCA", "Xếp hạng Mutual Information & Lý do tách riêng nhánh PCA", "Nguyễn Duy Khang (4.5')", 10, TEAL)
+    add_placeholder_box(
+        s10,
+        0.55,
+        1.28,
+        7.15,
+        4.55,
+        "[TODO - Khang] Chèn Hình 2.2 từ 01_Feature_Selection.ipynb",
+        "Biểu đồ xếp hạng Mutual Information trung bình 5 fold và đường phương sai tích lũy PCA (95%).",
+    )
+    add_card(
+        s10,
+        7.95,
+        1.28,
+        4.83,
+        4.55,
+        "2 lưu ý phương pháp quan trọng",
+        [
+            ("1. Vì sao tách riêng PCA: ", "Mỗi trục PC1, PC2 trộn lẫn vận tốc, mưa và thuộc tính tĩnh; SHAP không thể chỉ ra ngưỡng mưa hay độ nhạy triều cường nếu chạy trên PCA."),
+            ("2. Cách đọc MI biến môi trường: ", "Trên chuỗi mock ngắn (~2.4 ngày), tide_level_m và humidity_pct dùng chung cho 20 nút nên đóng vai trò 'đồng hồ', làm MI bị thổi phồng."),
+            ("Kết luận: ", "Dùng SHAP và dữ liệu đa mức mưa [T1] để đo tác động nhân quả thực của mưa/triều."),
+        ],
+        accent=AMBER,
+        font_size=12.5,
+    )
+    add_todo_banner(
+        s10,
+        0.55,
+        6.00,
+        12.23,
+        0.84,
+        "Khang ([K1])",
+        "Xuất ảnh PNG biểu đồ Mutual Information & PCA từ 01_Feature_Selection.ipynb vào repo và chèn thay khung Hình 2.2.",
+    )
+
+    # =========================================================================
+    # PHẦN 3. BASELINE ML & MÔ HÌNH ĐỒ THỊ ST-GNN (SLIDE 11 - 16 | TRUNG)
+    # =========================================================================
+
+    # Slide 11: Phát biểu bài toán
+    s11 = new_blank_slide(prs)
+    add_chrome(s11, "Phần 3/5 • Mô hình hóa", "Phát biểu bài toán dự báo đa chân trời trên đồ thị", "Phạm Thành Trung (5.0')", 11, NAVY)
+    add_card(
+        s11,
+        0.55,
+        1.28,
+        5.95,
+        4.35,
+        "Đầu vào không gian - thời gian",
+        [
+            ("Đồ thị có hướng G = (V, E): ", "N = 20 nút (Hàng Xanh) hoặc N = 207 cảm biến (METR-LA)."),
+            ("Ma trận kề chuẩn hóa A: ", "Kích thước N x N biểu diễn kết nối đường có hướng (adjacency_matrix.csv / metr_la_adj.csv)."),
+            ("Tensor đặc trưng X (T, N, F): ", "T bước quá khứ 15 phút, N nút giao, F = 27 đặc trưng rút gọn từ selected_compact (15 biến động + 12 biến tĩnh)."),
+        ],
+        accent=BLUE,
+        font_size=13.0,
+    )
+    add_card(
+        s11,
+        6.83,
+        1.28,
+        5.95,
+        4.35,
+        "Đầu ra & Hàm mục tiêu dự báo",
+        [
+            ("3 bài toán phân loại đa chân trời: ", "Dự báo nhãn lớp 0, 1, 2 tại t+15' (y_t15), t+30' (y_t30) và t+60' (y_t60)."),
+            ("Trọng tâm xác suất cảnh báo P(y=2): ", "Xuất xác suất kẹt xe nghiêm trọng cho từng nút theo thời gian để phục vụ bản đồ nhiệt và Dynamic Dijkstra."),
+            ("Mục tiêu hiệu năng lớp 2: ", "Hướng tới Recall >= 85%, F1-Score >= 80% và thời gian suy luận < 500 ms."),
+        ],
+        accent=TEAL,
+        font_size=13.0,
+    )
+    add_todo_banner(
+        s11,
+        0.55,
+        5.82,
+        12.23,
+        0.96,
+        "Trung ([T3])",
+        "Kiểm tra khớp ký hiệu toán học (G, A, X, P(y=2)) với Chương 3 Báo cáo đồ án sau khi hoàn tất 02_Model_Training.ipynb.",
+    )
+
+    # Slide 12: TimeSeriesSplit có khoảng đệm (Purging)
+    s12 = new_blank_slide(prs)
+    add_chrome(s12, "Phần 3/5 • Kiểm định", "Chiến lược 5-fold TimeSeriesSplit có khoảng đệm (Purging)", "Phạm Thành Trung (5.0')", 12, NAVY)
+    add_placeholder_box(
+        s12,
+        0.55,
+        1.28,
+        6.85,
+        4.45,
+        "[TODO - Trung] Chèn Hình 3.1 (Sơ đồ 5-fold TimeSeriesSplit + Purging)",
+        "Minh họa ranh giới train | purge_gap (1/2/4 bước) | validation theo unique timestamp.",
+    )
+    add_card(
+        s12,
+        7.65,
+        1.28,
+        5.13,
+        4.45,
+        "Vì sao K-Fold ngẫu nhiên bị rò rỉ?",
+        [
+            ("Rò rỉ cùng thời điểm (spatial): ", "20 nút trong cùng bước 15' chia sẻ trạng thái mưa/giờ; phải gom theo unique timestamp trước khi chia."),
+            ("Rò rỉ nhãn tương lai (temporal): ", "Mẫu cuối tập train dùng nhãn tại t+60'; nếu test bắt đầu ngay ở t+15' thì nhãn tương lai đã gối sang tập test."),
+            ("Cơ chế purging đã kiểm chứng: ", "Đặt gap = 1, 2, 4 bước cho y_t15, y_t30, y_t60 (được bảo vệ bởi test_split_by_time_enforces_temporal_purging)."),
+        ],
+        accent=NAVY,
+        font_size=12.5,
+    )
+    add_todo_banner(
+        s12,
+        0.55,
+        5.92,
+        12.23,
+        0.90,
+        "Trung ([T3])",
+        "Xuất Hình 3.1 từ notebook 02_Model_Training.ipynb (hoặc script vẽ sơ đồ fold) để chèn vào khung bên trái.",
+    )
+
+    # Slide 13: Xử lý mất cân bằng lớp 2 & bộ thước đo
+    s13 = new_blank_slide(prs)
+    add_chrome(s13, "Phần 3/5 • Mất cân bằng", "Xử lý mất cân bằng lớp 2 & Bộ chỉ số đánh giá", "Phạm Thành Trung (5.0')", 13, NAVY)
+    add_card(
+        s13,
+        0.55,
+        1.28,
+        5.95,
+        4.35,
+        "Kỹ thuật xử lý lệch lớp kẹt nặng (Lớp 2)",
+        [
+            ("Đặc trưng phân bố dữ liệu: ", "Trạng thái Thông thoáng (0) chiếm đa số, trong khi Kẹt nặng (2) chỉ chiếm tỷ lệ nhỏ (~5-15%)."),
+            ("Chiến lược cho Baseline ML: ", "Dùng class_weight='balanced' (RF, LightGBM) và trọng số mẫu nghịch đảo tần suất cho XGBoost."),
+            ("Chiến lược cho ST-GNN / GAT: ", "Weighted Cross-Entropy hoặc Focal Loss kết hợp tinh chỉnh ngưỡng xác suất trên tập validation."),
+        ],
+        accent=AMBER,
+        font_size=12.5,
+    )
+    add_card(
+        s13,
+        6.83,
+        1.28,
+        5.95,
+        4.35,
+        "Vì sao không dùng Accuracy làm thước đo chính?",
+        [
+            ("Bẫy Accuracy khi lệch lớp: ", "Nếu lớp 2 chỉ chiếm 10%, mô hình đoán toàn lớp 0 vẫn đạt 90% Accuracy nhưng bỏ sót 100% cảnh báo kẹt."),
+            ("Recall lớp 2 (Ưu tiên số 1): ", "Đo tỷ lệ phát hiện đúng các pha kẹt nặng thực sự, hạn chế bỏ sót cảnh báo (False Negative)."),
+            ("F1 lớp 2, Macro-F1 & PR-AUC: ", "Cân bằng giữa độ nhạy và báo động giả (Precision), đánh giá chất lượng xếp hạng xác suất P(y=2)."),
+        ],
+        accent=BLUE,
+        font_size=12.5,
+    )
+    add_todo_banner(
+        s13,
+        0.55,
+        5.82,
+        12.23,
+        0.96,
+        "Trung ([T1], [T2])",
+        "Bổ sung tỷ lệ lớp 0 / 1 / 2 thực tế trên tập METR-LA 15' và Hang_Xanh_MultiRain sau khi hoàn tất [T1].",
+    )
+
+    # Slide 14: Hệ thống mô hình Baseline ML
+    s14 = new_blank_slide(prs)
+    add_chrome(s14, "Phần 3/5 • Baseline ML", "Hệ thống mô hình Baseline ML (Random Forest, LightGBM, XGBoost)", "Phạm Thành Trung (5.0')", 14, NAVY)
+    add_card(
+        s14,
+        0.55,
+        1.28,
+        3.90,
+        4.35,
+        "Random Forest",
+        [
+            ("Đầu vào: ", "Tập selected (30 cột giữ tên biến gốc)."),
+            ("Cân bằng lớp: ", "class_weight='balanced'."),
+            ("Vai trò: ", "Mô hình Bagging đối chứng ổn định, ít nhạy cảm với nhiễu cục bộ."),
+        ],
+        accent=BLUE,
+        font_size=12.5,
+    )
+    add_card(
+        s14,
+        4.70,
+        1.28,
+        3.90,
+        4.35,
+        "LightGBM",
+        [
+            ("Đầu vào: ", "Tập selected (30 cột giữ tên biến gốc)."),
+            ("Cân bằng lớp: ", "class_weight='balanced'."),
+            ("Vai trò: ", "Tốc độ suy luận nhanh, nền chính để chạy SHAP TreeExplainer ([D2])."),
+        ],
+        accent=TEAL,
+        font_size=12.5,
+    )
+    add_card(
+        s14,
+        8.85,
+        1.28,
+        3.93,
+        4.35,
+        "XGBoost & Đặc trưng lân cận",
+        [
+            ("Đầu vào: ", "Tập selected + compute_sample_weight('balanced')."),
+            ("Biến lan truyền thủ công: ", "Tận dụng upstream_speed_min và upstream_congested_cnt từ đồ thị [H1]."),
+            ("Giới hạn của cây: ", "Chỉ nhìn trực tiếp nút kề bậc 1 tại thời điểm t, chưa học lan truyền đa bậc."),
+        ],
+        accent=NAVY,
+        font_size=12.5,
+    )
+    add_todo_banner(
+        s14,
+        0.55,
+        5.82,
+        12.23,
+        0.96,
+        "Trung ([T2], [T3])",
+        "Điền thông số cấu hình cuối và ghi chú so sánh nhanh giữa 3 mô hình cây sau khi chạy trên dữ liệu [T1].",
+    )
+
+    # Slide 15: Kiến trúc ST-GNN / GAT + Ensemble
+    s15 = new_blank_slide(prs)
+    add_chrome(s15, "Phần 3/5 • Mô hình ST-GNN", "Kiến trúc mô hình đồ thị không gian - thời gian (ST-GNN / GAT)", "Phạm Thành Trung (5.0')", 15, NAVY)
+    add_card(
+        s15,
+        0.55,
+        1.28,
+        7.00,
+        4.35,
+        "Luồng tính toán ST-GNN & Ensemble",
+        [
+            ("1. Mã hóa chuỗi thời gian (Temporal): ", "Xử lý cửa sổ các bước 15 phút trên 15 đặc trưng động của từng nút giao."),
+            ("2. Truyền thông điệp đồ thị (Spatial): ", "Lan truyền trạng thái qua ma trận kề có hướng A (GCN / GAT) để nắm bắt sóng kẹt 2-3 bậc lân cận."),
+            ("3. Hợp nhất thuộc tính tĩnh: ", "Ghép 12 thuộc tính tĩnh của nút (flood_prone, cấp đường, bậc vào/ra, free_flow_kmh)."),
+            ("4. Kết hợp Ensemble (tùy chọn): ", "Trộn xác suất giữa ST-GNN và GBDT để vừa giữ độ sắc ở t+15' vừa giữ Recall ở t+30'/t+60'."),
+        ],
+        accent=BLUE,
+        font_size=12.5,
+    )
+    add_placeholder_box(
+        s15,
+        7.80,
+        1.28,
+        4.98,
+        4.35,
+        "[TODO - Trung] Sơ đồ kiến trúc ST-GNN",
+        "Chèn sơ đồ khối chi tiết (Input X(T,N,F) + A -> Spatial/Temporal layers -> Softmax 3 lớp) khớp code 02_Model_Training.ipynb.",
+    )
+    add_todo_banner(
+        s15,
+        0.55,
+        5.82,
+        12.23,
+        0.96,
+        "Trung ([T2], [T3])",
+        "Cập nhật tên lớp kiến trúc chính xác (GCN/GAT/GRU/Ensemble) theo bản huấn luyện cuối trong 02_Model_Training.ipynb.",
+    )
+
+    # Slide 16: Cấu hình huấn luyện & chuẩn đầu ra
+    s16 = new_blank_slide(prs)
+    add_chrome(s16, "Phần 3/5 • Siêu tham số", "Cấu hình huấn luyện (Bảng 3.1) & Định dạng đầu ra chuẩn hóa", "Phạm Thành Trung (5.0')", 16, NAVY)
+    add_table_styled(
+        s16,
+        0.55,
+        1.28,
+        12.23,
+        2.95,
+        rows_data=[
+            ("Mô hình", "Đầu vào", "Xử lý mất cân bằng", "Siêu tham số chính (Bảng 3.1)"),
+            ("Random Forest", "selected (30 cột)", "class_weight='balanced'", "[Chờ T2: n_estimators, max_depth, min_samples_leaf]"),
+            ("LightGBM [6]", "selected (30 cột)", "class_weight='balanced'", "[Chờ T2: n_estimators, num_leaves, learning_rate]"),
+            ("XGBoost", "selected (30 cột)", "sample_weight='balanced'", "[Chờ T2: n_estimators, max_depth, learning_rate]"),
+            ("ST-GNN / GAT", "selected_compact (27 cột) + A", "Weighted CE / Focal Loss", "[Chờ T2: hidden_dim, layers, window, lr, epochs]"),
+        ],
+        col_widths_in=[2.20, 2.75, 2.55, 4.73],
+        font_size=11.0,
+        left_cols={0, 1, 2, 3},
+    )
+    add_card(
+        s16,
+        0.55,
+        4.45,
+        12.23,
+        2.35,
+        "Chuẩn hóa giao diện đầu ra 03_models_evaluation/results/p_class2_stgnn.csv",
+        [
+            ("Đúng 7 cột bắt buộc: ", "target_time, node_id, horizon, p_class2, pred_class, true_class, rain_mm_h."),
+            ("Kiểm soát chất lượng tự động: ", "Đã có test_t2_stgnn_proba_and_agent_integration_contract trong test_t1_t2_contracts.py kiểm tra NaN, miền [0,1] và tích hợp thẳng vào Agent [S2]."),
+            ("Độ trễ mục tiêu: ", "Đo inference_ms trên CPU / GPU Colab T4 đảm bảo < 500 ms cho toàn cụm 20 nút."),
+        ],
+        accent=TEAL,
+        font_size=12.5,
+    )
+
+    # =========================================================================
+    # PHẦN 4. BENCHMARK, GIẢI THÍCH SHAP & BẢN ĐỒ NHIỆT (SLIDE 17 - 22 | DUY)
+    # =========================================================================
+
+    # Slide 17: Bảng đối chứng Benchmark 2 nhánh
+    s17 = new_blank_slide(prs)
+    add_chrome(s17, "Phần 4/5 • Benchmark", "Bảng đối chứng Benchmark trên METR-LA và Hàng Xanh ([K2])", "Vũ Văn Duy (5.0')", 17, AMBER)
+    add_table_styled(
+        s17,
+        0.55,
+        1.28,
+        12.23,
+        4.35,
+        rows_data=[
+            ("Nhánh dữ liệu", "Mô hình", "Recall lớp 2 (15'/30'/60')", "F1 lớp 2 (15'/30'/60')", "PR-AUC (15'/30'/60')", "Suy luận (ms)"),
+            ("Hàng Xanh (mock v1)", "LightGBM", "86.6% / 89.5% / 87.5%", "88.4% / 92.9% / 90.8%", "0.973 / 0.998 / 0.993", "[Đo lại]"),
+            ("Hàng Xanh (mock v1)", "Random Forest", "84.8% / 85.0% / 96.4%", "87.2% / 85.0% / 98.0%", "0.993 / 0.999 / 1.000", "[Đo lại]"),
+            ("Hàng Xanh (đa mức mưa)", "Baseline (LGBM/XGB)", "[Chờ T2/K2]", "[Chờ T2/K2]", "[Chờ T2/K2]", "[Chờ T2/K2]"),
+            ("Hàng Xanh (đa mức mưa)", "ST-GNN / Ensemble", "[Chờ T2/K2]", "[Chờ T2/K2]", "[Chờ T2/K2]", "[Chờ T2/K2]"),
+            ("METR-LA (15 phút)", "Baseline (RF/LGBM/XGB)", "[Chờ T2/K2]", "[Chờ T2/K2]", "[Chờ T2/K2]", "[Chờ T2/K2]"),
+            ("METR-LA (15 phút)", "ST-GNN / Ensemble", "[Chờ T2/K2]", "[Chờ T2/K2]", "[Chờ T2/K2]", "[Chờ T2/K2]"),
+        ],
+        col_widths_in=[2.45, 2.25, 2.15, 2.05, 2.05, 1.28],
+        font_size=10.5,
+        left_cols={0, 1},
+        highlight_rows={4, 6},
+    )
+    add_todo_banner(
+        s17,
+        0.55,
+        5.82,
+        12.23,
+        0.96,
+        "Khang ([K2]) & Duy",
+        "Điền số liệu cuối từ 03_models_evaluation/results/benchmark_comparison_table.csv và tô đậm mô hình đạt Recall/F1 tốt nhất.",
+    )
+
+    # Slide 18: Suy giảm hiệu năng theo chân trời t+15' -> t+60'
+    s18 = new_blank_slide(prs)
+    add_chrome(s18, "Phần 4/5 • Theo chân trời", "Phân tích suy giảm hiệu năng theo chân trời t+15' -> t+60'", "Vũ Văn Duy (5.0')", 18, AMBER)
+    add_placeholder_box(
+        s18,
+        0.55,
+        1.28,
+        7.35,
+        4.45,
+        "[TODO - Khang/Duy] Biểu đồ so sánh Recall & F1 lớp 2 theo 3 chân trời",
+        "So sánh đường suy giảm từ t+15' -> t+30' -> t+60' giữa Baseline ML và ST-GNN trên cả METR-LA và Hàng Xanh.",
+    )
+    add_card(
+        s18,
+        8.15,
+        1.28,
+        4.63,
+        4.45,
+        "Kỳ vọng hành vi giữa 2 nhóm mô hình",
+        [
+            ("Tại mốc gần t+15': ", "speed_ratio và speed_lag1 của chính nút đó mang tín hiệu rất mạnh nên cây (LightGBM/XGBoost) đạt độ chính xác cao."),
+            ("Tại mốc xa t+30', t+60': ", "Sóng kẹt có thời gian lan truyền qua 2-3 bậc cạnh; cơ chế truyền thông điệp qua ma trận kề A của ST-GNN giúp giữ Recall ổn định hơn."),
+            ("Đối chiếu Naive Persistence: ", "LightGBM trên mock v1 vượt xa dự báo giữ nguyên trạng thái (F1: 0.908-0.929 so với 0.75/0.50)."),
+        ],
+        accent=BLUE,
+        font_size=12.5,
+    )
+    add_todo_banner(
+        s18,
+        0.55,
+        5.90,
+        12.23,
+        0.92,
+        "Khang ([K2]) & Duy",
+        "Thay khung trái bằng biểu đồ kết quả thực nghiệm cuối cùng sau khi có stgnn_vs_baseline_metrics.csv.",
+    )
+
+    # Slide 19: Giải thích toàn cục SHAP Summary & Group Importance ([D2])
+    s19 = new_blank_slide(prs)
+    add_chrome(s19, "Phần 4/5 • XAI SHAP", "Giải thích toàn cục bằng SHAP Summary & Group Importance ([D2])", "Vũ Văn Duy (5.0')", 19, AMBER)
+    add_picture_fit(
+        s19,
+        IMG_SHAP_SUMMARY,
+        0.55,
+        1.26,
+        5.75,
+        5.55,
+        caption="Hình 4.1. Biểu đồ SHAP Summary cho lớp 2 (LightGBM, t+15' - bản mock v1).",
+    )
+    add_table_styled(
+        s19,
+        6.55,
+        1.26,
+        6.23,
+        2.95,
+        rows_data=[
+            ("Nhóm đặc trưng (LightGBM)", "t+15'", "t+30'", "t+60'"),
+            ("Giao thông hiện tại & quá khứ", "65.8%", "63.8%", "72.4%"),
+            ("Mưa (rain_cum_3h_mm, rain_mm_h, rain_level)", "31.9%", "34.1%", "25.1%"),
+            ("Thuộc tính tĩnh của nút", "1.9%", "1.8%", "2.3%"),
+            ("Lan truyền nút nguồn (upstream)", "0.1%", "0.2%", "0.1%"),
+            ("Triều cường & thời gian khác", "<= 0.2%", "<= 0.1%", "<= 0.1%"),
+        ],
+        col_widths_in=[3.53, 0.90, 0.90, 0.90],
+        font_size=10.5,
+        left_cols={0},
+        highlight_rows={2},
+    )
+    add_card(
+        s19,
+        6.55,
+        4.35,
+        6.23,
+        1.55,
+        "Cách tính Group SHAP công bằng",
+        [
+            ("Cộng trước, trị tuyệt đối sau: ", "Cộng SHAP các biến cùng nhóm trên từng mẫu trước khi lấy trung bình |SHAP| để không thổi phồng nhóm nhiều biến tương quan."),
+            ("Phát hiện chính: ", "Nhóm Mưa đóng góp 25.1% - 34.1% vào quyết định cảnh báo lớp 2."),
+        ],
+        accent=TEAL,
+        font_size=11.5,
+    )
+    add_todo_banner(
+        s19,
+        6.55,
+        6.02,
+        6.23,
+        0.79,
+        "Duy ([D2])",
+        "Chạy lại shap_analysis.py trên mock_hang_xanh_multi_rain.csv để cập nhật ảnh & tỷ trọng nhóm Ngập/Triều.",
+    )
+
+    # Slide 20: SHAP Dependence & Force Plot tại nút ngập HX_04
+    s20 = new_blank_slide(prs)
+    add_chrome(s20, "Phần 4/5 • Ngưỡng mưa & Nút ngập", "SHAP Dependence (ngưỡng mưa) & Giải thích cục bộ tại HX_04", "Vũ Văn Duy (5.0')", 20, AMBER)
+    add_picture_fit(
+        s20,
+        IMG_SHAP_DEP,
+        0.55,
+        1.26,
+        6.00,
+        2.58,
+        caption="SHAP Dependence: tác động của mưa & triều cường tới lớp 2 (t+15').",
+    )
+    add_picture_fit(
+        s20,
+        IMG_SHAP_FORCE,
+        6.78,
+        1.26,
+        6.00,
+        2.58,
+        caption="Hình 4.2. SHAP Force Plot tại nút ngập HX_04 (Đinh Bộ Lĩnh) lúc mưa lớn.",
+    )
+    add_card(
+        s20,
+        0.55,
+        4.02,
+        12.23,
+        1.85,
+        "Diễn giải cục bộ & mục tiêu nâng cấp đa mức mưa",
+        [
+            ("Tại nút trũng ngập HX_04 (Đinh Bộ Lĩnh): ", "Khi mưa đạt 36 mm/h kết hợp rain_cum_3h_mm tăng cao, các thanh đỏ đẩy mạnh log-odds dự báo sang lớp 2 (kẹt nặng)."),
+            ("Đối chiếu đa mức mưa [T1]: ", "Trên dữ liệu cũ chỉ có kịch bản 0 vs >30 mm/h; sau khi [T1] thêm mức 5/15/30/50 mm/h sẽ chỉ rõ điểm uốn ngưỡng mưa gây kẹt."),
+        ],
+        accent=BLUE,
+        font_size=12.0,
+    )
+    add_todo_banner(
+        s20,
+        0.55,
+        6.00,
+        12.23,
+        0.84,
+        "Duy ([D2])",
+        "Thay hai biểu đồ trên bằng kết quả mới sau khi chạy shap_analysis.py trên dữ liệu đa mức mưa [T1].",
+    )
+
+    # Slide 21: Bản đồ nhiệt GIS (Folium) theo dõi sóng lan truyền ([D1])
+    s21 = new_blank_slide(prs)
+    add_chrome(s21, "Phần 4/5 • Bản đồ nhiệt GIS", "Bản đồ nhiệt GIS (Folium) theo dõi sóng lan truyền ([D1])", "Vũ Văn Duy (5.0')", 21, AMBER)
+    add_picture_fit(
+        s21,
+        IMG_HEATMAP_4_3,
+        0.55,
+        1.26,
+        7.55,
+        5.55,
+        caption="Hình 4.3. Diễn biến xác suất P(lớp 2) qua 6 mốc thời gian (hiện dùng LightGBM, chờ chạy lại với ST-GNN).",
+    )
+    add_card(
+        s21,
+        8.35,
+        1.26,
+        4.43,
+        4.35,
+        "Thiết kế bản đồ nhiệt tương tác",
+        [
+            ("Thanh trượt bước 15 phút: ", "Folium TimestampedGeoJson theo dõi 49 mốc liên tiếp trước - trong - sau cơn mưa."),
+            ("Mã hóa trực quan: ", "Màu và bán kính nút biểu diễn P(y=2); màu cạnh theo nút đích; nét đứt xanh lam đánh dấu 6 nút & 5 cạnh flood_prone từ [H1]."),
+            ("Chuyển đổi sang ST-GNN: ", "Đã hỗ trợ tham số --proba p_class2_stgnn.csv, không cần sửa code."),
+        ],
+        accent=TEAL,
+        font_size=12.0,
+    )
+    add_todo_banner(
+        s21,
+        8.35,
+        5.75,
+        4.43,
+        1.06,
+        "Duy ([D2])",
+        "Chạy build_propagation_heatmap.py --proba 03_models_evaluation/results/p_class2_stgnn.csv để cập nhật Hình 4.3.",
+    )
+
+    # Slide 22: Thảo luận trung thực & giới hạn thực nghiệm
+    s22 = new_blank_slide(prs)
+    add_chrome(s22, "Phần 4/5 • Thảo luận", "Thảo luận trung thực các phát hiện & Giới hạn thực nghiệm", "Vũ Văn Duy (5.0')", 22, AMBER)
+    add_card(
+        s22,
+        0.55,
+        1.28,
+        5.95,
+        4.35,
+        "Phân biệt rạch ròi Dữ liệu thật vs Mô phỏng",
+        [
+            ("Nhánh METR-LA (cảm biến thật): ", "Phản ánh nhiễu giao thông đô thị thực tế (tai nạn, giờ cao điểm), là thước đo khách quan nhất về năng lực ST-GNN nhưng thiếu biến mưa ngập."),
+            ("Nhánh Hàng Xanh (dữ liệu lai): ", "Đồ thị thật + mưa thật + lịch triều thật, nhưng chuỗi vận tốc là mô phỏng có điều kiện; metric cao trên mock dùng để kiểm chứng logic pipeline."),
+        ],
+        accent=BLUE,
+        font_size=12.5,
+    )
+    add_card(
+        s22,
+        6.83,
+        1.28,
+        5.95,
+        4.35,
+        "Các hạn chế kỹ thuật đã nhận diện & xử lý",
+        [
+            ("Độ trễ lan truyền & định nghĩa ngập: ", "Ở mock Tuần 4-6, 11 nút kẹt đồng loạt và lệch 6 nút flood_prone [H1]; được khắc phục ở bản [T1] Tuần 7."),
+            ("Biên độ triều cường trong cửa sổ quan sát: ", "Tác động của tide_level_m trong SHAP phụ thuộc trực tiếp vào độ dài cửa sổ và số đợt triều vượt BĐ2/BĐ3."),
+        ],
+        accent=AMBER,
+        font_size=12.5,
+    )
+    add_todo_banner(
+        s22,
+        0.55,
+        5.82,
+        12.23,
+        0.96,
+        "Duy & Khang",
+        "Cập nhật kết luận đối chiếu giữa kết quả METR-LA và Hàng Xanh đa mức mưa sau khi chạy xong toàn bộ thực nghiệm Tuần 7.",
+    )
+
+    # =========================================================================
+    # PHẦN 5. TRAFFIC KG, AI AGENT, DEMO & KẾT LUẬN (SLIDE 23 - 28 | SƠN & HÔN)
+    # =========================================================================
+
+    # Slide 23: Schema Traffic Knowledge Graph 24 nút
+    s23 = new_blank_slide(prs)
+    add_chrome(s23, "Phần 5/5 • Traffic KG", "Thiết kế Schema Traffic Knowledge Graph 24 nút ([S1])", "Hoàng Cao Sơn (5.5')", 23, TEAL)
+    add_table_styled(
+        s23,
+        0.55,
+        1.28,
+        12.23,
+        3.35,
+        rows_data=[
+            ("Thành phần KG", "Định danh trong NetworkX MultiDiGraph", "Số lượng", "Thuộc tính & Vai trò suy luận"),
+            ("Nút giao (Intersection)", "HX_01 .. HX_20", "20", "Tọa độ, tên đường, bậc vào/ra, flood_prone [H1], xác suất p_class2"),
+            ("Điểm ngập (FloodHotspot)", "Đinh Bộ Lĩnh, XVNT/Cầu Sơn, Ung Văn Khiêm", "3", "Giữ ngưỡng kích hoạt ngập theo cường độ mưa (>30/35 mm/h) và triều"),
+            ("Thời tiết (WeatherCondition)", "WEATHER_CURRENT", "1", "Mưa hiện tại, mưa tích lũy 3h, mực triều Phú An tại đúng mốc quan sát"),
+            ("Cạnh đường (CONNECTS_TO)", "E_01 .. E_38", "38", "Chiều lưu thông thực tế, length_m, lanes, flood_prone, trọng số động"),
+            ("Quan hệ ngập & thời tiết", "PRONE_TO_FLOOD (6) & AFFECTED_BY_WEATHER (3)", "9", "Liên kết nút trũng với điểm ngập và điều kiện thời tiết kích hoạt"),
+        ],
+        col_widths_in=[2.65, 3.65, 1.15, 4.78],
+        font_size=11.0,
+        left_cols={0, 1, 3},
+    )
+    add_card(
+        s23,
+        0.55,
+        4.82,
+        12.23,
+        1.98,
+        "Tính nhất quán dữ liệu một nguồn chuẩn (Single Source of Truth)",
+        [
+            ("Đồng bộ trực tiếp với [H1]: ", "traffic_kg_schema.py đọc trực tiếp nodes.csv và edges.csv (6 nút và 5 cạnh flood_prone), được kiểm chứng tự động bằng test_kg_flood_prone_matches_h1_csv_single_source_of_truth."),
+            ("Tách bạch cấu trúc & trạng thái động: ", "Đồ thị gốc giữ bất biến; mỗi truy vấn tạo bản sao nhẹ để gắn p_class2 và trạng thái mưa/triều."),
+        ],
+        accent=TEAL,
+        font_size=12.5,
+    )
+
+    # Slide 24: Thuật toán định tuyến Dynamic Dijkstra
+    s24 = new_blank_slide(prs)
+    add_chrome(s24, "Phần 5/5 • Dynamic Dijkstra", "Thuật toán định tuyến động Dynamic Dijkstra phạt ngập & kẹt", "Hoàng Cao Sơn (5.5')", 24, TEAL)
+    add_card(
+        s24,
+        0.55,
+        1.28,
+        5.95,
+        4.35,
+        "Hàm chi phí động trên cạnh có hướng (u -> v)",
+        [
+            ("Công thức trọng số: ", "w(u, v) = length_m * (1 + alpha * P(kẹt_v) + beta * flood_indicator(u, v)), mặc định alpha = 4.0, beta = 3.5."),
+            ("Phạt ngập phân tầng chính xác: ", "Cạnh flood_prone = True chịu hệ số 1.0 (warning) hoặc 1.5 (critical); cạnh khô đi vào nút ngập chịu 0.25 - 0.35; không phạt oan cạnh khô rời nút xuất phát u."),
+            ("Hiệu quả định tuyến: ", "Khi mưa 42 mm/h + triều 1.55 m, tự động né đoạn ngập E_13 (Đinh Bộ Lĩnh) cho 8/8 cặp nút có đường vòng."),
+        ],
+        accent=BLUE,
+        font_size=12.5,
+    )
+    add_placeholder_box(
+        s24,
+        6.78,
+        1.28,
+        6.00,
+        4.35,
+        "[TODO - Sơn] Chèn Hình 5.1 Minh họa đổi tuyến né ngập E_13",
+        "So sánh trực quan đường ngắn nhất tĩnh (1.020,1 m đi qua E_13) với đường Dynamic Dijkstra né ngập (1.415,8 m vòng qua HX_01).",
+    )
+    add_todo_banner(
+        s24,
+        0.55,
+        5.82,
+        12.23,
+        0.96,
+        "Sơn ([S1], [S2])",
+        "Xuất Hình 5.1 (minh họa 2 lộ trình trên nền đồ thị Hàng Xanh) để chèn vào khung bên phải.",
+    )
+
+    # Slide 25: Kiến trúc AI Agent Tool-calling
+    s25 = new_blank_slide(prs)
+    add_chrome(s25, "Phần 5/5 • AI Agent", "Kiến trúc AI Agent Tool-calling hỗ trợ người đi đường ([S2])", "Hoàng Cao Sơn (5.5')", 25, TEAL)
+    add_card(
+        s25,
+        0.55,
+        1.28,
+        5.95,
+        5.45,
+        "Luồng suy luận chống ảo giác (Zero Hallucination)",
+        [
+            ("1. Đầu vào tiếng Việt tự nhiên: ", "Người dùng hỏi đường hoặc kiểm tra nút giao kèm điều kiện mưa/triều."),
+            ("2. Hai bộ lập kế hoạch song song: ", "Chế độ mock offline tất định (khớp tên đường theo vị trí xuất hiện, tránh trùng chuỗi con 'Hàng Xanh' trong 'Cầu vượt Hàng Xanh') và chế độ OpenAI Function Calling."),
+            ("3. Gọi 2 công cụ chuẩn JSON Schema: ", "get_route_recommendation & inspect_intersection_status truy xuất tất định từ Dynamic Dijkstra và Knowledge Graph."),
+            ("4. Đồng bộ triều không rò rỉ: ", "Tra mực triều tại đúng mốc quan sát t = target_time - horizon (khớp 2.680/2.680 dòng)."),
+        ],
+        accent=TEAL,
+        font_size=12.5,
+    )
+    add_card(
+        s25,
+        6.83,
+        1.28,
+        5.95,
+        5.45,
+        "Hợp đồng dữ liệu giữa ML & Agent",
+        [
+            ("Nạp xác suất linh hoạt: ", "Khởi tạo TrafficKGAgent(proba_csv='03_models_evaluation/results/p_class2_stgnn.csv')."),
+            ("Diễn giải minh bạch cho người dùng: ", "Câu trả lời luôn kèm lộ trình từng nút, tổng chiều dài (m), xác suất kẹt nặng P(y=2) và lý do né ngập cụ thể."),
+            ("An toàn trạng thái & bắt lỗi: ", "Không làm thay đổi KG gốc giữa các truy vấn; mọi lỗi tham số/không có đường đi đều trả JSON có cấu trúc rõ ràng."),
+            ("Bảo vệ bằng kiểm thử: ", "10 unit test trong test_traffic_kg_agent.py + 8 unit test trong test_dynamic_routing.py."),
+        ],
+        accent=NAVY,
+        font_size=12.5,
+    )
+
+    # Slide 26: Kiểm chứng 4 kịch bản & Video Demo 3 phút
+    s26 = new_blank_slide(prs)
+    add_chrome(s26, "Phần 5/5 • Kiểm chứng & Demo", "Kiểm chứng 4 kịch bản & Trình chiếu Video Demo (3 phút)", "Hoàng Cao Sơn (5.5')", 26, TEAL)
+    add_table_styled(
+        s26,
+        0.55,
+        1.26,
+        12.23,
+        2.68,
+        rows_data=[
+            ("Kịch bản (03_Traffic_KG_Agent_Demo.ipynb)", "Môi trường", "Kết quả hiện tại (LightGBM -> cập nhật ST-GNN)", "Ý nghĩa kiểm chứng"),
+            ("1. Trời tạnh ráo (HX_05 -> HX_04)", "0.0 mm/h, triều 0.24 m", "Giữ nguyên HX_05 -> HX_01 -> HX_04 (791.3 m)", "Không đổi tuyến vô lý khi thông thoáng"),
+            ("2. Mưa lớn theo ML (HX_03 -> HX_15)", "36.0 mm/h, triều 1.26 m", "Đổi qua Cầu vượt HX_02 -> HX_08 -> HX_07 -> HX_10 -> HX_15 (1.630,1 m)", "Né nút kẹt nặng HX_01 (+39.9 m)"),
+            ("3. Mưa cực lớn + triều (HX_06 -> HX_16)", "42.0 mm/h, triều 1.55 m", "Đổi sang HX_06 -> HX_04 -> HX_01 -> HX_03 -> HX_16 (1.415,8 m)", "Né đoạn ngập Đinh Bộ Lĩnh E_13 (+395.7 m)"),
+            ("4. Tra cứu nút giao (HX_01 vs HX_04)", "36.0 mm/h, triều 1.26 m", "HX_01: kẹt nặng, không ngập; HX_04: kẹt nặng + cảnh báo ngập", "Phân biệt đúng cờ flood_prone"),
+        ],
+        col_widths_in=[2.95, 2.05, 4.35, 2.88],
+        font_size=10.0,
+        left_cols={0, 1, 2, 3},
+    )
+    add_card(
+        s26,
+        0.55,
+        4.12,
+        12.23,
+        2.68,
+        "Kịch bản Video Demo trực tiếp 3 phút (Phát trực tiếp trên lớp)",
+        [
+            ("Cảnh 1 (0:00 - 0:45) — Bản đồ kiểm tra GIS (hang_xanh_gis_check.html): ", "Bật/tắt lớp 1 chiều, 2 chiều và 5 cạnh flood_prone (E_05, E_13, E_27, E_31, E_36)."),
+            ("Cảnh 2 (0:45 - 1:35) — Bản đồ nhiệt lan truyền (hang_xanh_traffic_propagation_heatmap.html): ", "Kéo thanh trượt bước 15' qua cơn mưa lớn, xem popup P(y=2) từ ST-GNN."),
+            ("Cảnh 3 (1:35 - 2:35) — Notebook AI Agent (03_Traffic_KG_Agent_Demo.ipynb): ", "Hỏi lộ trình tiếng Việt lúc trời khô vs mưa lớn + triều cường 1.55 m, xem Agent né E_13."),
+            ("Cảnh 4 (2:35 - 3:00) — Terminal chạy pytest -v: ", "Xác nhận toàn bộ bộ kiểm thử tự động pass xanh 100%, bảo đảm khả năng tái lập."),
+        ],
+        accent=NAVY,
+        fill=BG_BLUE_SOFT,
+        font_size=11.5,
+    )
+
+    # Slide 27: Tổng kết kết quả đạt được & Kho mã nguồn tái lập (Hôn - hoàn thiện sẵn)
+    s27 = new_blank_slide(prs)
+    add_chrome(s27, "Phần 5/5 • Tổng kết", "Tổng kết kết quả đạt được & Kho mã nguồn tái lập", "Trần Hoàng Hôn", 27, NAVY)
+    add_card(
+        s27,
+        0.55,
+        1.28,
+        5.95,
+        4.35,
+        "4 đóng góp kỹ thuật đã hoàn thành",
+        [
+            ("1. Đồ thị & Dữ liệu đa phương thức: ", "Đồ thị OSMnx Hàng Xanh (20 nút, 38 cạnh, 6 nút & 5 cạnh flood_prone), đồng bộ Open-Meteo (backward merge) + lịch triều Phú An + đối chứng METR-LA."),
+            ("2. Lọc đặc trưng chống rò rỉ: ", "5-fold TimeSeriesSplit giữ tên gốc (30 cột Tree/SHAP, 27 cột ST-GNN) song song nhánh PCA giảm 40.6% số chiều."),
+            ("3. Dự báo & XAI minh bạch: ", "So sánh Baseline ML với ST-GNN có purging (1/2/4 bước); SHAP đo đóng góp nhóm Mưa 25% - 34% và bản đồ nhiệt Folium."),
+            ("4. Traffic KG & AI Agent: ", "NetworkX KG 24 nút + Dynamic Dijkstra né ngập/kẹt + Agent gọi tool offline/OpenAI."),
+        ],
+        accent=TEAL,
+        font_size=12.0,
+    )
+    add_card(
+        s27,
+        6.83,
+        1.28,
+        5.95,
+        4.35,
+        "Kiểm chứng chất lượng & Tái lập trên GitHub",
+        [
+            ("Cấu trúc kho chuẩn hóa 5 phân hệ: ", "01_data_sample -> 02_feature_selection -> 03_models_evaluation -> 04_knowledge_graph_demo -> 05_report_slides."),
+            ("Bộ kiểm thử tự động (pytest -v): ", "Hiện đạt 39 passed (4 phân hệ cốt lõi) + 3 contract tests test_t1_t2_contracts.py tự kích hoạt khi hoàn tất [T1]/[T2]."),
+            ("Báo cáo & Kịch bản đồng bộ: ", "Báo cáo đồ án chuẩn UIT (6 chương, 9 trích dẫn IEEE) + 3 notebook thực nghiệm chạy được trên local và Colab."),
+        ],
+        accent=BLUE,
+        font_size=12.0,
+    )
+    add_todo_banner(
+        s27,
+        0.55,
+        5.82,
+        12.23,
+        0.96,
+        "Hôn ([H2])",
+        "Điền 1 dòng tổng kết con số Recall lớp 2, F1 lớp 2 và PR-AUC cuối cùng của ST-GNN so với Baseline ML sau khi chốt [T2], [K2].",
+    )
+
+    # Slide 28: Hạn chế, Hướng phát triển & Lời cảm ơn (Hôn - hoàn thiện sẵn)
+    s28 = new_blank_slide(prs)
+    add_chrome(s28, "Phần 5/5 • Kết thúc", "Hạn chế, Hướng phát triển & Lời cảm ơn", "Trần Hoàng Hôn", 28, NAVY)
+    add_card(
+        s28,
+        0.55,
+        1.28,
+        5.95,
+        4.10,
+        "Hạn chế còn tồn tại",
+        [
+            ("1. Thiếu cảm biến vận tốc thật TP.HCM: ", "Nhánh Hàng Xanh phải kết hợp hình học/thời tiết/triều thật với chuỗi lưu lượng mô phỏng, bù đắp bằng đối chứng METR-LA."),
+            ("2. Quy mô đồ thị còn gọn (20 nút, 1.000 m): ", "Chưa bao phủ hết luồng dồn ứ từ các nút ngoại biên xa như Cầu Sài Gòn, Cầu Bình Triệu."),
+            ("3. Cờ ngập nhị phân tĩnh (flood_prone): ", "Chưa có cảm biến đo độ sâu ngập (cm) theo thời gian thực tại từng đoạn cống."),
+        ],
+        accent=AMBER,
+        font_size=12.5,
+    )
+    add_card(
+        s28,
+        6.83,
+        1.28,
+        5.95,
+        4.10,
+        "Hướng phát triển tiếp theo",
+        [
+            ("1. Tích hợp dữ liệu thực địa: ", "Kết nối API camera giao thông, dữ liệu GPS hành trình và cảm biến mực nước ngập tại TP.HCM."),
+            ("2. Mở rộng quy mô đồ thị: ", "Phủ toàn quận Bình Thạnh và các cửa ngõ kết nối (Cầu Sài Gòn, Cầu Bình Triệu, Điện Biên Phủ - Quận 1)."),
+            ("3. Đóng gói ứng dụng Web thời gian thực: ", "Xây dựng giao diện Streamlit kết hợp bản đồ nhiệt dự báo và khung hỏi đáp AI Agent trực tiếp."),
+        ],
+        accent=TEAL,
+        font_size=12.5,
+    )
+    add_rect(s28, 0.55, 5.56, 12.23, 1.25, NAVY, rounded=True)
+    add_textbox(
+        s28,
+        0.80,
+        5.66,
+        11.73,
+        0.48,
+        "TRÂN TRỌNG CẢM ƠN THS. ĐẶNG VIỆT DŨNG ĐÃ LẮNG NGHE!",
+        font_size=17,
+        bold=True,
+        color=WHITE,
+        align=PP_ALIGN.CENTER,
+    )
+    add_textbox(
+        s28,
+        0.80,
+        6.18,
+        11.73,
+        0.45,
+        "Nhóm 14 (CS315.G12.LT.TTNT) kính mời Thầy nhận xét và đặt câu hỏi phản biện.",
+        font_size=13,
+        italic=True,
+        color=RGBColor(0xBF, 0xDB, 0xFE),
+        align=PP_ALIGN.CENTER,
+    )
+    set_notes(
+        s28,
+        "4 CÂU HỎI PHẢN BIỆN DỰ KIẾN (từ Dàn ý slide bảo vệ Tuần 8.md):\n"
+        "1. Vì sao tách riêng PCA? -> PCA trộn các biến gốc thành PC1, PC2... làm SHAP TreeExplainer không tách được đóng góp của rain_mm_h hay tide_level_m.\n"
+        "2. Chống rò rỉ dữ liệu ở đâu? -> (1) merge_asof backward cho thời tiết; (2) FeatureSelector fit trong tập train từng fold; (3) TimeSeriesSplit purge_gap=1,2,4 bước.\n"
+        "3. Khi nào ST-GNN vượt trội hơn LightGBM? -> Ở mốc xa t+30', t+60' khi sóng ùn tắc lan qua 2-3 bậc lân cận.\n"
+        "4. AI Agent có bịa số liệu (hallucination) không? -> Không, mọi khoảng cách, P(y=2) và cờ ngập do Dynamic Dijkstra & KG tính tất định.",
+    )
+
+    OUT_PPTX.parent.mkdir(parents=True, exist_ok=True)
+    prs.save(OUT_PPTX)
+    return prs
+
+
+if __name__ == "__main__":
+    build_slides()
+    print(f"Đã xuất bộ slide bảo vệ Tuần 8 ({TOTAL_SLIDES} slide): {OUT_PPTX}")

@@ -32,13 +32,17 @@ matplotlib>=3.8.0
 seaborn>=0.13.0
 streamlit>=1.38.0
 
-# --- Notebook Jupyter ---
+# --- Notebook Jupyter, Kiểm thử & Tạo báo cáo/slide ---
 ipykernel>=6.29.0
 jupyter>=1.0.0
+pytest>=8.0.0
+python-docx>=1.1.0
+python-pptx>=1.0.0
 
 # --- Mở rộng Tuần 6–7: Deep Graph (ST-GNN) & AI Agent (Google Colab / cài bổ sung khi cần) ---
 # torch>=2.2.0
 # torch-geometric>=2.5.0
+# openai>=1.0.0
 # langchain>=0.3.0
 # llama-index>=0.12.0
 

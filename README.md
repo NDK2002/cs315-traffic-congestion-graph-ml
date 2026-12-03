@@ -35,6 +35,7 @@
 ├── Kế hoạch thực hiện Tuần 6.md                   # Kế hoạch chi tiết Tuần 6 (25/11 - 01/12/2026)
 ├── Kế hoạch thực hiện Tuần 7.md                   # Kế hoạch chi tiết Tuần 7 (02/12 - 08/12/2026)
 ├── requirements.txt                           # Thư viện Python 3.10+ (chạy local & Colab)
+├── pytest.ini                                 # Cấu hình pytest cho 4 thư mục kiểm thử chính
 ├── .gitignore                                 # Loại trừ môi trường ảo, cache và file tạm
 └── README.md                                  # Tổng quan kho mã nguồn
 ```

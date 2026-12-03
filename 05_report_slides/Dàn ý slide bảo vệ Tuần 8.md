@@ -3,6 +3,7 @@
 - **Học phần:** `CS315.G12.LT.TTNT` (Máy học nâng cao) - Nhóm 14
 - **Giảng viên hướng dẫn:** ThS. Đặng Việt Dũng
 - **Ngày bảo vệ dự kiến:** Thứ Ba `15/12/2026`
+- **File slide khung đã dựng sẵn:** `05_report_slides/Slide bảo vệ Đồ án CS315.pptx` (tạo tự động bằng `python 05_report_slides/generate_presentation_slides.py`)
 - **Thời lượng mục tiêu:** `22 - 25 phút` trình bày (`28 slide`) + `3 phút` Video Demo + hỏi đáp phản biện
 - **Nguyên tắc thiết kế slide:** tối đa `5 - 6 gạch đầu dòng / slide`, ưu tiên sơ đồ luồng, bản đồ, bảng số liệu in đậm dòng kết quả chính và hình xuất `300 DPI` từ kho GitHub.
 

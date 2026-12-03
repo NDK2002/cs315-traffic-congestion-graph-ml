@@ -114,7 +114,10 @@ def check_edges(edges: pd.DataFrame, nodes: pd.DataFrame) -> pd.DataFrame:
     df["oneway_conflict"] = [
         (v, u) in pairs and oneway_by_pair[(v, u)] != ow for u, v, ow in zip(df["u"], df["v"], df["oneway"])
     ]
-    df["flood_road"] = df["name"].map(is_flood_road)
+    if "flood_prone" in df.columns:
+        df["flood_road"] = df["flood_prone"].astype(str).str.lower().isin({"true", "1", "yes"})
+    else:
+        df["flood_road"] = df["name"].map(is_flood_road)
     return df
 
 
@@ -125,7 +128,7 @@ def build_map(nodes: pd.DataFrame, edges: pd.DataFrame) -> folium.Map:
     g_radius = folium.FeatureGroup(name=f"Phạm vi {RADIUS_M} m quanh tâm Hàng Xanh")
     g_two = folium.FeatureGroup(name="Cạnh có đủ 2 chiều")
     g_one = folium.FeatureGroup(name="Cạnh chỉ có 1 chiều")
-    g_flood = folium.FeatureGroup(name="Đoạn dễ ngập (Đề cương)")
+    g_flood = folium.FeatureGroup(name="Đoạn dễ ngập (flood_prone)")
     g_nodes = folium.FeatureGroup(name="Nút giao")
 
     folium.Circle(CENTER, radius=RADIUS_M, color="#555555", weight=1, fill=False, dash_array="6").add_to(g_radius)
@@ -137,6 +140,8 @@ def build_map(nodes: pd.DataFrame, edges: pd.DataFrame) -> folium.Map:
         lat2, lon2 = pos.at[row.v, "lat"], pos.at[row.v, "lon"]
         coords = offset_line(lat1, lon1, lat2, lon2, EDGE_OFFSET_M if row.has_reverse else 0.0)
         osm_ok, osm_note = OSM_CHECK.get(row.edge_id, (None, ""))
+        if row.edge_id == "E_35" and row.has_reverse:
+            osm_ok, osm_note = (True, "Đã bổ sung cạnh ngược E_38 (20 → 17), khớp OSM 2 chiều")
         if row.has_reverse:
             color = COLOR_TWO_WAY
         else:
@@ -154,7 +159,7 @@ def build_map(nodes: pd.DataFrame, edges: pd.DataFrame) -> folium.Map:
                          attributes={"fill": color, "font-size": "14"}).add_to(group)
         if row.flood_road:
             folium.PolyLine([[lat1, lon1], [lat2, lon2]], color=COLOR_FLOOD, weight=12, opacity=0.25,
-                            tooltip=f"{FLOOD_NOTE}: {row.name}").add_to(g_flood)
+                            tooltip=f"Đoạn dễ ngập ({row.edge_id}): {row.name}").add_to(g_flood)
 
     for row in nodes.itertuples(index=False):
         node_note = NODE_OSM_NOTE.get(row.node_id, "")
@@ -191,7 +196,7 @@ def build_map(nodes: pd.DataFrame, edges: pd.DataFrame) -> folium.Map:
       <span style="color:{COLOR_TWO_WAY}">━ ►</span> Cạnh có đủ 2 chiều (vẽ lệch sang phải chiều đi)<br>
       <span style="color:{COLOR_ONE_WAY}">━ ►</span> Cạnh 1 chiều, khớp OSM<br>
       <span style="color:{COLOR_ONE_WAY_SUSPECT}">━ ►</span> Cạnh 1 chiều, nghi lỗi trích xuất<br>
-      <span style="color:{COLOR_FLOOD}">▬</span> Đoạn dễ ngập theo Đề cương<br>
+      <span style="color:{COLOR_FLOOD}">▬</span> Đoạn dễ ngập (flood_prone)<br>
       <span style="color:{COLOR_NODE_OK}">●</span> Nút bình thường &nbsp;
       <span style="color:{COLOR_NODE_WARN}">●</span> Nút cần kiểm (nhãn = node_id)
     </div>"""
@@ -232,7 +237,7 @@ def print_report(nodes: pd.DataFrame, edges: pd.DataFrame) -> None:
     print(f"    Nút không có cạnh đi ra: {', '.join(nodes.loc[nodes['no_out_edge'], 'node_code']) or 'không có'}")
 
     flood = edges[edges["flood_road"]]
-    print(f"\n[6] Cạnh thuộc đoạn dễ ngập ({', '.join(FLOOD_ROADS)}): {', '.join(flood['edge_id'])}")
+    print(f"\n[6] Cạnh thuộc đoạn dễ ngập (flood_prone): {', '.join(flood['edge_id'])}")
 
 
 def main() -> None:
