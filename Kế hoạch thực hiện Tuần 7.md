@@ -6,7 +6,7 @@
 - Mục tiêu chính trong Tuần 7:
   1. Hoàn tất phần tồn của Tuần 6 trước ngày `05/12`: chuẩn hóa `METR-LA` 15 phút và dữ liệu Hàng Xanh đa mức mưa (`[T1]`, thống nhất đúng 6 nút `flood_prone` và có độ trễ lan truyền), huấn luyện ST-GNN / Ensemble (`[T2]`) và xuất `p_class2_stgnn.csv`.
   2. Tổng hợp bảng đối chứng Benchmark (`[K2]`: `METR-LA` vs Hàng Xanh; Baseline ML vs ST-GNN) cho Chương 4 báo cáo.
-  3. Cập nhật kết quả cuối từ dữ liệu mới và ST-GNN cho phân tích SHAP (`[D2]`), bản đồ nhiệt Folium (`[D1]` qua `--proba`) và notebook AI Agent (`[S2]` qua `proba_csv`).
+  3. Cập nhật kết quả cuối từ dữ liệu mới và ST-GNN cho phân tích SHAP (`[D2]`), bản đồ nhiệt Folium (`[D2]` qua `--proba` trên nền phương pháp `[D1]`) và notebook AI Agent (`[S2]` qua `proba_csv`).
   4. Viết và ghép hoàn chỉnh bản thảo toàn văn **Báo cáo đồ án** (`05_report_slides/Báo cáo Đồ án CS315.docx`, khoảng 40 - 50 trang) để Tuần 8 tập trung làm slide, quay video demo và tổng duyệt bảo vệ.
   5. Chốt toàn bộ mã nguồn sạch trên nhánh `main` GitHub (đủ unit test và chạy lại khớp trên cả 3 notebook).
 
@@ -15,12 +15,12 @@
 ```mermaid
 flowchart TD
     subgraph STAGE1["Giai đoạn 1: Hoàn tất dữ liệu, ST-GNN và dựng khung Báo cáo (02/12 - 05/12)"]
-        T1["[T1] Trung: Hoàn tất METR-LA 15' và Hàng Xanh đa mức mưa có độ trễ lan (02/12 - 03/12)"]
-        T2["[T2] Trung: Huấn luyện ST-GNN / Ensemble và xuất p_class2_stgnn.csv (03/12 - 05/12)"]
+        T1["[T1] Trung: Hoàn tất METR-LA 15' và Hàng Xanh đa mức mưa có độ trễ lan - Đã xong (PR #15)"]
+        T2["[T2] Trung: Huấn luyện ST-GNN / Ensemble và xuất p_class2_stgnn.csv - Đã xong (PR #15)"]
         H1["[H1] Hôn: Dựng khung Báo cáo đồ án 40-50 trang và phân mục 6 chương (Đã xong)"]
-        K1["[K1] Khang: Chạy lại FS nếu đổi dữ liệu và viết Chương 2 báo cáo (02/12 - 05/12)"]
-        D1["[D1] Duy: Viết phần phương pháp SHAP/GIS cho Chương 4 báo cáo (02/12 - 05/12) - Đã xong"]
-        S1["[S1] Sơn: Viết Chương 1 (tài liệu) và Chương 5 (KG/Agent) + kịch bản demo (02/12 - 05/12)"]
+        K1["[K1] Khang: Viết Chương 2 báo cáo và đồng bộ feature_dictionary (PR #18, #20)"]
+        D1["[D1] Duy: Viết phần phương pháp SHAP/GIS cho Chương 4 báo cáo - Đã xong (PR #19)"]
+        S1["[S1] Sơn: Viết Chương 1 và Chương 5 (KG/Agent) + kịch bản demo - Đã xong (PR #17)"]
     end
 
     subgraph STAGE2["Giai đoạn 2: Cập nhật Benchmark, SHAP, Heatmap và Agent theo ST-GNN (05/12 - 07/12)"]
@@ -53,24 +53,29 @@ flowchart TD
     S2 --> H2
     T3 --> H2
 
+    style T1 fill:#d4edda,stroke:#28a745,stroke-width:2px
+    style T2 fill:#d4edda,stroke:#28a745,stroke-width:2px
     style H1 fill:#d4edda,stroke:#28a745,stroke-width:2px
+    style K1 fill:#d4edda,stroke:#28a745,stroke-width:2px
+    style D1 fill:#d4edda,stroke:#28a745,stroke-width:2px
+    style S1 fill:#d4edda,stroke:#28a745,stroke-width:2px
 ```
 
-## II. Bảng tiến độ thực tế Tuần 7 (khởi tạo `02/12/2026`)
+## II. Bảng tiến độ thực tế Tuần 7 (cập nhật `04/12/2026`)
 
 | Mã CV | Phụ trách | Hạn | Tiến độ | Trạng thái và ghi chú |
 | :---: | :--- | :---: | :---: | :--- |
-| `[T1]` | Phạm Thành Trung | `03/12` | 100% (nhánh bàn giao, chờ review/merge) | METR-LA 15 phút mở rộng 32 cảm biến/84 ngày; Hàng Xanh đủ mưa `5/15/30/50 mm/h`, đúng 6 nút ngập và sóng lan có độ trễ. Nguồn, thiếu đo và giới hạn dữ liệu ghi trong metadata/README. |
-| `[T2]` | Phạm Thành Trung | `05/12` | 100% sản phẩm (chờ review/merge; còn giới hạn hiệu năng METR-LA) | Notebook đã chạy Hàng Xanh 5-fold CV; METR-LA chọn kiến trúc bằng validation, bản cuối train 56 ngày/validation 14 ngày/test tương lai 14 ngày. Có ST-GNN/GAT, Ensemble, xác suất 7 cột, metric, checkpoint và đối chứng đổi ngưỡng. Hàng Xanh đạt mục tiêu trung bình 3 horizon; METR-LA chưa đồng thời đạt Recall 85%/F1 80%, giữ nguyên số liệu. Toàn repo 87 test pass. |
+| `[T1]` | Phạm Thành Trung | `03/12` | 100% (Đã merge PR #15) | METR-LA 15 phút mở rộng 32 cảm biến/84 ngày; Hàng Xanh đủ mưa `5/15/30/50 mm/h`, đúng 6 nút ngập và sóng lan có độ trễ (`mock_hang_xanh_multi_rain.csv`, 40.160 dòng). Nguồn, thiếu đo và giới hạn dữ liệu ghi trong metadata/README. |
+| `[T2]` | Phạm Thành Trung | `05/12` | 100% sản phẩm (Đã merge PR #15) | Notebook đã chạy Hàng Xanh 5-fold CV; METR-LA chọn kiến trúc bằng validation, bản cuối train 56 ngày/validation 14 ngày/test tương lai 14 ngày. Có ST-GNN/GAT, Ensemble, xác suất 7 cột (`p_class2_stgnn.csv`), metric, checkpoint và đối chứng đổi ngưỡng. Hàng Xanh đạt mục tiêu trung bình 3 horizon; METR-LA chưa đồng thời đạt Recall 85%/F1 80%, giữ nguyên số liệu. Toàn repo 87 test pass. |
 | `[H1]` | Trần Hoàng Hôn | `04/12` | 100% | Đã xong (`02/12`): dựng khung `05_report_slides/Báo cáo Đồ án CS315.docx` chuẩn UIT (A4, 6 chương, 25 mục, 13 bảng, 3 hình, TOC tự động, 9 trích dẫn IEEE), `generate_final_report_template.py` và `Hướng dẫn viết báo cáo.md`. |
-| `[K1]` | Nguyễn Duy Khang | `05/12` | 90% | Đã viết xong Chương 2 (`03/12`, 8 trang): 2.1 hai nhánh dữ liệu `METR-LA` và Hàng Xanh (đồng bộ số liệu `[T1]`/`[T2]`), Bảng 2.2 nhóm cột, kết quả $\chi^2$ (Bảng 2.3), giảm chiều (Bảng 2.4) và Hình 2.2 (MI & PCA, 300 DPI, xuất bằng `02_feature_selection/plot_feature_selection_figure.py`); đã cập nhật Slide 6, 9, 10. **Lưu ý:** giữ `selected_features.json` cố định làm hợp đồng cho `[T2]`; nếu đối chứng thêm trên `mock_hang_xanh_multi_rain.csv`, xuất ra `--output-dir` riêng. |
-| `[D1]` | Vũ Văn Duy | `05/12` | 100% | Đã xong (`04/12`): bản thảo `05_report_slides/d1_d2_chuong4_xai_gis.md` và đã ghép phần `[D1]` (`4.3.1`-`4.3.5`, `4.4.1`-`4.4.2`, Bảng 4.3, Bảng 4.4) vào Chương 4 trong `generate_final_report_template.py` / `Báo cáo Đồ án CS315.docx` (cách tính Group SHAP, nhận xét Hình 4.1-4.2, so sánh persistence, đối chiếu Chương 2 cho `flood_prone_1` và `tide_level_m`, đầu vào và cách đọc bản đồ nhiệt). Mục `4.3.6` (ngưỡng mưa) và `4.4.3` (kết quả ST-GNN) giữ thẻ `[TODO - Duy ([D2])]` chờ chạy lại trên dữ liệu mới. |
-| `[S1]` | Hoàng Cao Sơn | `05/12` | 0% | Làm ngay Chương 1 (khảo sát 4 bài báo có DOI) và Chương 5 (Traffic KG, Dynamic Dijkstra, AI Agent) + kịch bản hỏi đáp demo. |
-| `[K2]` | Nguyễn Duy Khang | `07/12` | 0% | Chờ `[T2]`: lập `benchmark_comparison_table.csv` và hoàn thiện phần phân tích thực nghiệm Chương 4. |
-| `[D2]` | Vũ Văn Duy | `07/12` | 0% | Chờ `[T1]` và `[T2]`: chạy lại `shap_analysis.py` tìm ngưỡng mưa và cập nhật bản đồ nhiệt/ảnh 6 khung hình theo `p_class2_stgnn.csv`. |
-| `[S2]` | Hoàng Cao Sơn | `07/12` | 0% | Chờ `[T2]`: chạy lại `03_Traffic_KG_Agent_Demo.ipynb` dùng `p_class2_stgnn.csv` và cập nhật số liệu Chương 5. |
-| `[T3]` | Phạm Thành Trung | `07/12` | 0% | Sau `[T2]`: viết Chương 3 báo cáo (kiến trúc mô hình, `TimeSeriesSplit` purging và cấu hình huấn luyện). |
-| `[H2]` | Trần Hoàng Hôn | `08/12` | 0% | Tổng kết Tuần 7: review và merge toàn bộ PR, kiểm thử toàn repo, ghép bản thảo toàn văn Báo cáo đồ án và lập Báo cáo Tuần 7. |
+| `[K1]` | Nguyễn Duy Khang | `05/12` | 90% (Đã merge PR #18, #20) | Đã viết xong Chương 2 (`2.1`-`2.4`, đồng bộ số liệu `[T1]`/`[T2]`), Bảng 2.2 nhóm cột, kết quả $\chi^2$ (Bảng 2.3), giảm chiều (Bảng 2.4), Hình 2.2 (MI & PCA, 300 DPI), cập nhật Slide 6/9/10 và `feature_dictionary.md`. Còn 10%: chốt cùng nhóm (`[H2]`) cách diễn đạt mục tiêu giảm 40% số chiều; nếu đối chứng thêm FS trên `mock_hang_xanh_multi_rain.csv` thì xuất ra `--output-dir` riêng. |
+| `[D1]` | Vũ Văn Duy | `05/12` | 100% (Đã merge PR #19) | Đã xong (`04/12`): bản thảo `05_report_slides/d1_d2_chuong4_xai_gis.md` và đã ghép phần `[D1]` (`4.3.1`-`4.3.5`, `4.4.1`-`4.4.2`, Bảng 4.3, Bảng 4.4) vào Chương 4 trong `generate_final_report_template.py` / `Báo cáo Đồ án CS315.docx`. Mục `4.3.6` (ngưỡng mưa) và `4.4.3` (kết quả ST-GNN) giữ thẻ `[TODO - Duy ([D2])]` chờ chạy lại trên dữ liệu mới. |
+| `[S1]` | Hoàng Cao Sơn | `05/12` | 100% (Đã merge PR #17) | Đã xong (`04/12`): bản thảo `05_report_slides/s1_chuong1_chuong5_kich_ban_demo.md`, script & Hình 5.1 (`04_knowledge_graph_demo/plot_dynamic_dijkstra_figure.py`), và ghép Chương 1 (`1.1`, `1.3.1`-`1.3.5`) + Chương 5 (`5.2`, `Thuật toán 5.1`, Bảng 5.2 độ nhạy, Hình 5.1, khung Bảng 5.3) vào `generate_final_report_template.py` / `Báo cáo Đồ án CS315.docx`. Phần cập nhật ST-GNN giữ `[TODO - Sơn ([S2])]`. |
+| `[K2]` | Nguyễn Duy Khang | `07/12` | 0% (Sẵn sàng chạy) | Đã có dữ liệu `[T1]`/`[T2]` trên `main`: lập `benchmark_comparison_table.csv` và hoàn thiện phần phân tích thực nghiệm Chương 4 (`Bảng 4.1`). |
+| `[D2]` | Vũ Văn Duy | `07/12` | 0% (Sẵn sàng chạy) | Đã có `[T1]`/`[T2]` trên `main`: chạy lại `shap_analysis.py` trên `mock_hang_xanh_multi_rain.csv` tìm ngưỡng mưa và cập nhật bản đồ nhiệt/Hình 4.3 theo `p_class2_stgnn.csv`. |
+| `[S2]` | Hoàng Cao Sơn | `07/12` | 0% (Sẵn sàng chạy) | Đã có `p_class2_stgnn.csv` trên `main`: chạy lại `03_Traffic_KG_Agent_Demo.ipynb` và cập nhật `Bảng 5.3` Chương 5. |
+| `[T3]` | Phạm Thành Trung | `07/12` | 0% (Sẵn sàng viết) | Đã có kết quả `[T2]` trên `main`: viết Chương 3 báo cáo (công thức, `Hình 3.1` `TimeSeriesSplit` purging, xử lý mất cân bằng lớp, Baseline ML và kiến trúc ST-GNN). |
+| `[H2]` | Trần Hoàng Hôn | `08/12` | 20% | Đã review/merge toàn bộ PR Giai đoạn 1 (PR #15, #17, #18, #19, #20; `87 test pass`). Còn: ghép tiếp phần `[T3]`, `[K2]`, `[D2]`, `[S2]` vào `Báo cáo Đồ án CS315.docx`, viết Tóm tắt/Chương 6, xóa 13 `[TODO]` và lập Báo cáo Tuần 7. |
 
 ## III. Bảng phụ thuộc giữa 5 thành viên
 
@@ -88,15 +93,15 @@ flowchart TD
 
 | Mã CV & Hạn | Nội dung công việc | Đầu vào | Lưu ý kỹ thuật | Sản phẩm bàn giao |
 | :--- | :--- | :--- | :--- | :--- |
-| `[T1]`<br>02/12 - 03/12 | Hoàn tất `METR-LA` bước 15 phút và dữ liệu Hàng Xanh đa mức mưa có độ trễ lan truyền | Tập `METR-LA`, `01_data_sample/nodes.csv` (`6` nút `flood_prone`), `build_mock_hang_xanh_dataset.py` | Dùng đúng 6 nút `flood_prone` (`3, 4, 11, 14, 15, 18`), thêm mức mưa `5/15/30/50 mm/h` và độ trễ lan giữa các nút kề; giữ nguyên tên cột để tương thích pipeline hiện có. | `01_data_sample/prepare_metr_la.py`, `metr_la_sample.csv`, `metr_la_adj.csv`, `mock_hang_xanh_multi_rain.csv`. |
-| `[T2]`<br>03/12 - 05/12 | Huấn luyện ST-GNN / GAT kết hợp Ensemble trên 2 nhánh dữ liệu và xuất xác suất `P(y=2)` | `adjacency_matrix.csv` (`[H1]`), `selected_features.json` (`[K1]`), dữ liệu `[T1]` | Chia `TimeSeriesSplit` có purging (1/2/4 bước); dùng `class_weight='balanced'` hoặc Focal Loss, hướng tới `Recall >= 85%` và `F1 >= 80%` lớp 2. Xuất file `p_class2_stgnn.csv` đúng 7 cột (`target_time, node_id, horizon, p_class2, pred_class, true_class, rain_mm_h`). | `03_models_evaluation/02_Model_Training.ipynb`, trọng số `.joblib`/`.pt` trong `weights/`, `results/p_class2_stgnn.csv`, `results/stgnn_vs_baseline_metrics.csv`. |
+| `[T1]`<br>02/12 - 03/12<br>(Đã xong - PR #15) | Hoàn tất `METR-LA` bước 15 phút và dữ liệu Hàng Xanh đa mức mưa có độ trễ lan truyền | Tập `METR-LA`, `01_data_sample/nodes.csv` (`6` nút `flood_prone`), `build_mock_hang_xanh_dataset.py` | Dùng đúng 6 nút `flood_prone` (`3, 4, 11, 14, 15, 18`), thêm mức mưa `5/15/30/50 mm/h` và độ trễ lan giữa các nút kề; giữ nguyên tên cột để tương thích pipeline hiện có. | `01_data_sample/prepare_metr_la.py`, `metr_la_sample.csv`, `metr_la_adj.csv`, `mock_hang_xanh_multi_rain.csv`. |
+| `[T2]`<br>03/12 - 05/12<br>(Đã xong - PR #15) | Huấn luyện ST-GNN / GAT kết hợp Ensemble trên 2 nhánh dữ liệu và xuất xác suất `P(y=2)` | `adjacency_matrix.csv` (`[H1]`), `selected_features.json` (`[K1]`), dữ liệu `[T1]` | Chia `TimeSeriesSplit` có purging (1/2/4 bước); dùng `class_weight='balanced'` hoặc Focal Loss, hướng tới `Recall >= 85%` và `F1 >= 80%` lớp 2. Xuất file `p_class2_stgnn.csv` đúng 7 cột (`target_time, node_id, horizon, p_class2, pred_class, true_class, rain_mm_h`). | `03_models_evaluation/02_Model_Training.ipynb`, trọng số `.joblib`/`.pt` trong `weights/`, `results/p_class2_stgnn.csv`, `results/stgnn_vs_baseline_metrics.csv`. |
 | `[T3]`<br>05/12 - 07/12 | Viết nội dung Chương 3 Báo cáo đồ án | Khung báo cáo `[H1]` và kết quả `[T2]` | Trình bày rõ kiến trúc Baseline ML, ST-GNN/GAT, cách chia fold chống rò rỉ và thiết lập siêu tham số. | Bản thảo Chương 3 ghép vào `Báo cáo Đồ án CS315.docx`. |
 
 ### 2. Nguyễn Duy Khang (`26410055`) - Cập nhật Feature Selection, Benchmark và Chương 2/4
 
 | Mã CV & Hạn | Nội dung công việc | Đầu vào | Lưu ý kỹ thuật | Sản phẩm bàn giao |
 | :--- | :--- | :--- | :--- | :--- |
-| `[K1]`<br>02/12 - 05/12 | Viết Chương 2 báo cáo và chạy lại Feature Selection nếu `[T1]` cập nhật dữ liệu mới | Khung báo cáo `[H1]`, `01_Feature_Selection.ipynb`, dữ liệu mới `[T1]` | Kiểm tra lại $\chi^2 > 5.99$ và tỷ lệ giảm chiều khi có dữ liệu đa mức mưa; không bỏ biến mưa/triều. | Bản thảo Chương 2 và bản cập nhật `02_feature_selection/results/` (nếu đổi dữ liệu). |
+| `[K1]`<br>02/12 - 05/12<br>(Đã merge PR #18, #20) | Viết Chương 2 báo cáo và chạy lại Feature Selection nếu `[T1]` cập nhật dữ liệu mới | Khung báo cáo `[H1]`, `01_Feature_Selection.ipynb`, dữ liệu mới `[T1]` | Kiểm tra lại $\chi^2 > 5.99$ và tỷ lệ giảm chiều khi có dữ liệu đa mức mưa; không bỏ biến mưa/triều. | Bản thảo Chương 2, Slide 6/9/10, `Hình 2.2` và `feature_dictionary.md`. |
 | `[K2]`<br>05/12 - 07/12 | Lập bảng đối chứng Benchmark 2 nhánh và viết phần phân tích thực nghiệm Chương 4 | `stgnn_vs_baseline_metrics.csv` (`[T2]`), `mock_cv_summary.csv` | So sánh `Recall` lớp 2, `F1` lớp 2, `Macro-F1`, `PR-AUC` và độ trễ suy luận giữa Baseline ML và ST-GNN trên cả `METR-LA` và Hàng Xanh; nêu rõ khác biệt giữa dữ liệu thật và dữ liệu mô phỏng. | `03_models_evaluation/results/benchmark_comparison_table.csv` và phần phân tích Benchmark trong Chương 4. |
 
 ### 3. Vũ Văn Duy (`26410031`) - Cập nhật SHAP, Bản đồ nhiệt ST-GNN và Chương 4
@@ -110,7 +115,7 @@ flowchart TD
 
 | Mã CV & Hạn | Nội dung công việc | Đầu vào | Lưu ý kỹ thuật | Sản phẩm bàn giao |
 | :--- | :--- | :--- | :--- | :--- |
-| `[S1]`<br>02/12 - 05/12 | Viết Chương 1 (khảo sát tài liệu) và Chương 5 (Traffic KG & AI Agent); soạn kịch bản demo | Khung báo cáo `[H1]`, `literature_survey_notes.md`, `traffic_kg_schema.md`, `traffic_kg_agent.py` | Dùng đúng 4 bài báo có DOI ở `literature_survey_notes.md`; soạn sẵn 3-4 câu hỏi tiếng Việt tự nhiên (tên đường thật + kịch bản mưa ngập) cho video demo Tuần 8. | Bản thảo Chương 1, Chương 5 và kịch bản demo (kèm mục kiểm chứng). |
+| `[S1]`<br>02/12 - 05/12<br>(Đã xong - PR #17) | Viết Chương 1 (khảo sát tài liệu) và Chương 5 (Traffic KG & AI Agent); soạn kịch bản demo | Khung báo cáo `[H1]`, `literature_survey_notes.md`, `traffic_kg_schema.md`, `traffic_kg_agent.py` | Dùng đúng 4 bài báo có DOI ở `literature_survey_notes.md`; soạn sẵn 3-4 câu hỏi tiếng Việt tự nhiên (tên đường thật + kịch bản mưa ngập) cho video demo Tuần 8. | `05_report_slides/s1_chuong1_chuong5_kich_ban_demo.md`, `Hình 5.1`, Chương 1 & 5 trong `Báo cáo Đồ án CS315.docx`. |
 | `[S2]`<br>05/12 - 07/12 | Chạy lại `03_Traffic_KG_Agent_Demo.ipynb` với xác suất ST-GNN và cập nhật kết quả Chương 5 | `p_class2_stgnn.csv` (`[T2]`), `traffic_kg_agent.py` | Khởi tạo `TrafficKGAgent(proba_csv="03_models_evaluation/results/p_class2_stgnn.csv")`, chạy lại toàn bộ cell và chạy `pytest 04_knowledge_graph_demo/tests -v`. | Bản cập nhật `03_Traffic_KG_Agent_Demo.ipynb` và ảnh/bảng kết quả cho Chương 5. |
 
 ### 5. Trần Hoàng Hôn (`26410046`) - Khung Báo cáo, điều phối và chốt Tuần 7
@@ -122,7 +127,7 @@ flowchart TD
 
 ## V. Tiêu chí hoàn thành Tuần 7 (Hạn `08/12/2026`)
 
-- [x] **1. Dữ liệu và mô hình ST-GNN (`[T1]`, `[T2]`, hoàn tất trên nhánh bàn giao, chờ review/merge):**
+- [x] **1. Dữ liệu và mô hình ST-GNN (`[T1]`, `[T2]`, đã merge PR #15 lên `main`, `87 test pass`):**
   - [x] Có tập `METR-LA` 15 phút và dữ liệu Hàng Xanh đa mức mưa dùng thống nhất 6 nút `flood_prone` có độ trễ lan truyền.
   - [x] Notebook `03_models_evaluation/02_Model_Training.ipynb` chạy hoàn chỉnh, xuất `p_class2_stgnn.csv` đúng 7 cột và `stgnn_vs_baseline_metrics.csv`.
 - [ ] **2. Đối chứng Benchmark (`[K1]`, `[K2]`):**
