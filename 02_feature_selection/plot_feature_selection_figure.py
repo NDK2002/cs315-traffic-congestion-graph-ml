@@ -102,7 +102,7 @@ def plot_pca_curve(ax, frame: pd.DataFrame, target: str = TARGET, compact: bool 
     timestamps = np.sort(frame["timestamp"].unique())
     train = frame[frame["timestamp"] < timestamps[int(TRAIN_FRACTION * len(timestamps))]]
     kept = fs.PCAFeatureSelector().fit(train[fs.ALL_FEATURES], train[target])
-    full = fs.PCAFeatureSelector(pca_variance=0.9999).fit(train[fs.ALL_FEATURES], train[target])
+    full = fs.PCAFeatureSelector(pca_variance=None).fit(train[fs.ALL_FEATURES], train[target])
     curve = np.cumsum(full.pca_.explained_variance_ratio_) * 100
     n_kept = kept.pca_.n_components_
 
@@ -138,6 +138,12 @@ def build_figure(
     layout: str = "report",
 ) -> Path:
     """layout="report": 2 hình con xếp dọc (Word); layout="slide": xếp ngang, vừa khung 16:9 của Slide 10."""
+    if Path(data_path).resolve() != fs.DATA_PATH.resolve() and Path(ranking_path).resolve() == RANKING_PATH.resolve():
+        print(
+            "Cảnh báo: đang dùng --data khác mặc định nhưng vẫn đọc feature_importance_ranking.csv mặc định; "
+            "hãy chạy 01_feature_selection_pipeline.py trước và truyền --ranking tương ứng.",
+            file=sys.stderr,
+        )
     plt.rcParams["font.sans-serif"] = ["DejaVu Sans", "Arial", "Segoe UI"]
     plt.rcParams["axes.unicode_minus"] = False
     ranking = pd.read_csv(ranking_path)

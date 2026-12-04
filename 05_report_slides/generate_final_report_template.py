@@ -658,30 +658,36 @@ def build_report() -> docx.Document:
     add_p(
         doc,
         "Do khu vực TP.HCM chưa có tập cảm biến vận tốc công khai liên tục theo từng nút giao, đồ án triển "
-        "khai song song 2 nhánh dữ liệu: (1) tập cảm biến công khai METR-LA (207 cảm biến, gộp bước 15 phút) "
-        "để đánh giá khách quan mô hình Baseline ML và ST-GNN trên dữ liệu đo thật [8]; và (2) bộ dữ liệu "
-        "cụm Hàng Xanh kết hợp hình học đường thật (OSMnx), thời tiết thật (Open-Meteo Historical Weather "
-        "API), bảng cực trị triều trạm Phú An (Bản tin 307/2026) [9] và lưu lượng mô phỏng có kịch bản mưa lớn.",
+        "khai song song 2 nhánh dữ liệu: (1) tập cảm biến công khai METR-LA (chuẩn hóa bước 15 phút: bảng mẫu "
+        "32 cảm biến/84 ngày và bản mở rộng toàn mạng 207 cảm biến/119 ngày) để đánh giá khách quan Baseline ML "
+        "và ST-GNN trên dữ liệu đo thật [8]; và (2) bộ dữ liệu cụm Hàng Xanh kết hợp hình học đường thật "
+        "(OSMnx), thời tiết thật (Open-Meteo Historical Weather API), bảng cực trị triều trạm Phú An (Bản tin "
+        "307/2026) [9] và lưu lượng mô phỏng đa mức mưa có độ trễ lan truyền.",
     )
 
     doc.add_heading("2.1.1. Nhánh 1: tập cảm biến công khai METR-LA", level=3)
     add_p(
         doc,
-        "METR-LA [8] gồm vận tốc đo bởi 207 cảm biến vòng từ trên mạng cao tốc Los Angeles (01/03 - 30/06/2012, "
-        "bước 5 phút, đơn vị dặm/giờ) cùng ma trận kề có hướng 207 x 207. Đây là nhánh duy nhất của đồ án có số đo "
-        "giao thông thật. Dữ liệu được đổi sang km/h và gộp thành bước 15 phút bằng trung bình các bản ghi khác 0 "
-        "(giá trị 0 là mất tín hiệu; khoảng hổng dài hơn 30 phút bị loại). Nhóm giữ giờ địa phương Los Angeles cho "
-        "các đặc trưng chu kỳ ngày, đánh node_id theo thứ tự hàng của ma trận kề và lấy thời tiết Open-Meteo tại "
-        "tâm 207 cảm biến [9].",
+        "Nguồn dữ liệu METR-LA [8] trích từ METRLADatasetLoader (PyTorch Geometric Temporal / DCRNN), gồm vận tốc "
+        "của 207 cảm biến vòng từ trên mạng cao tốc Los Angeles trong 119 ngày (288 bước 5 phút/ngày, tổng "
+        "34.272 mốc, đơn vị mph; giá trị <= 0 là mất tín hiệu) kèm ma trận kề có hướng 207 x 207. Đây là nhánh "
+        "duy nhất của đồ án có số đo giao thông thật. Khi chuẩn hóa về bước 15 phút (prepare_metr_la.py), mỗi "
+        "bin gán nhãn ở cuối bin yêu cầu ít nhất 2/3 mẫu dương và đổi sang km/h với vận tốc tự do cố định "
+        "65 mph (104,61 km/h), không dùng phân vị tốc độ trên toàn chuỗi. Lưới 15 phút được giữ liên tục hoàn "
+        "chỉnh: input điền tiến nhân quả (đầu chuỗi dùng 65 mph), còn nhãn tương lai ứng với bin thiếu đo "
+        "(measurement_observed = 0) giữ NaN và loại khỏi hàm mất mát/chỉ số. Biến chu kỳ giờ tính theo đồng "
+        "hồ nguồn PST cố định (Etc/GMT+8 từ mốc tái dựng 2012-03-01), còn cột timestamp chuyển sang UTC+7 naive.",
     )
     add_p(
         doc,
-        "METR-LA dùng đúng tên cột của nhánh Hàng Xanh để chạy chung một pipeline. Các cột không có thông tin "
-        "(lưu lượng, triều, số làn, cấp đường, flood_prone) được gán hằng số và sẽ bị pipeline tự loại, dự kiến "
-        "11/32 cột sau mã hóa. Vì vậy METR-LA chỉ kiểm chứng phần giao thông và cấu trúc đồ thị trên số đo thật; "
-        "đóng góp của mưa, triều và vùng ngập chỉ đo được trên nhánh Hàng Xanh.",
+        "Bảng mẫu bàn giao (01_data_sample/metr_la_sample.csv) gồm 32 cảm biến liên thông chọn bằng BFS theo "
+        "cấu trúc đồ thị trong 84 ngày đầu, tạo thành 257.792 dòng (8.056 mốc 15 phút sau cắt biên; tỷ lệ thiếu "
+        "đo 6,27%). Trên 241.654 nhãn quan sát được, tỷ lệ lớp 0 / 1 / 2 là 78,38% / 16,59% / 5,03% tại t+15' "
+        "và t+30' (78,37% / 16,59% / 5,03% tại t+60'). Bản mở rộng toàn mạng 207 cảm biến x 119 ngày (11.424 mốc) "
+        "được tách riêng qua prepare_metr_la_full.py. Tập METR-LA gồm 21 cột và không bịa hay điền hằng số cho "
+        "thời tiết, triều cường, lưu lượng hay vùng ngập; mô hình ST-GNN ([T2]) dùng đúng 11/27 đặc trưng khả "
+        "dụng từ selected_compact (16 cột còn lại ghi vào unavailable trong stgnn_run_manifest.json).",
     )
-    add_todo(doc, "Trung ([T1])", "Điền thống kê METR-LA sau khi gộp 15 phút: khoảng thời gian trích, số dòng, tỷ lệ bản ghi mất tín hiệu và tỷ lệ lớp 0/1/2.")
 
     doc.add_heading("2.1.2. Nhánh 2: bộ dữ liệu cụm Ngã tư Hàng Xanh", level=3)
     add_p(doc, "Nhánh Hàng Xanh ghép bốn nguồn có mức độ xác thực khác nhau:")
@@ -699,15 +705,20 @@ def build_report() -> docx.Document:
     add_bullet(
         doc,
         "- Vận tốc và lưu lượng (mô phỏng): ",
-        "sinh với seed cố định; 6 đợt mưa trên 30 mm/h, mỗi đợt 3 giờ, được chèn có chủ đích để kiểm thử kịch bản ngập.",
+        "sinh với seed cố định 31514 trên hai phiên bản phục vụ đối chứng và huấn luyện.",
     )
     add_p(
         doc,
-        "Bộ dữ liệu có 4.640 dòng (232 mốc 15 phút từ 05/11/2026 01:00 đến 07/11/2026 10:45, nhân 20 nút). Tỷ lệ "
-        "lớp 0/1/2 là 70,7% / 17,9% / 11,4% ở cả ba chân trời. Do tần suất mưa lớn được thiết kế để kiểm thử, các "
-        "chỉ số đo trên nhánh này không phản ánh hiệu năng ngoài thực tế.",
+        "Bản nền Tuần 4-6 (mock_hang_xanh_traffic_weather.csv) có 4.640 dòng (232 mốc 15 phút từ 05/11/2026 "
+        "01:00 đến 07/11/2026 10:45 x 20 nút), chèn 6 đợt mưa > 30 mm/h dài 3 giờ; tỷ lệ lớp 0 / 1 / 2 là "
+        "70,7% / 17,9% / 11,4% ở cả ba chân trời và được dùng để chốt hợp đồng đặc trưng (Mục 2.4) cùng Baseline/"
+        "SHAP ban đầu. Bản đa mức mưa Tuần 7 (mock_hang_xanh_multi_rain.csv) mở rộng lên 21 ngày (40.160 dòng, "
+        "2.008 mốc từ 05/11 đến 25/11/2026, lặp nhiệt độ/độ ẩm/triều từ cửa sổ 05-07/11), rải đều 4 mức mưa "
+        "5/15/30/50 mm/h độc lập với ranh giới fold, gắn cờ flood_prone chuẩn cho đúng 6 nút (3, 4, 11, 14, 15, 18) "
+        "và mô phỏng trễ lan truyền hàng đợi 1 bước cạnh ngược chiều đi; tỷ lệ lớp 0 / 1 / 2 đạt 87,07% / 8,78% / "
+        "4,15%. Vì giao thông và kịch bản mưa là mô phỏng, các chỉ số trên nhánh này không đại diện cho hiệu năng "
+        "giao thông thực tế.",
     )
-    add_todo(doc, "Trung ([T1])", "Cập nhật số liệu mục 2.1.2 khi có bộ Hàng Xanh đa mức mưa (5/15/30/50 mm/h).")
 
     doc.add_heading("2.2. Trích xuất và kiểm tra đồ thị mạng đường cụm Hàng Xanh", level=2)
     add_p(
@@ -832,10 +843,11 @@ def build_report() -> docx.Document:
     )
     add_p(
         doc,
-        "Hai nhánh dùng chung quy ước cột trong 02_feature_selection/feature_dictionary.md. Độ trễ và nhãn được "
-        "dịch theo từng nút; lượng mưa Open-Meteo tại mốc HH:00 là tổng của giờ trước đó, nên giá trị ghép vào luôn "
-        "là mưa đã xảy ra. Các cột định danh (node_id, tọa độ) không đưa vào mô hình để tránh học thuộc từng nút. "
-        "Bảng 2.2 tóm tắt 29 đặc trưng thô.",
+        "Hai nhánh dùng chung quy ước cột trong 02_feature_selection/feature_dictionary.md (Hàng Xanh đủ 29 đặc "
+        "trưng thô; METR-LA chỉ giữ 21 cột thực có, không bịa biến ngoại sinh). Độ trễ và nhãn được dịch theo từng "
+        "nút; lượng mưa Open-Meteo tại mốc HH:00 là tổng của giờ trước đó, nên giá trị ghép vào luôn là mưa đã xảy "
+        "ra. Các cột định danh (node_id, tọa độ) không đưa vào mô hình để tránh học thuộc từng nút. Bảng 2.2 tóm "
+        "tắt 29 đặc trưng thô.",
     )
     add_styled_table(
         doc,
@@ -948,8 +960,9 @@ def build_report() -> docx.Document:
         "chúng: tide_level_m đứng hạng 5 theo MI nhưng hạng 12 theo SHAP. Thứ hai, tác động của mưa mang tính "
         "ngưỡng: rain_cum_3h_mm đứng hạng 15 theo MI nhưng hạng 2 theo SHAP. Đây cũng là lý do pipeline không lọc "
         "biến mưa và triều bằng Pearson hay MI. Hình 2.2b cho thấy nhánh PCA cần 10 thành phần chính để giữ 95% "
-        "phương sai của 21 biến số. Toàn bộ số liệu Mục 2.4 được tính trên bộ mô phỏng 4.640 dòng và sẽ được cập "
-        "nhật khi có dữ liệu mới (các lệnh tái lập ở Bảng A.2).",
+        "phương sai của 21 biến số. Toàn bộ số liệu Mục 2.4 được tính trên bản nền 4.640 dòng và giữ làm hợp đồng "
+        "27 đặc trưng cố định (selected_features.json) cho mô hình ST-GNN ([T2]); khi đối chứng thêm trên bản đa "
+        "mức mưa 40.160 dòng sẽ xuất ra thư mục riêng để không làm thay đổi checksum hợp đồng (các lệnh tái lập ở Bảng A.2).",
     )
     add_figure(
         doc,
