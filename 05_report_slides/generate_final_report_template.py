@@ -23,6 +23,7 @@ SHAP_DIR = REPO_ROOT / "03_models_evaluation" / "results" / "shap"
 HEATMAP_IMG = REPO_ROOT / "01_data_sample" / "hang_xanh_traffic_propagation_frames.png"
 GIS_GRAPH_IMG = REPO_ROOT / "01_data_sample" / "hang_xanh_gis_graph_map.png"
 FS_MI_PCA_IMG = REPO_ROOT / "02_feature_selection" / "results" / "feature_selection_mi_pca.png"
+FIG_5_1_IMG = REPO_ROOT / "04_knowledge_graph_demo" / "hinh_5_1_dynamic_dijkstra.png"
 NODES_CSV = REPO_ROOT / "01_data_sample" / "nodes.csv"
 
 
@@ -40,6 +41,176 @@ def set_table_borders_none(table) -> None:
         "</w:tblBorders>"
     )
     tbl_pr.append(borders)
+
+
+_OMML_NS = (
+    'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" '
+    'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+)
+
+
+def _mr(text: str, sz: int = 26, roman: bool = False) -> str:
+    """Build an OMML math run (<m:r>) in Cambria Math."""
+    sty = '<m:rPr><m:sty m:val="p"/></m:rPr>' if roman else ""
+    esc = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return (
+        f"<m:r>{sty}<w:rPr>"
+        '<w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math" '
+        'w:cs="Cambria Math" w:eastAsia="Cambria Math"/>'
+        f'<w:sz w:val="{sz}"/><w:szCs w:val="{sz}"/></w:rPr>'
+        f'<m:t xml:space="preserve">{esc}</m:t></m:r>'
+    )
+
+
+def _md(inner: str, beg: str = "(", end: str = ")") -> str:
+    """Wrap OMML elements in delimited brackets/bars (<m:d>)."""
+    return f'<m:d><m:dPr><m:begChr m:val="{beg}"/><m:endChr m:val="{end}"/></m:dPr><m:e>{inner}</m:e></m:d>'
+
+
+def _msub(base: str, sub: str) -> str:
+    """Build an OMML subscript (<m:sSub>)."""
+    return f"<m:sSub><m:e>{base}</m:e><m:sub>{sub}</m:sub></m:sSub>"
+
+
+def _msup(base: str, sup: str) -> str:
+    """Build an OMML superscript (<m:sSup>)."""
+    return f"<m:sSup><m:e>{base}</m:e><m:sup>{sup}</m:sup></m:sSup>"
+
+
+def _omath(inner: str, display: bool = False):
+    tag = "m:oMathPara" if display else "m:oMath"
+    body = f"<m:oMath>{inner}</m:oMath>" if display else inner
+    return parse_xml(f"<{tag} {_OMML_NS}>{body}</{tag}>")
+
+
+def _append_rich_segments(
+    p,
+    segments: list[str | tuple[str, str]],
+    size: int = 13,
+    bold: bool = False,
+    italic: bool = False,
+) -> None:
+    """Append mixed Times New Roman, Consolas code, and OMML inline math to a paragraph."""
+    for seg in segments:
+        if isinstance(seg, str):
+            r = p.add_run(seg)
+            r.font.name = "Times New Roman"
+            r.font.size = Pt(size)
+            r.bold = bold
+            r.italic = italic
+        else:
+            kind, val = seg
+            if kind == "math":
+                p._element.append(_omath(val, display=False))
+            elif kind == "code":
+                r = p.add_run(val)
+                r.font.name = "Consolas"
+                r.font.size = Pt(min(size, 11))
+                r.bold = bold
+            else:
+                r = p.add_run(val)
+                r.font.name = "Times New Roman"
+                r.font.size = Pt(size)
+                r.bold = bold or (kind == "bold")
+                r.italic = italic or (kind == "italic")
+
+
+def add_rich_p(
+    doc: docx.Document,
+    segments: list[str | tuple[str, str]],
+    bold: bool = False,
+    italic: bool = False,
+    size: int = 13,
+    align=WD_ALIGN_PARAGRAPH.JUSTIFY,
+    space_before: float = 0,
+    space_after: float = 6,
+):
+    p = doc.add_paragraph()
+    p.alignment = align
+    p.paragraph_format.space_before = Pt(space_before)
+    p.paragraph_format.space_after = Pt(space_after)
+    p.paragraph_format.line_spacing = 1.3
+    _append_rich_segments(p, segments, size=size, bold=bold, italic=italic)
+    return p
+
+
+def add_rich_bullet(doc: docx.Document, prefix: str, segments: list[str | tuple[str, str]]) -> None:
+    p = doc.add_paragraph(style="List Paragraph")
+    p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    p.paragraph_format.space_before = Pt(1)
+    p.paragraph_format.space_after = Pt(4)
+    p.paragraph_format.line_spacing = 1.25
+    if prefix:
+        rb = p.add_run(prefix)
+        rb.font.name = "Times New Roman"
+        rb.font.size = Pt(13)
+        rb.bold = True
+    _append_rich_segments(p, segments, size=13)
+
+
+def add_pseudocode_block(doc: docx.Document, lines: list[str]) -> None:
+    """Render structured pseudocode in Consolas 9.5pt with hard line breaks."""
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.space_before = Pt(4)
+    p.paragraph_format.space_after = Pt(6)
+    p.paragraph_format.line_spacing = 1.15
+    p.paragraph_format.keep_together = True
+    r = p.add_run()
+    r.font.name = "Consolas"
+    r.font.size = Pt(9.5)
+    for idx, line in enumerate(lines):
+        r.add_text(line)
+        if idx < len(lines) - 1:
+            r.add_break()
+
+
+def add_eq_5_1(doc: docx.Document) -> None:
+    """Insert display OMML equation (5.1) in a borderless two-column layout table."""
+    tbl = doc.add_table(rows=1, cols=2)
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tbl.autofit = False
+    set_table_borders_none(tbl)
+
+    cell_eq, cell_num = tbl.rows[0].cells[0], tbl.rows[0].cells[1]
+    cell_eq.width = Cm(13.8)
+    cell_num.width = Cm(1.5)
+    for cell in (cell_eq, cell_num):
+        tc_pr = cell._tc.get_or_add_tcPr()
+        tc_pr.append(parse_xml(f'<w:vAlign {nsdecls("w")} w:val="center"/>'))
+
+    p_eq = cell_eq.paragraphs[0]
+    p_eq.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_eq.paragraph_format.space_before = Pt(4)
+    p_eq.paragraph_format.space_after = Pt(4)
+    eq_xml = (
+        _mr("w", 23)
+        + _md(_mr("u", 23) + _mr(", ", 23, True) + _mr("v", 23))
+        + _mr(" = ", 23, True)
+        + _msub(_mr("length", 23, True), _mr("m", 23, True))
+        + _mr(" \u00d7 ", 23, True)
+        + _md(
+            _mr("1 + ", 23, True)
+            + _mr("\u03b1", 23)
+            + _mr(" \u00b7 ", 23, True)
+            + _mr("P", 23)
+            + _md(_msub(_mr("k\u1eb9t", 23, True), _mr("v", 23)))
+            + _mr(" + ", 23, True)
+            + _mr("\u03b2", 23)
+            + _mr(" \u00b7 ", 23, True)
+            + _mr("flood_indicator", 23, True)
+            + _md(_mr("u", 23) + _mr(", ", 23, True) + _mr("v", 23))
+        )
+    )
+    p_eq._element.append(_omath(eq_xml, display=True))
+
+    p_num = cell_num.paragraphs[0]
+    p_num.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    p_num.paragraph_format.space_before = Pt(4)
+    p_num.paragraph_format.space_after = Pt(4)
+    r_num = p_num.add_run("(5.1)")
+    r_num.font.name = "Times New Roman"
+    r_num.font.size = Pt(13)
 
 
 def enable_update_fields_on_open(doc: docx.Document) -> None:
@@ -161,6 +332,11 @@ def configure_styles(doc: docx.Document) -> None:
         st.paragraph_format.space_after = Pt(after)
         st.paragraph_format.line_spacing = 1.2
         st.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        rfonts = st._element.get_or_add_rPr().get_or_add_rFonts()
+        for attr in ("asciiTheme", "eastAsiaTheme", "hAnsiTheme", "cstheme"):
+            rfonts.attrib.pop(qn(f"w:{attr}"), None)
+        for attr in ("ascii", "hAnsi", "cs", "eastAsia"):
+            rfonts.set(qn(f"w:{attr}"), "Times New Roman")
 
 
 def add_p(
@@ -481,7 +657,8 @@ def build_report() -> docx.Document:
         "Bảng 4.1. So sánh hiệu năng Baseline ML và ST-GNN trên 2 nhánh dữ liệu",
         "Bảng 4.2. Tỷ trọng đóng góp trung bình |SHAP| theo nhóm biến cho lớp 2 (LightGBM)",
         "Bảng 5.1. Danh mục loại nút và quan hệ trong Traffic Knowledge Graph 24 nút",
-        "Bảng 5.2. Tổng hợp 4 kịch bản kiểm chứng AI Agent Tool-calling",
+        "Bảng 5.2. Phân tích độ nhạy của Dynamic Dijkstra theo hệ số phạt ngập \u03b2 và phạt kẹt \u03b1",
+        "Bảng 5.3. Tổng hợp 4 kịch bản kiểm chứng AI Agent Tool-calling",
         "Bảng A.1. Cấu trúc các thư mục chính trong kho mã nguồn",
         "Bảng A.2. Các lệnh chính để tái lập kết quả và chạy bộ kiểm thử",
         "Bảng A.3. Danh mục 20 nút giao chuẩn hóa cụm Ngã tư Hàng Xanh",
@@ -496,7 +673,7 @@ def build_report() -> docx.Document:
         "Hình 4.1. Biểu đồ SHAP Summary cho lớp 2 (LightGBM, t+15')",
         "Hình 4.2. Biểu đồ SHAP Force tại nút dễ ngập HX_04 lúc mưa lớn (t+15')",
         "Hình 4.3. Diễn biến xác suất kẹt nặng P(lớp 2) qua 6 mốc thời gian quanh cơn mưa lớn",
-        "Hình 5.1. So sánh lộ trình ngắn nhất tĩnh và lộ trình Dynamic Dijkstra né đoạn ngập E_13",
+        "Hình 5.1. So sánh lộ trình ngắn nhất tĩnh và lộ trình Dynamic Dijkstra né đoạn ngập Đinh Bộ Lĩnh E_13 (a) và né nút kẹt nặng HX_01 qua Cầu vượt Hàng Xanh HX_02 (b)",
     ]:
         add_bullet(doc, "- ", item)
 
@@ -609,7 +786,17 @@ def build_report() -> docx.Document:
         "thông (Traffic Knowledge Graph) gắn trọng số động Dynamic Dijkstra là hướng tiếp cận thiết thực để vừa dự "
         "báo sớm, vừa giải thích nguyên nhân và gợi ý lộ trình né ngập, né kẹt an toàn.",
     )
-    add_todo(doc, "Sơn ([S1])", "Rà soát và bổ sung thêm dẫn chứng thực tế hoặc liên kết với phần khảo sát [1]-[4] nếu cần khi hoàn thiện Chương 1.")
+    add_p(
+        doc,
+        "Sự kết hợp giữa cấu trúc hình học bất đối xứng tại cụm Hàng Xanh và cơ chế ngập kép mưa lớn kết hợp "
+        "triều cường đặt ra yêu cầu phải đồng thời giải quyết bốn bài toán con vốn thường được nghiên cứu tách rời "
+        "trong các công trình gần đây: (i) mô hình hóa lan truyền ùn tắc không gian - thời gian động trên đồ thị "
+        "có hướng như hướng tiếp cận D2STGNN [1] và STGAFormer [2]; (ii) tích hợp định lượng các biến khí tượng - "
+        "thủy văn đặc thù ngập kép TP.HCM theo cơ sở của Amaral et al. [3]; (iii) giải thích minh bạch mức đóng góp "
+        "của từng yếu tố bằng SHAP [5]; và (iv) chuyển hóa kết quả dự báo thành tri thức định tuyến né ngập, né kẹt "
+        "trên đồ thị tri thức như hướng gợi mở của KFGNN [4]. Đây chính là cơ sở trực tiếp định hình mục tiêu và "
+        "kiến trúc năm phân hệ của đồ án.",
+    )
 
     doc.add_heading("1.2. Mục tiêu và phạm vi nghiên cứu", level=2)
     add_bullet(doc, "- Mục tiêu 1 (Đồ thị và dữ liệu): ", "Trích xuất mạng đường cụm Hàng Xanh từ OpenStreetMap (20 nút, 38 cạnh có hướng kèm cờ flood_prone) và kết hợp thời tiết Open-Meteo, lịch triều Phú An; đối chứng thuật toán trên tập cảm biến thật METR-LA.")
@@ -638,7 +825,169 @@ def build_report() -> docx.Document:
         left_cols={0, 1, 2, 3},
         font_size=10.5,
     )
-    add_todo(doc, "Sơn ([S1])", "Viết phân tích chi tiết từng công trình [1]-[4] (mỗi bài khoảng 0.5 trang) và làm rõ điểm giao thoa mà đề tài Nhóm 14 giải quyết.")
+    doc.add_heading("1.3.1. Mô hình đồ thị không gian - thời gian tách rời động: D2STGNN [1]", level=3)
+    add_rich_p(
+        doc,
+        [
+            "Shao et al. [1] công bố kiến trúc D2STGNN (",
+            ("italic", "Decoupled Dynamic Spatial-Temporal Graph Neural Network"),
+            ") trên ",
+            ("italic", "PVLDB"),
+            " (DOI: ",
+            ("code", "10.14778/3551793.3551827"),
+            ") nhằm khắc phục hai hạn chế cốt lõi của các mô hình đồ thị giao thông tĩnh trước đó: giả định ma trận "
+            "kề cố định theo thời gian và việc gộp chung mọi biến động vận tốc vào một tín hiệu duy nhất. Về mặt phương "
+            "pháp, D2STGNN tách tín hiệu giao thông tại mỗi nút thành hai luồng độc lập: luồng khuếch tán (",
+            ("italic", "diffusion stream"),
+            ") mô tả sự lan truyền trạng thái kẹt từ các nút lân cận theo đồ thị động học trực tiếp từ dữ liệu, và luồng "
+            "nội tại (",
+            ("italic", "inherent stream"),
+            ") phản ánh quy luật chu kỳ giờ cao điểm của riêng từng tuyến đường. Thực nghiệm trên hai tập dữ liệu "
+            "chuẩn METR-LA và PEMS-BAY chứng minh cơ chế tách luồng cải thiện rõ rệt sai số dự báo ở các chân trời "
+            "trung và dài hạn (",
+            ("code", "t+30'"),
+            ", ",
+            ("code", "t+60'"),
+            ").",
+        ],
+    )
+    add_p(
+        doc,
+        "Tuy nhiên, D2STGNN được thiết kế và đánh giá chủ yếu trên mạng đường cao tốc tại Mỹ trong điều kiện thời "
+        "tiết khô ráo. Mô hình chưa đưa các tác nhân ngoại sinh đột ngột như lượng mưa cường độ lớn hay mực nước "
+        "triều vào tầng trích xuất đặc trưng, đồng thời chưa tích hợp cơ chế giải thích định lượng để chỉ ra nguyên "
+        "nhân gây chuyển trạng thái kẹt tại từng nút giao. Kết quả thực nghiệm của công trình này cung cấp cơ sở "
+        "để Nhóm 14 sử dụng METR-LA làm nhánh dữ liệu đối chứng khách quan và thiết kế bài toán dự báo đa chân trời "
+        "15' - 30' - 60'.",
+    )
+
+    doc.add_heading("1.3.2. Cơ chế chú ý có cổng không gian - thời gian: STGAFormer [2]", level=3)
+    add_rich_p(
+        doc,
+        [
+            "Geng et al. [2] đề xuất kiến trúc STGAFormer (",
+            ("italic", "Spatial-Temporal Gated Attention Transformer based Graph Neural Network"),
+            ") trên tạp chí ",
+            ("italic", "Information Fusion"),
+            " (DOI: ",
+            ("code", "10.1016/j.inffus.2024.102228"),
+            "). Điểm mạnh của STGAFormer nằm ở việc kết hợp cơ chế chú ý đa đầu có cổng (",
+            ("italic", "gated attention"),
+            ") với truyền thông điệp trên đồ thị để tự động điều chỉnh trọng số tương tác giữa các nút giao theo bối "
+            "cảnh thời gian thực. Nhờ cổng lọc thông tin theo cả chiều không gian lẫn chiều thời gian, mô hình giảm "
+            "nhiễu từ các nút ít liên quan và nắm bắt tốt hơn các đột biến lưu lượng phi tuyến tại các giao lộ đô thị "
+            "phức tạp so với các mạng tích chập đồ thị (GCN) có trọng số kề cố định.",
+        ],
+    )
+    add_p(
+        doc,
+        "Dù đạt độ chính xác cao về dự báo lưu lượng, STGAFormer vẫn bộc lộ hai hạn chế khi áp dụng vào bài toán "
+        "điều hướng hỗ trợ người đi đường: thứ nhất, kiến trúc Transformer đa tầng hoạt động như một hộp đen khó "
+        "giải thích đối với cơ quan điều hành giao thông khi cần xác định ngưỡng mưa hay triều gây kẹt; thứ hai, đầu "
+        "ra của mô hình dừng ở giá trị dự báo vận tốc mà chưa nối trực tiếp sang thuật toán định tuyến né điểm "
+        "nghẽn. Trong đồ án này, Nhóm 14 kế thừa tư tưởng học trọng số chú ý động trên đồ thị (ST-GNN/GAT), đồng "
+        "thời bổ sung nhánh lọc đặc trưng giữ nguyên tên biến gốc để có thể giải thích trực tiếp bằng SHAP [5].",
+    )
+
+    doc.add_heading("1.3.3. Cơ chế ngập kép mưa lớn và triều cường tại TP.HCM [3]", level=3)
+    add_rich_p(
+        doc,
+        [
+            "Amaral, Gratiot, Pellarin và Trần Anh Tú [3] công bố nghiên cứu thực địa tại TP.HCM trên tạp chí ",
+            ("italic", "Natural Hazards and Earth System Sciences (NHESS)"),
+            " (DOI: ",
+            ("code", "10.5194/nhess-23-3379-2023"),
+            ") tập trung phân tích hiện tượng ngập kép (",
+            ("italic", "compound flooding"),
+            "). Nhóm tác giả định lượng mức độ khuếch đại ngập lụt khi các trận mưa lớn xảy ra trùng pha với triều "
+            "cường cao trên hệ thống sông Sài Gòn - Đồng Nai. Kết quả cho thấy việc đánh giá riêng lẻ lượng mưa hoặc "
+            "mực triều đều đánh giá thấp đáng kể rủi ro ngập tại các khu vực địa hình trũng ven sông rạch ở TP.HCM, "
+            "trong đó có quận Bình Thạnh và lưu vực rạch Văn Thánh - Cầu Sơn.",
+        ],
+    )
+    add_rich_p(
+        doc,
+        [
+            "Công trình này là nền tảng khoa học trực tiếp giải thích vì sao đồ án của Nhóm 14 bắt buộc phải đưa đồng "
+            "thời hai nhóm biến ngoại sinh là lượng mưa (",
+            ("code", "rain_mm_h"),
+            ", ",
+            ("code", "rain_cum_3h_mm"),
+            " từ Open-Meteo) và mực nước triều trạm Phú An (",
+            ("code", "tide_level_m"),
+            " theo các ngưỡng báo động BĐ1 - BĐ3 [9]) vào pipeline chọn lọc đặc trưng và mô hình dự báo. Hạn chế của "
+            "nghiên cứu [3] là phạm vi dừng ở mô hình thủy văn ngập lụt mà chưa liên kết sang bài toán học máy dự báo "
+            "xác suất ùn tắc giao thông theo bước 15' - 60'.",
+        ],
+    )
+
+    doc.add_heading("1.3.4. Hợp nhất Đồ thị tri thức và Mạng nơ-ron đồ thị: KFGNN [4]", level=3)
+    add_rich_p(
+        doc,
+        [
+            "Wang et al. [4] giới thiệu mô hình KFGNN (",
+            ("italic", "Knowledge Fusion Enhanced Graph Neural Network"),
+            ") trên tạp chí ",
+            ("italic", "Physica A"),
+            " (DOI: ",
+            ("code", "10.1016/j.physa.2023.128842"),
+            "), chứng minh rằng việc tích hợp Đồ thị tri thức (",
+            ("italic", "Knowledge Graph"),
+            ") chứa ngữ cảnh ngoại sinh (cấu trúc điểm nghẽn, thuộc tính tuyến đường, thông tin môi trường) vào mạng "
+            "nơ-ron đồ thị giúp nâng cao rõ rệt chất lượng dự báo tại các nút giao đặc thù. Thay vì chỉ dựa vào ma trận "
+            "khoảng cách địa lý thuần túy, tầng hợp nhất tri thức cho phép mô hình phân biệt hai tuyến đường gần nhau "
+            "về tọa độ nhưng khác biệt về hành vi vận hành và mức độ nhạy cảm với sự cố. Tuy nhiên, KFGNN mới khai "
+            "thác đồ thị tri thức một chiều ở pha trích xuất biểu diễn phục vụ dự báo, chưa đóng vai trò làm kho tri "
+            "thức suy luận tất định cho bài toán định tuyến động và giao tiếp ngôn ngữ tự nhiên với người dùng.",
+        ],
+    )
+
+    doc.add_heading("1.3.5. Điểm giao thoa và khoảng trống nghiên cứu Nhóm 14 giải quyết", level=3)
+    add_p(
+        doc,
+        "Tổng hợp từ bốn công trình [1]-[4] cho thấy một khoảng trống rõ rệt giữa dự báo giao thông trên đồ thị, "
+        "thủy văn ngập kép TP.HCM và định tuyến hỗ trợ người đi đường. Đồ án của Nhóm 14 giải quyết trực tiếp điểm "
+        "giao thoa này qua ba trụ cột:",
+    )
+    add_rich_bullet(
+        doc,
+        "Thực nghiệm đối chứng hai nhánh dữ liệu: ",
+        [
+            "Sử dụng tập cảm biến thật METR-LA [8] để kiểm chứng khách quan mô hình đồ thị, song song với bộ dữ liệu "
+            "cụm Hàng Xanh tích hợp đồ thị có hướng ",
+            ("code", "OSMnx"),
+            " [7], mưa Open-Meteo và triều Phú An [9] theo đúng cơ sở ngập kép [3].",
+        ],
+    )
+    add_rich_bullet(
+        doc,
+        "Dự báo gắn giải thích XAI không rò rỉ dữ liệu: ",
+        [
+            "Tách riêng nhánh chọn lọc đặc trưng giữ tên biến gốc (",
+            ("code", "VarianceThreshold"),
+            ", kiểm định ",
+            ("math", _msup(_mr("χ", 26), _mr("2", 26, True)) + _mr(" > 5.99", 26, True)),
+            ", loại đa cộng tuyến ",
+            ("math", _md(_mr("r", 26), "|", "|") + _mr(" \u2265 0.9", 26, True)),
+            " nhưng bảo toàn biến mưa/triều) với nhánh đối chứng PCA, cho phép SHAP TreeExplainer [5] định lượng trực "
+            "tiếp đóng góp của mưa và triều đối với xác suất kẹt nặng ",
+            ("math", _mr("P", 26) + _md(_mr("y", 26) + _mr(" = 2", 26, True))),
+            ".",
+        ],
+    )
+    add_rich_bullet(
+        doc,
+        "Khép kín từ dự báo sang hành động qua Traffic KG và AI Agent: ",
+        [
+            "Đưa trực tiếp xác suất ",
+            ("math", _mr("P", 26) + _md(_mr("y", 26) + _mr(" = 2", 26, True))),
+            " và cờ ngập ",
+            ("code", "flood_prone"),
+            " vào Traffic Knowledge Graph 24 nút, chạy thuật toán Dynamic Dijkstra phạt kẹt và phạt ngập, rồi cung "
+            "cấp giao diện hỏi đáp tiếng Việt bằng AI Agent Tool-calling có giải thích định lượng rõ ràng, tránh hiện "
+            "tượng bịa đặt số liệu.",
+        ],
+    )
 
     doc.add_heading("1.4. Bố cục báo cáo", level=2)
     add_p(
@@ -1140,16 +1489,222 @@ def build_report() -> docx.Document:
     )
 
     doc.add_heading("5.2. Thuật toán định tuyến Dynamic Dijkstra phạt kẹt và ngập", level=2)
-    add_p(
+    add_rich_p(
         doc,
-        "Module dynamic_routing.py tính trọng số cạnh động theo công thức w(u, v) = length_m * (1 + alpha * "
-        "P(congestion_v) + beta * flood_indicator(u, v)), với mặc định alpha = 4.0 và beta = 3.5. Hệ số "
-        "flood_indicator tách riêng đoạn ngập trực tiếp (edge.flood_prone: 1.0 khi warning, 1.5 khi critical) "
-        "với cạnh khô đi vào nút ngập v (0.25 - 0.35), không phạt oan cạnh khô rời nút xuất phát u. Nhờ đó, khi "
-        "mưa 42 mm/h kết hợp triều 1.55m, thuật toán tự động đổi tuyến né đoạn ngập Đinh Bộ Lĩnh (E_13) cho cả "
-        "8/8 cặp nút có đường vòng mà không cần đầu vào tắc nghẽn.",
+        [
+            "Module ",
+            ("code", "dynamic_routing.py"),
+            " tính trọng số cạnh động theo công thức (5.1), với giá trị mặc định ",
+            ("math", _mr("α", 26) + _mr(" = 4.0", 26, True)),
+            " và ",
+            ("math", _mr("β", 26) + _mr(" = 3.5", 26, True)),
+            ":",
+        ],
     )
-    add_todo(doc, "Sơn ([S1])", "Trình bày chi tiết mã giả Dynamic Dijkstra, phân tích độ nhạy theo alpha/beta và chèn Hình 5.1 minh họa đường ngắn nhất tĩnh so với đường né ngập/né kẹt.")
+    add_eq_5_1(doc)
+    add_rich_p(
+        doc,
+        [
+            "Trong đó, hệ số ",
+            ("code", "flood_indicator"),
+            " được phân cấp rõ giữa đoạn đường trực tiếp ngập (",
+            ("code", "edge.flood_prone = True"),
+            ": ",
+            ("code", "1.5"),
+            " khi ",
+            ("code", "critical"),
+            " và ",
+            ("code", "1.0"),
+            " khi ",
+            ("code", "warning"),
+            "), cạnh khô đi vào nút đích ",
+            ("math", _mr("v", 26)),
+            " đang cảnh báo ngập (",
+            ("code", "0.35"),
+            " / ",
+            ("code", "0.25"),
+            "), và mức mưa vừa ",
+            ("code", "rain_mm_h > 15"),
+            " chưa chạm ngưỡng ngập (",
+            ("code", "0.25"),
+            " / ",
+            ("code", "0.10"),
+            "), đồng thời không phạt oan cạnh khô rời nút xuất phát ",
+            ("math", _mr("u", 26)),
+            ". Nhờ đó, khi mưa ",
+            ("code", "42.0 mm/h"),
+            " kết hợp triều ",
+            ("code", "1.55 m"),
+            ", thuật toán tự động đổi tuyến né đoạn ngập Đinh Bộ Lĩnh (",
+            ("code", "E_13"),
+            ") cho cả 8/8 cặp nút có đường vòng mà không cần đầu vào tắc nghẽn.",
+        ],
+    )
+
+    doc.add_heading("5.2.1. Mã giả thuật toán Dynamic Dijkstra", level=3)
+    add_rich_p(
+        doc,
+        [
+            "Hàm ",
+            ("code", "find_optimal_route()"),
+            " trong ",
+            ("code", "04_knowledge_graph_demo/dynamic_routing.py"),
+            " tạo một bản sao đồ thị định tuyến có hướng ",
+            ("math", _mr("R", 26)),
+            " từ Traffic Knowledge Graph ",
+            ("math", _mr("G", 26)),
+            " (không làm thay đổi trạng thái đồ thị gốc), cập nhật trạng thái ngập theo ",
+            ("code", "rain_mm_h"),
+            " và ",
+            ("code", "tide_level_m"),
+            ", rồi áp dụng công thức trọng số động (5.1) với độ phức tạp ",
+            (
+                "math",
+                _mr("O", 26)
+                + _md(
+                    _md(_md(_mr("V", 26), "|", "|") + _mr(" + ", 26, True) + _md(_mr("E", 26), "|", "|"))
+                    + _mr(" log ", 26, True)
+                    + _md(_mr("V", 26), "|", "|")
+                ),
+            ),
+            ". Trên cụm Hàng Xanh (20 nút giao, 38 cạnh), thời gian thực thi trung bình dưới 2 ms cho mỗi truy vấn:",
+        ],
+    )
+    add_pseudocode_block(
+        doc,
+        [
+            "Thuật toán 5.1: Dynamic Dijkstra định tuyến né kẹt và né ngập trên Traffic KG",
+            "Đầu vào: Traffic KG G (24 nút), nút nguồn s, nút đích t, rain_mm_h, tide_level_m,",
+            "         bản đồ xác suất P(y=2) từ ML/ST-GNN, hệ số alpha (4.0), beta (3.5), top_k.",
+            "Đầu ra : Lộ trình tối ưu P_opt, lộ trình tĩnh P_base, vùng ngập/kẹt đã né, câu giải thích.",
+            "1. G_work <- copy(G); chuẩn hóa s, t về dạng HX_xx.",
+            "2. Ánh xạ xác suất P(v) in [0, 1] và nhãn mức kẹt 0/1/2 cho mọi nút Intersection v.",
+            "3. Gọi update_environment_state(G_work, rain_mm_h, tide_level_m, congestion_levels)",
+            "   để cập nhật trạng thái (normal / warning / critical) trên 3 nút FloodHotspot.",
+            "4. Dựng đồ thị có hướng R: với mỗi cạnh CONNECTS_TO (u -> v) thuộc G_work:",
+            "   a. Xác định mức ngập trực tiếp của cạnh (edge.flood_prone) và nút đích v.",
+            "   b. Tính flood_indicator(u, v) in [0.0, 1.5] (không phạt cạnh khô rời nút u).",
+            "   c. w(u, v) = length_m(u, v) * (1 + alpha * P(v) + beta * flood_indicator(u, v)).",
+            "5. P_base <- Dijkstra(R, s, t, weight = length_m).",
+            "6. {P_opt, P_alt...} <- ShortestSimplePaths(R, s, t, weight = w)[:top_k].",
+            "7. So sánh P_opt với P_base để liệt kê đoạn ngập, nút kẹt đã tránh và chênh lệch quãng đường.",
+        ],
+    )
+
+    h522 = doc.add_heading("5.2.2. Phân tích độ nhạy theo siêu tham số ", level=3)
+    h522._element.append(_omath(_mr("α", 26), display=False))
+    r_522 = h522.add_run(" và ")
+    r_522.font.name = "Times New Roman"
+    r_522.font.size = Pt(13)
+    r_522.bold = True
+    h522._element.append(_omath(_mr("β", 26), display=False))
+
+    add_rich_p(
+        doc,
+        [
+            "Để kiểm chứng độ ổn định của cấu hình mặc định (",
+            ("math", _mr("α", 26) + _mr(" = 4.0, ", 26, True) + _mr("β", 26) + _mr(" = 3.5", 26, True)),
+            "), nhóm tiến hành quét siêu tham số trên hai kịch bản đại diện: Kịch bản A khảo sát ",
+            ("math", _mr("β", 26)),
+            " trên tuyến ",
+            ("code", "HX_06 -> HX_16"),
+            " (mưa 42.0 mm/h, triều 1.55 m, đoạn Đinh Bộ Lĩnh ",
+            ("code", "E_13"),
+            " ngập mức ",
+            ("code", "critical"),
+            ", đường ngắn nhất tĩnh 1020.1 m); Kịch bản B khảo sát ",
+            ("math", _mr("α", 26)),
+            " trên tuyến ",
+            ("code", "HX_03 -> HX_15"),
+            " (mưa 42.0 mm/h, triều 1.55 m, nút vòng xoay ",
+            ("code", "HX_01"),
+            " và nút ",
+            ("code", "HX_11"),
+            " kẹt nặng với xác suất lần lượt 0.95 và 0.90, trong khi các nút trên nhánh vòng Cầu vượt Hàng Xanh gồm ",
+            ("code", "HX_02 = 0.15"),
+            ", ",
+            ("code", "HX_08 = 0.10"),
+            ", ",
+            ("code", "HX_07 = 0.10"),
+            ", ",
+            ("code", "HX_10 = 0.08"),
+            ", ",
+            ("code", "HX_15 = 0.12"),
+            ", đường ngắn nhất tĩnh 1590.2 m).",
+        ],
+    )
+    cap_52 = add_rich_p(
+        doc,
+        [
+            "Bảng 5.2. Phân tích độ nhạy của Dynamic Dijkstra theo hệ số phạt ngập ",
+            ("math", _mr("β", 24)),
+            " và phạt kẹt ",
+            ("math", _mr("α", 24)),
+        ],
+        bold=True,
+        size=12,
+        align=WD_ALIGN_PARAGRAPH.CENTER,
+        space_before=6,
+        space_after=4,
+    )
+    cap_52.paragraph_format.keep_with_next = True
+    add_styled_table(
+        doc,
+        caption=None,
+        rows_data=[
+            ("Kịch bản khảo sát", "Tham số", "Đổi tuyến", "Dài (m)", "Lệch (m)", "w tĩnh / w động", "Lộ trình được chọn"),
+            ("A. Né ngập E_13 (α=4.0)", "β = 0.0", "Không", "1020.1", "+0.0", "1020.1 / 1020.1", "HX_06->HX_04->HX_03->HX_16"),
+            ("A. Né ngập E_13 (α=4.0)", "β = 1.5", "Không", "1020.1", "+0.0", "1533.4 / 1533.4", "HX_06->HX_04->HX_03->HX_16"),
+            ("A. Né ngập E_13 (α=4.0)", "β = 2.0", "Có", "1415.8", "+395.7", "1704.5 / 1662.8", "HX_06->HX_04->HX_01->HX_03->HX_16"),
+            ("A. Né ngập E_13 (α=4.0)", "β = 3.5 (mặc định)", "Có", "1415.8", "+395.7", "2217.9 / 1848.0", "HX_06->HX_04->HX_01->HX_03->HX_16"),
+            ("A. Né ngập E_13 (α=4.0)", "β = 5.0", "Có", "1415.8", "+395.7", "2731.2 / 2033.3", "HX_06->HX_04->HX_01->HX_03->HX_16"),
+            ("B. Né kẹt HX_01 (β=3.5)", "α = 0.0", "Không", "1590.2", "+0.0", "2043.8 / 2043.8", "HX_03->HX_01->HX_02->...->HX_15"),
+            ("B. Né kẹt HX_01 (β=3.5)", "α = 0.2", "Không", "1590.2", "+0.0", "2118.8 / 2118.8", "HX_03->HX_01->HX_02->...->HX_15"),
+            ("B. Né kẹt HX_01 (β=3.5)", "α = 0.5", "Có", "1630.1", "+39.9", "2231.4 / 2177.3", "HX_03->HX_02->HX_08->HX_07->HX_10->HX_15"),
+            ("B. Né kẹt HX_01 (β=3.5)", "α = 4.0 (mặc định)", "Có", "1630.1", "+39.9", "3544.4 / 2832.5", "HX_03->HX_02->HX_08->HX_07->HX_10->HX_15"),
+            ("B. Né kẹt HX_01 (β=3.5)", "α = 6.0", "Có", "1630.1", "+39.9", "4294.8 / 3206.9", "HX_03->HX_02->HX_08->HX_07->HX_10->HX_15"),
+        ],
+        col_widths_cm=[2.8, 2.0, 1.4, 1.4, 1.4, 2.5, 3.8],
+        left_cols={0, 6},
+        font_size=9.5,
+        keep_together=True,
+    )
+    add_rich_p(
+        doc,
+        [
+            "Kết quả ở Bảng 5.2 cho thấy điểm chuyển pha của ",
+            ("math", _mr("β", 26)),
+            " nằm trong khoảng ",
+            ("math", _mr("β", 26) + _mr(" \u2208 ", 26, True) + _md(_mr("1.5, 2.0", 26, True))),
+            ": từ ",
+            ("math", _mr("β", 26) + _mr(" \u2265 2.0", 26, True)),
+            " trở lên, thuật toán ổn định chuyển sang đường vòng né đoạn ngập ",
+            ("code", "E_13"),
+            " (+395.7 m) và tại mức mặc định ",
+            ("math", _mr("β", 26) + _mr(" = 3.5", 26, True)),
+            " giúp giảm 16.7% tổng trọng số động (2217.9 xuống 1848.0). Đối với ",
+            ("math", _mr("α", 26)),
+            ", do tuyến vòng qua Cầu vượt Hàng Xanh ",
+            ("code", "HX_02"),
+            " chỉ dài thêm 39.9 m, thuật toán đã kích hoạt né vòng xoay ",
+            ("code", "HX_01"),
+            " ngay từ ",
+            ("math", _mr("α", 26) + _mr(" = 0.5", 26, True)),
+            " và tại mức mặc định ",
+            ("math", _mr("α", 26) + _mr(" = 4.0", 26, True)),
+            " giảm 20.1% tổng trọng số động (3544.4 xuống 2832.5). Cả hai giá trị mặc định đều nằm sâu trong vùng ổn "
+            "định, tránh dao động lộ trình khi xác suất ",
+            ("math", _mr("P", 26) + _md(_mr("y", 26) + _mr(" = 2", 26, True))),
+            " thay đổi nhỏ.",
+        ],
+    )
+    add_figure(
+        doc,
+        FIG_5_1_IMG,
+        "Hình 5.1. So sánh lộ trình ngắn nhất tĩnh và lộ trình Dynamic Dijkstra né đoạn ngập Đinh Bộ Lĩnh E_13 (a) "
+        "và né nút kẹt nặng HX_01 qua Cầu vượt Hàng Xanh HX_02 (b).",
+        width_cm=15.0,
+    )
 
     doc.add_heading("5.3. Kiến trúc AI Agent gọi công cụ (Tool-calling)", level=2)
     add_p(
@@ -1170,7 +1725,7 @@ def build_report() -> docx.Document:
     doc.add_heading("5.4. Kết quả kiểm chứng 4 kịch bản demo", level=2)
     add_styled_table(
         doc,
-        caption="Bảng 5.2. Tổng hợp 4 kịch bản kiểm chứng trong 03_Traffic_KG_Agent_Demo.ipynb",
+        caption="Bảng 5.3. Tổng hợp 4 kịch bản kiểm chứng trong 03_Traffic_KG_Agent_Demo.ipynb",
         rows_data=[
             ("Kịch bản", "Điều kiện môi trường", "Lộ trình / Kết quả Agent", "Nhận xét"),
             ("1. Trời tạnh ráo (HX_05 -> HX_04)", "Mưa 0.0 mm/h, triều 0.24m (23:45)", "Giữ nguyên HX_05 -> HX_01 -> HX_04 (791.3m)", "Không đổi tuyến khi đường thông thoáng"),
@@ -1182,7 +1737,7 @@ def build_report() -> docx.Document:
         left_cols={0, 1, 2, 3},
         font_size=10.0,
     )
-    add_todo(doc, "Sơn ([S2])", "Cập nhật Bảng 5.2 sau khi chuyển proba_csv sang p_class2_stgnn.csv và chèn ảnh chụp kết quả notebook + kết quả 18/18 unit test của phân hệ KG/Agent.")
+    add_todo(doc, "Sơn ([S2])", "Cập nhật Bảng 5.3 sau khi chuyển proba_csv sang p_class2_stgnn.csv và chèn ảnh chụp kết quả notebook + kết quả 18/18 unit test của phân hệ KG/Agent.")
 
     # =========================================================================
     # CHƯƠNG 6
@@ -1325,6 +1880,7 @@ def build_report() -> docx.Document:
             ("Chạy phân tích SHAP", "python 03_models_evaluation/shap_analysis.py"),
             ("Xuất bản đồ nhiệt Folium & ảnh", "python 01_data_sample/build_propagation_heatmap.py"),
             ("Chạy thử Dynamic Dijkstra & Agent", "python 04_knowledge_graph_demo/dynamic_routing.py\npython 04_knowledge_graph_demo/traffic_kg_agent.py"),
+            ("Xuất Hình 5.1 (Dynamic Dijkstra)", "python 04_knowledge_graph_demo/plot_dynamic_dijkstra_figure.py"),
             ("Chạy toàn bộ unit tests", "pytest -v\n(hoặc: python -m pytest 01_data_sample/tests 02_feature_selection/tests 03_models_evaluation/tests 04_knowledge_graph_demo/tests -v)"),
         ],
         col_widths_cm=[5.2, 10.1],
