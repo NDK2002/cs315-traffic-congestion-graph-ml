@@ -19,7 +19,7 @@ flowchart TD
         T2["[T2] Trung: Huấn luyện ST-GNN / Ensemble và xuất p_class2_stgnn.csv (03/12 - 05/12)"]
         H1["[H1] Hôn: Dựng khung Báo cáo đồ án 40-50 trang và phân mục 6 chương (Đã xong)"]
         K1["[K1] Khang: Chạy lại FS nếu đổi dữ liệu và viết Chương 2 báo cáo (02/12 - 05/12)"]
-        D1["[D1] Duy: Viết phần phương pháp SHAP/GIS cho Chương 4 báo cáo (02/12 - 05/12)"]
+        D1["[D1] Duy: Viết phần phương pháp SHAP/GIS cho Chương 4 báo cáo (02/12 - 05/12) - Đã xong"]
         S1["[S1] Sơn: Viết Chương 1 (tài liệu) và Chương 5 (KG/Agent) + kịch bản demo (02/12 - 05/12)"]
     end
 
@@ -64,7 +64,7 @@ flowchart TD
 | `[T2]` | Phạm Thành Trung | `05/12` | 0% | **Ưu tiên 1:** chờ `[T1]`; huấn luyện ST-GNN / Ensemble trong `02_Model_Training.ipynb` và xuất `p_class2_stgnn.csv`. |
 | `[H1]` | Trần Hoàng Hôn | `04/12` | 100% | Đã xong (`02/12`): dựng khung `05_report_slides/Báo cáo Đồ án CS315.docx` chuẩn UIT (A4, 6 chương, 25 mục, 13 bảng, 3 hình, TOC tự động, 9 trích dẫn IEEE), `generate_final_report_template.py` và `Hướng dẫn viết báo cáo.md`. |
 | `[K1]` | Nguyễn Duy Khang | `05/12` | 0% | Làm ngay Chương 2 báo cáo; chạy lại `01_feature_selection_pipeline.py` ngay khi `[T1]` cập nhật dữ liệu mới. |
-| `[D1]` | Vũ Văn Duy | `05/12` | 0% | Làm ngay phần phương pháp SHAP và bản đồ nhiệt cho Chương 4 báo cáo. |
+| `[D1]` | Vũ Văn Duy | `05/12` | 100% | Đã xong (`04/12`): bản thảo `05_report_slides/d1_d2_chuong4_xai_gis.md` cho các đoạn `[TODO - Duy]` của Chương 4 gồm cách tính SHAP theo nhóm biến, nhận xét Hình 4.1 và 4.2, Bảng 4.3 (so với cách đoán giữ nguyên tình trạng hiện tại), Bảng 4.4 (đối chiếu chọn lọc đặc trưng với SHAP cho `flood_prone`, `tide_level_m`), đầu vào và cách đọc bản đồ nhiệt. Mục 4.3.6 (ngưỡng mưa) và 4.4.3 (kết quả ST-GNN) chờ `[D2]`. |
 | `[S1]` | Hoàng Cao Sơn | `05/12` | 0% | Làm ngay Chương 1 (khảo sát 4 bài báo có DOI) và Chương 5 (Traffic KG, Dynamic Dijkstra, AI Agent) + kịch bản hỏi đáp demo. |
 | `[K2]` | Nguyễn Duy Khang | `07/12` | 0% | Chờ `[T2]`: lập `benchmark_comparison_table.csv` và hoàn thiện phần phân tích thực nghiệm Chương 4. |
 | `[D2]` | Vũ Văn Duy | `07/12` | 0% | Chờ `[T1]` và `[T2]`: chạy lại `shap_analysis.py` tìm ngưỡng mưa và cập nhật bản đồ nhiệt/ảnh 6 khung hình theo `p_class2_stgnn.csv`. |
@@ -103,7 +103,7 @@ flowchart TD
 
 | Mã CV & Hạn | Nội dung công việc | Đầu vào | Lưu ý kỹ thuật | Sản phẩm bàn giao |
 | :--- | :--- | :--- | :--- | :--- |
-| `[D1]`<br>02/12 - 05/12 | Viết phần phương pháp SHAP và bản đồ nhiệt GIS cho Chương 4 | Khung báo cáo `[H1]`, `shap_analysis_notes.md`, `propagation_heatmap_notes.md` | Nêu rõ cách tính Group SHAP, cách đọc bản đồ nhiệt và các giới hạn thực nghiệm. | Bản thảo phần XAI và GIS trong Chương 4. |
+| `[D1]`<br>02/12 - 05/12<br>(Đã xong) | Viết phần phương pháp SHAP và bản đồ nhiệt GIS cho Chương 4 | Khung báo cáo `[H1]`, `shap_analysis_notes.md`, `propagation_heatmap_notes.md` | Nêu rõ cách tính Group SHAP, cách đọc bản đồ nhiệt và các giới hạn thực nghiệm. | Bản thảo phần XAI và GIS trong Chương 4. |
 | `[D2]`<br>05/12 - 07/12 | Chạy lại SHAP trên dữ liệu đa mức mưa và cập nhật bản đồ nhiệt theo xác suất ST-GNN | `mock_hang_xanh_multi_rain.csv` (`[T1]`), `p_class2_stgnn.csv` (`[T2]`) | Chạy `shap_analysis.py` để tìm ngưỡng mưa kích hoạt kẹt trên Dependence Plot (và kiểm tra lại `flood_prone` 6 nút); chạy `build_propagation_heatmap.py --proba 03_models_evaluation/results/p_class2_stgnn.csv`. | Biểu đồ SHAP cập nhật, `hang_xanh_traffic_propagation_heatmap.html` và ảnh 6 khung hình cuối dùng cho báo cáo & demo. |
 
 ### 4. Hoàng Cao Sơn (`25730061`) - Cập nhật AI Agent theo ST-GNN, Chương 1/5 và kịch bản Demo
