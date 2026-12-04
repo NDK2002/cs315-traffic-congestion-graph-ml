@@ -22,6 +22,7 @@ OUT_PATH = Path(__file__).resolve().parent / "Báo cáo Đồ án CS315.docx"
 SHAP_DIR = REPO_ROOT / "03_models_evaluation" / "results" / "shap"
 HEATMAP_IMG = REPO_ROOT / "01_data_sample" / "hang_xanh_traffic_propagation_frames.png"
 GIS_GRAPH_IMG = REPO_ROOT / "01_data_sample" / "hang_xanh_gis_graph_map.png"
+FS_MI_PCA_IMG = REPO_ROOT / "02_feature_selection" / "results" / "feature_selection_mi_pca.png"
 NODES_CSV = REPO_ROOT / "01_data_sample" / "nodes.csv"
 
 
@@ -223,9 +224,11 @@ def add_styled_table(
     col_widths_cm: list[float],
     left_cols: set[int] | None = None,
     font_size: float = 11.0,
+    keep_together: bool = False,
 ) -> None:
+    """keep_together=True: giữ tiêu đề và toàn bộ bảng trên cùng một trang (dùng cho bảng ngắn)."""
     if caption:
-        add_p(
+        cap = add_p(
             doc,
             caption,
             bold=True,
@@ -234,6 +237,8 @@ def add_styled_table(
             space_before=6,
             space_after=4,
         )
+        if keep_together:
+            cap.paragraph_format.keep_with_next = True
     table = doc.add_table(rows=len(rows_data), cols=len(rows_data[0]))
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.style = "Table Grid"
@@ -256,6 +261,12 @@ def add_styled_table(
             r.font.name = "Times New Roman"
             r.font.size = Pt(font_size)
             r.bold = ri == 0
+            if keep_together and ri < len(rows_data) - 1:
+                p.paragraph_format.keep_with_next = True
+        if keep_together:
+            tr_pr = table.rows[ri]._tr.get_or_add_trPr()
+            cant_split = OxmlElement("w:cantSplit")
+            tr_pr.append(cant_split)
 
     add_p(doc, "", space_before=0, space_after=2)
 
@@ -463,7 +474,9 @@ def build_report() -> docx.Document:
     for item in [
         "Bảng 1.1. So sánh 4 công trình nghiên cứu liên quan giai đoạn 2022-2024",
         "Bảng 2.1. Thông số đồ thị mạng đường cụm Ngã tư Hàng Xanh sau khi chuẩn hóa",
-        "Bảng 2.2. Kết quả giảm chiều và chọn lọc đặc trưng trên 5-fold TimeSeriesSplit",
+        "Bảng 2.2. Năm nhóm đặc trưng thô dùng chung cho hai nhánh dữ liệu",
+        "Bảng 2.3. Giá trị χ² trung bình 5 fold của các biến phân loại sau mã hóa (ngưỡng 5,99)",
+        "Bảng 2.4. Kết quả chọn lọc đặc trưng và giảm chiều trên 5-fold TimeSeriesSplit",
         "Bảng 3.1. Tổng hợp kiến trúc và siêu tham số các mô hình thử nghiệm",
         "Bảng 4.1. So sánh hiệu năng Baseline ML và ST-GNN trên 2 nhánh dữ liệu",
         "Bảng 4.2. Tỷ trọng đóng góp trung bình |SHAP| theo nhóm biến cho lớp 2 (LightGBM)",
@@ -477,8 +490,8 @@ def build_report() -> docx.Document:
 
     add_p(doc, "Danh mục hình ảnh dự kiến:", bold=True, size=12, space_before=8)
     for item in [
-        "Hình 2.1. Bản đồ kiểm tra tọa độ và chiều lưu thông cụm Hàng Xanh (Folium)",
-        "Hình 2.2. Xếp hạng đặc trưng theo Mutual Information và phương sai tích lũy PCA",
+        "Hình 2.1. Đồ thị mạng đường có hướng cụm Ngã tư Hàng Xanh (20 nút, 38 cạnh, 6 nút và 5 cạnh dễ ngập)",
+        "Hình 2.2. Xếp hạng đặc trưng theo Mutual Information (a) và phương sai tích lũy của nhánh PCA (b)",
         "Hình 3.1. Sơ đồ chia TimeSeriesSplit có khoảng đệm (Purging) cho t+15', t+30', t+60'",
         "Hình 4.1. Biểu đồ SHAP Summary cho lớp 2 (LightGBM, t+15')",
         "Hình 4.2. Biểu đồ SHAP Force tại nút dễ ngập HX_04 lúc mưa lớn (t+15')",
@@ -645,12 +658,67 @@ def build_report() -> docx.Document:
     add_p(
         doc,
         "Do khu vực TP.HCM chưa có tập cảm biến vận tốc công khai liên tục theo từng nút giao, đồ án triển "
-        "khai song song 2 nhánh dữ liệu: (1) tập cảm biến công khai METR-LA (207 cảm biến, gộp bước 15 phút) "
-        "để đánh giá khách quan mô hình Baseline ML và ST-GNN trên dữ liệu đo thật [8]; và (2) bộ dữ liệu "
-        "cụm Hàng Xanh kết hợp hình học đường thật (OSMnx), thời tiết thật (Open-Meteo Historical Weather "
-        "API), bảng cực trị triều trạm Phú An (Bản tin 307/2026) [9] và lưu lượng mô phỏng có kịch bản mưa lớn.",
+        "khai song song 2 nhánh dữ liệu: (1) tập cảm biến công khai METR-LA (chuẩn hóa bước 15 phút: bảng mẫu "
+        "32 cảm biến/84 ngày và bản mở rộng toàn mạng 207 cảm biến/119 ngày) để đánh giá khách quan Baseline ML "
+        "và ST-GNN trên dữ liệu đo thật [8]; và (2) bộ dữ liệu cụm Hàng Xanh kết hợp hình học đường thật "
+        "(OSMnx), thời tiết thật (Open-Meteo Historical Weather API), bảng cực trị triều trạm Phú An (Bản tin "
+        "307/2026) [9] và lưu lượng mô phỏng đa mức mưa có độ trễ lan truyền.",
     )
-    add_todo(doc, "Trung ([T1]) + Khang ([K1])", "Mô tả chi tiết thống kê mẫu METR-LA sau khi gộp 15 phút và quy tắc sinh dữ liệu Hàng Xanh đa mức mưa (5/15/30/50 mm/h) có độ trễ lan truyền, kèm giải thích rõ phần nào là dữ liệu thật và phần nào là mô phỏng.")
+
+    doc.add_heading("2.1.1. Nhánh 1: tập cảm biến công khai METR-LA", level=3)
+    add_p(
+        doc,
+        "Nguồn dữ liệu METR-LA [8] trích từ METRLADatasetLoader (PyTorch Geometric Temporal / DCRNN), gồm vận tốc "
+        "của 207 cảm biến vòng từ trên mạng cao tốc Los Angeles trong 119 ngày (288 bước 5 phút/ngày, tổng "
+        "34.272 mốc, đơn vị mph; giá trị <= 0 là mất tín hiệu) kèm ma trận kề có hướng 207 x 207. Đây là nhánh "
+        "duy nhất của đồ án có số đo giao thông thật. Khi chuẩn hóa về bước 15 phút (prepare_metr_la.py), mỗi "
+        "bin gán nhãn ở cuối bin yêu cầu ít nhất 2/3 mẫu dương và đổi sang km/h với vận tốc tự do cố định "
+        "65 mph (104,61 km/h), không dùng phân vị tốc độ trên toàn chuỗi. Lưới 15 phút được giữ liên tục hoàn "
+        "chỉnh: input điền tiến nhân quả (đầu chuỗi dùng 65 mph), còn nhãn tương lai ứng với bin thiếu đo "
+        "(measurement_observed = 0) giữ NaN và loại khỏi hàm mất mát/chỉ số. Biến chu kỳ giờ tính theo đồng "
+        "hồ nguồn PST cố định (Etc/GMT+8 từ mốc tái dựng 2012-03-01), còn cột timestamp chuyển sang UTC+7 naive.",
+    )
+    add_p(
+        doc,
+        "Bảng mẫu bàn giao (01_data_sample/metr_la_sample.csv) gồm 32 cảm biến liên thông chọn bằng BFS theo "
+        "cấu trúc đồ thị trong 84 ngày đầu, tạo thành 257.792 dòng (8.056 mốc 15 phút sau cắt biên; tỷ lệ thiếu "
+        "đo 6,27%). Trên 241.654 nhãn quan sát được, tỷ lệ lớp 0 / 1 / 2 là 78,38% / 16,59% / 5,03% tại t+15' "
+        "và t+30' (78,37% / 16,59% / 5,03% tại t+60'). Bản mở rộng toàn mạng 207 cảm biến x 119 ngày (11.424 mốc) "
+        "được tách riêng qua prepare_metr_la_full.py. Tập METR-LA gồm 21 cột và không bịa hay điền hằng số cho "
+        "thời tiết, triều cường, lưu lượng hay vùng ngập; mô hình ST-GNN ([T2]) dùng đúng 11/27 đặc trưng khả "
+        "dụng từ selected_compact (16 cột còn lại ghi vào unavailable trong stgnn_run_manifest.json).",
+    )
+
+    doc.add_heading("2.1.2. Nhánh 2: bộ dữ liệu cụm Ngã tư Hàng Xanh", level=3)
+    add_p(doc, "Nhánh Hàng Xanh ghép bốn nguồn có mức độ xác thực khác nhau:")
+    add_bullet(doc, "- Hình học mạng đường (thật): ", "20 nút và 38 cạnh có hướng trích bằng OSMnx [7] (Mục 2.2).")
+    add_bullet(
+        doc,
+        "- Thời tiết (thật, dạng tái phân tích): ",
+        "Open-Meteo theo giờ tại tâm Hàng Xanh, 05/11 - 07/11/2026 [9]; là dữ liệu lưới, không phải máy đo tại nút.",
+    )
+    add_bullet(
+        doc,
+        "- Triều cường (dự báo): ",
+        "cực trị trạm Phú An theo Bản tin số 307/2026 [9], nội suy cosine thành chuỗi 15 phút.",
+    )
+    add_bullet(
+        doc,
+        "- Vận tốc và lưu lượng (mô phỏng): ",
+        "sinh với seed cố định 31514 trên hai phiên bản phục vụ đối chứng và huấn luyện.",
+    )
+    add_p(
+        doc,
+        "Bản nền Tuần 4-6 (mock_hang_xanh_traffic_weather.csv) có 4.640 dòng (232 mốc 15 phút từ 05/11/2026 "
+        "01:00 đến 07/11/2026 10:45 x 20 nút), chèn 6 đợt mưa > 30 mm/h dài 3 giờ; tỷ lệ lớp 0 / 1 / 2 là "
+        "70,7% / 17,9% / 11,4% ở cả ba chân trời và được dùng để chốt hợp đồng đặc trưng (Mục 2.4) cùng Baseline/"
+        "SHAP ban đầu. Bản đa mức mưa Tuần 7 (mock_hang_xanh_multi_rain.csv) mở rộng lên 21 ngày (40.160 dòng, "
+        "2.008 mốc từ 05/11 đến 25/11/2026, lặp nhiệt độ/độ ẩm/triều từ cửa sổ 05-07/11), rải đều 4 mức mưa "
+        "5/15/30/50 mm/h độc lập với ranh giới fold, gắn cờ flood_prone chuẩn cho đúng 6 nút (3, 4, 11, 14, 15, 18) "
+        "và mô phỏng trễ lan truyền hàng đợi 1 bước cạnh ngược chiều đi; tỷ lệ lớp 0 / 1 / 2 đạt 87,07% / 8,78% / "
+        "4,15%. Vì giao thông và kịch bản mưa là mô phỏng, các chỉ số trên nhánh này không đại diện cho hiệu năng "
+        "giao thông thực tế.",
+    )
 
     doc.add_heading("2.2. Trích xuất và kiểm tra đồ thị mạng đường cụm Hàng Xanh", level=2)
     add_p(
@@ -773,21 +841,96 @@ def build_report() -> docx.Document:
         "thoáng, speed_ratio >= 0.6), lớp 1 (Ùn ứ, 0.3 <= speed_ratio < 0.6) và lớp 2 (Kẹt xe nghiêm trọng, "
         "speed_ratio < 0.3). Ba cột nhãn y_t15, y_t30, y_t60 tương ứng trạng thái của cùng nút sau 1, 2 và 4 bước.",
     )
-    add_todo(doc, "Khang ([K1])", "Bổ sung bảng tóm tắt các nhóm cột (giao thông động, thời tiết, triều cường, thời gian, thuộc tính tĩnh) từ feature_dictionary.md.")
-
-    doc.add_heading("2.4. Pipeline lựa chọn đặc trưng (Feature Selection)", level=2)
     add_p(
         doc,
-        "Pipeline trong 01_feature_selection_pipeline.py cài đặt dạng transformer của scikit-learn để fit riêng "
-        "trên tập train của từng fold TimeSeriesSplit, tránh rò rỉ dữ liệu. Nhánh chính giữ nguyên tên đặc trưng "
-        "gốc cho mô hình cây và SHAP (VarianceThreshold 0.01 cho biến số, OneHotEncoder/OrdinalEncoder + kiểm "
-        "định Chi2 > 5.99 với df = 2, alpha = 0.05 cho biến phân loại). Nhánh rút gọn cho ST-GNN loại thêm các "
-        "cặp đa cộng tuyến |r| >= 0.9 nhưng bảo vệ tuyệt đối nhóm biến mưa và triều cường; nhánh PCA tách riêng "
-        "để đối chứng mức giảm chiều.",
+        "Hai nhánh dùng chung quy ước cột trong 02_feature_selection/feature_dictionary.md (Hàng Xanh đủ 29 đặc "
+        "trưng thô; METR-LA chỉ giữ 21 cột thực có, không bịa biến ngoại sinh). Độ trễ và nhãn được dịch theo từng "
+        "nút; lượng mưa Open-Meteo tại mốc HH:00 là tổng của giờ trước đó, nên giá trị ghép vào luôn là mưa đã xảy "
+        "ra. Các cột định danh (node_id, tọa độ) không đưa vào mô hình để tránh học thuộc từng nút. Bảng 2.2 tóm "
+        "tắt 29 đặc trưng thô.",
     )
     add_styled_table(
         doc,
-        caption="Bảng 2.2. Kết quả chọn lọc đặc trưng và giảm chiều trên 5-fold TimeSeriesSplit",
+        caption="Bảng 2.2. Năm nhóm đặc trưng thô dùng chung cho hai nhánh dữ liệu",
+        rows_data=[
+            ("Nhóm", "Đặc trưng", "Số cột", "Ghi chú"),
+            (
+                "Giao thông động",
+                "speed_kmh, volume_veh, speed_ratio, speed_lag1/2/4, speed_delta1, upstream_speed_min, "
+                "upstream_congested_cnt",
+                "9",
+                "Độ trễ 15/30/60 phút; upstream_* mô tả sóng lan truyền từ nút nguồn",
+            ),
+            (
+                "Thời tiết",
+                "rain_mm_h, rain_cum_3h_mm, temperature_c, humidity_pct, rain_level",
+                "5",
+                "rain_level mức 4 là mưa > 30 mm/h",
+            ),
+            ("Triều cường", "tide_level_m, tide_alert", "2", "Ngưỡng báo động 1,40 / 1,50 / 1,60 m"),
+            ("Thời gian", "hour_sin, hour_cos, time_slot, is_weekend", "4", "time_slot: đêm, bình thường, cao điểm"),
+            (
+                "Tĩnh của nút",
+                "free_flow_kmh, lanes_in_mean, maxspeed_in_kmh, in_degree, out_degree, dist_center_m, road_type, "
+                "has_twoway, flood_prone",
+                "9",
+                "Từ nodes.csv, edges.csv; flood_prone gắn cho 6 nút",
+            ),
+            ("Tổng", "22 biến số, 3 thứ bậc, 4 định danh", "29", "32 cột sau One-Hot"),
+        ],
+        col_widths_cm=[2.6, 6.6, 1.4, 4.7],
+        left_cols={0, 1, 3},
+        font_size=10.0,
+    )
+
+    doc.add_heading("2.4. Pipeline lựa chọn đặc trưng (Feature Selection)", level=2)
+
+    doc.add_heading("2.4.1. Thiết kế pipeline chống rò rỉ dữ liệu", level=3)
+    add_p(
+        doc,
+        "Pipeline (02_feature_selection/01_feature_selection_pipeline.py) được cài đặt dạng transformer của "
+        "scikit-learn. Mọi bước có học từ dữ liệu chỉ fit trên phần train của từng fold TimeSeriesSplit 5 fold, chia "
+        "theo mốc thời gian và có khoảng đệm 1, 2, 4 bước cho t+15', t+30', t+60'. Biến số được chuẩn hóa MinMax và "
+        "loại nếu phương sai nhỏ hơn 0,01; hệ số Pearson chỉ dùng để tham khảo vì tác động của mưa và triều là phi "
+        "tuyến. Biến phân loại (3 thứ bậc, 4 định danh mã hóa One-Hot) được giữ khi χ² > 5,99 (df = 2, α = 0,05). "
+        "Một đặc trưng được chốt khi được chọn ở hơn nửa số fold. Tập rút gọn cho ST-GNN loại thêm biến có MI thấp "
+        "hơn trong mỗi cặp |r| ≥ 0,9, nhưng không bao giờ loại biến mưa và triều. Nhánh PCA (giữ 95% phương sai) "
+        "được tách riêng để đối chứng, không dùng cho SHAP vì thành phần chính làm mất ý nghĩa vật lý của biến.",
+    )
+
+    doc.add_heading("2.4.2. Kết quả chọn lọc và giảm chiều", level=3)
+    add_styled_table(
+        doc,
+        caption="Bảng 2.3. Giá trị χ² trung bình 5 fold của các biến phân loại sau mã hóa (ngưỡng 5,99)",
+        rows_data=[
+            ("Đặc trưng", "t+15'", "t+30'", "t+60'", "Kết luận"),
+            ("rain_level", "1.933,90", "1.821,26", "1.740,94", "Giữ"),
+            ("road_type_trunk", "273,62", "274,12", "275,94", "Giữ"),
+            ("time_slot", "199,39", "171,32", "86,61", "Giữ"),
+            ("road_type_tertiary", "186,03", "180,83", "176,08", "Giữ"),
+            ("road_type_primary", "85,72", "86,67", "88,04", "Giữ"),
+            ("tide_alert", "86,15", "64,07", "41,41", "Giữ"),
+            ("flood_prone_1", "75,84", "76,31", "77,04", "Giữ"),
+            ("has_twoway_1", "40,78", "39,55", "38,41", "Giữ"),
+            ("road_type_secondary", "20,17", "20,33", "20,59", "Giữ"),
+            ("is_weekend_1", "8,37", "6,63", "3,10", "Loại (chỉ đạt ở 1/5 fold)"),
+        ],
+        col_widths_cm=[4.2, 2.2, 2.2, 2.2, 4.4],
+        left_cols={0, 4},
+        font_size=10.0,
+        keep_together=True,
+    )
+    add_p(
+        doc,
+        "flood_prone_1 đạt χ² khoảng 76 ở cả ba chân trời, gấp khoảng 13 lần ngưỡng; tại t+15', tỷ lệ lớp 2 ở 6 nút "
+        "dễ ngập là 20,7%, so với 7,4% ở các nút còn lại. rain_level có χ² lớn nhất, nhưng con số này phản ánh thiết "
+        "kế của bộ mô phỏng nhiều hơn thực tế. χ² của time_slot và tide_alert giảm khi chân trời dài ra, còn "
+        "flood_prone_1 gần như không đổi vì là thuộc tính tĩnh. is_weekend_1 bị loại vì chỉ đạt ngưỡng ở 1/5 fold: "
+        "chuỗi mô phỏng chỉ kéo dài từ thứ Năm đến sáng thứ Bảy.",
+    )
+    add_styled_table(
+        doc,
+        caption="Bảng 2.4. Kết quả chọn lọc đặc trưng và giảm chiều trên 5-fold TimeSeriesSplit",
         rows_data=[
             ("Tập đặc trưng", "Số cột", "Tỷ lệ giảm", "Mục đích sử dụng / Ghi chú"),
             ("Sau mã hóa ban đầu", "32", "-", "29 biến thô (gồm flood_prone) sau One-Hot"),
@@ -797,9 +940,36 @@ def build_report() -> docx.Document:
         ],
         col_widths_cm=[4.2, 3.0, 2.2, 5.9],
         left_cols={0, 3},
-        font_size=10.5,
+        font_size=10.0,
     )
-    add_todo(doc, "Khang ([K1])", "Phân tích kết quả Chi2 ~ 76 của flood_prone_1, giải thích lưu ý đọc Mutual Information của biến thời tiết chung, chèn Hình 2.2 từ 01_Feature_Selection.ipynb và cập nhật số liệu nếu chạy lại trên dữ liệu [T1] mới.")
+    add_p(
+        doc,
+        "Ba biến bị loại khỏi tập rút gọn đều dư thừa về mặt vật lý: speed_kmh (r = 0,965 với speed_ratio), "
+        "speed_lag2 (r = 0,932 với speed_lag1) và temperature_c (r = -0,986 với humidity_pct). Không biến mưa hay "
+        "triều nào bị loại. Mục tiêu giảm 40% số chiều chỉ đạt ở nhánh PCA (40,6%). Muốn đạt mục tiêu này trên tập "
+        "giữ tên gốc thì phải bỏ biến mưa hoặc triều, nên đề xuất là trình bày song song cả hai con số.",
+    )
+    add_todo(doc, "Cả nhóm ([H2])", "Chốt cách trình bày mục tiêu giảm 40% số chiều (feature_dictionary.md Mục VII.7) và sửa lại đoạn trên nếu nhóm quyết định khác.")
+
+    doc.add_heading("2.4.3. Xếp hạng Mutual Information và hạn chế", level=3)
+    add_p(
+        doc,
+        "Hình 2.2a xếp hạng 32 cột theo Mutual Information (MI) với nhãn y_t15. Hạng MI không được dùng để kết luận "
+        "về tác động của từng biến, vì hai lý do. Thứ nhất, tide_level_m, humidity_pct và temperature_c có giá trị "
+        "chung cho cả 20 nút tại mỗi mốc, trên chuỗi chỉ dài 2,4 ngày, nên MI bắt được nhịp giờ cao điểm thông qua "
+        "chúng: tide_level_m đứng hạng 5 theo MI nhưng hạng 12 theo SHAP. Thứ hai, tác động của mưa mang tính "
+        "ngưỡng: rain_cum_3h_mm đứng hạng 15 theo MI nhưng hạng 2 theo SHAP. Đây cũng là lý do pipeline không lọc "
+        "biến mưa và triều bằng Pearson hay MI. Hình 2.2b cho thấy nhánh PCA cần 10 thành phần chính để giữ 95% "
+        "phương sai của 21 biến số. Toàn bộ số liệu Mục 2.4 được tính trên bản nền 4.640 dòng và giữ làm hợp đồng "
+        "27 đặc trưng cố định (selected_features.json) cho mô hình ST-GNN ([T2]); khi đối chứng thêm trên bản đa "
+        "mức mưa 40.160 dòng sẽ xuất ra thư mục riêng để không làm thay đổi checksum hợp đồng (các lệnh tái lập ở Bảng A.2).",
+    )
+    add_figure(
+        doc,
+        FS_MI_PCA_IMG,
+        "Hình 2.2. Xếp hạng đặc trưng theo Mutual Information (a) và phương sai tích lũy của nhánh PCA (b)",
+        width_cm=11.5,
+    )
 
     # =========================================================================
     # CHƯƠNG 3
@@ -1150,6 +1320,7 @@ def build_report() -> docx.Document:
             ("Cài thư viện", "pip install -r requirements.txt"),
             ("Xuất bản đồ tĩnh đồ thị (Hình 2.1)", "python 01_data_sample/plot_gis_graph_figure.py"),
             ("Chạy lọc đặc trưng", "python 02_feature_selection/01_feature_selection_pipeline.py"),
+            ("Xuất biểu đồ MI & PCA (Hình 2.2)", "python 02_feature_selection/plot_feature_selection_figure.py"),
             ("Chạy Baseline ML & xuất xác suất", "python 03_models_evaluation/mock_ml_pipeline.py\npython 03_models_evaluation/export_p_class2.py"),
             ("Chạy phân tích SHAP", "python 03_models_evaluation/shap_analysis.py"),
             ("Xuất bản đồ nhiệt Folium & ảnh", "python 01_data_sample/build_propagation_heatmap.py"),
