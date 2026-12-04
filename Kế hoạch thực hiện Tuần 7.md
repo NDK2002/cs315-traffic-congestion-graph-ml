@@ -60,8 +60,8 @@ flowchart TD
 
 | Mã CV | Phụ trách | Hạn | Tiến độ | Trạng thái và ghi chú |
 | :---: | :--- | :---: | :---: | :--- |
-| `[T1]` | Phạm Thành Trung | `03/12` | 50% | **Ưu tiên 1:** đang hoàn thiện `METR-LA` 15 phút và Hàng Xanh đa mức mưa (`5/15/30/50 mm/h`) dùng đúng 6 nút `flood_prone` có độ trễ lan truyền. |
-| `[T2]` | Phạm Thành Trung | `05/12` | 0% | **Ưu tiên 1:** chờ `[T1]`; huấn luyện ST-GNN / Ensemble trong `02_Model_Training.ipynb` và xuất `p_class2_stgnn.csv`. |
+| `[T1]` | Phạm Thành Trung | `03/12` | 100% (nhánh bàn giao, chờ review/merge) | METR-LA 15 phút mở rộng 32 cảm biến/84 ngày; Hàng Xanh đủ mưa `5/15/30/50 mm/h`, đúng 6 nút ngập và sóng lan có độ trễ. Nguồn, thiếu đo và giới hạn dữ liệu ghi trong metadata/README. |
+| `[T2]` | Phạm Thành Trung | `05/12` | 100% sản phẩm (chờ review/merge; còn giới hạn hiệu năng METR-LA) | Notebook đã chạy Hàng Xanh 5-fold CV; METR-LA chọn kiến trúc bằng validation, bản cuối train 56 ngày/validation 14 ngày/test tương lai 14 ngày. Có ST-GNN/GAT, Ensemble, xác suất 7 cột, metric, checkpoint và đối chứng đổi ngưỡng. Hàng Xanh đạt mục tiêu trung bình 3 horizon; METR-LA chưa đồng thời đạt Recall 85%/F1 80%, giữ nguyên số liệu. Toàn repo 87 test pass. |
 | `[H1]` | Trần Hoàng Hôn | `04/12` | 100% | Đã xong (`02/12`): dựng khung `05_report_slides/Báo cáo Đồ án CS315.docx` chuẩn UIT (A4, 6 chương, 25 mục, 13 bảng, 3 hình, TOC tự động, 9 trích dẫn IEEE), `generate_final_report_template.py` và `Hướng dẫn viết báo cáo.md`. |
 | `[K1]` | Nguyễn Duy Khang | `05/12` | 0% | Làm ngay Chương 2 báo cáo; chạy lại `01_feature_selection_pipeline.py` ngay khi `[T1]` cập nhật dữ liệu mới. |
 | `[D1]` | Vũ Văn Duy | `05/12` | 0% | Làm ngay phần phương pháp SHAP và bản đồ nhiệt cho Chương 4 báo cáo. |
@@ -122,9 +122,9 @@ flowchart TD
 
 ## V. Tiêu chí hoàn thành Tuần 7 (Hạn `08/12/2026`)
 
-- [ ] **1. Dữ liệu và mô hình ST-GNN (`[T1]`, `[T2]`):**
-  - [ ] Có tập `METR-LA` 15 phút và dữ liệu Hàng Xanh đa mức mưa dùng thống nhất 6 nút `flood_prone` có độ trễ lan truyền.
-  - [ ] Notebook `03_models_evaluation/02_Model_Training.ipynb` chạy hoàn chỉnh, xuất `p_class2_stgnn.csv` đúng 7 cột và `stgnn_vs_baseline_metrics.csv`.
+- [x] **1. Dữ liệu và mô hình ST-GNN (`[T1]`, `[T2]`, hoàn tất trên nhánh bàn giao, chờ review/merge):**
+  - [x] Có tập `METR-LA` 15 phút và dữ liệu Hàng Xanh đa mức mưa dùng thống nhất 6 nút `flood_prone` có độ trễ lan truyền.
+  - [x] Notebook `03_models_evaluation/02_Model_Training.ipynb` chạy hoàn chỉnh, xuất `p_class2_stgnn.csv` đúng 7 cột và `stgnn_vs_baseline_metrics.csv`.
 - [ ] **2. Đối chứng Benchmark (`[K1]`, `[K2]`):**
   - [ ] Có bảng `benchmark_comparison_table.csv` so sánh Baseline ML với ST-GNN trên cả `METR-LA` và Hàng Xanh.
 - [ ] **3. Cập nhật SHAP, Bản đồ nhiệt và AI Agent (`[D2]`, `[S2]`):**

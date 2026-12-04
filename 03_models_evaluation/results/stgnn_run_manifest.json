@@ -1,0 +1,465 @@
+{
+  "seed": 31514,
+  "splits": 5,
+  "max_epochs": 50,
+  "history_steps": 8,
+  "hidden_dim": 32,
+  "learning_rate": 0.003,
+  "batch_size": 64,
+  "patience": 8,
+  "selection_sha256": "678c0cf395e3e2f329193e6bdfe2ec9966534dc633342469817f2ead2b5e0a4e",
+  "python": "3.11.9",
+  "torch": "2.15.0+cpu",
+  "packages": {
+    "numpy": "2.2.6",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "torch": "2.15.0+cpu",
+    "joblib": "1.6.0"
+  },
+  "evaluation": "H\u00e0ng Xanh 5-fold chronological CV; METR-LA frozen future holdout days 71-84; architecture selected only on days 1-21, final fitting 1-56, calibration/early stopping 57-70",
+  "pr_auc_definition": "one-vs-rest Average Precision (not trapezoidal PR integral)",
+  "feature_contract": "K1 selected_compact is fixed before this run; Hang Xanh uses 27, METR-LA only applicable measured/topological/time features",
+  "datasets": {
+    "hang_xanh": {
+      "data_sha256": "879ba6d7cdafd72f2af90ab3641f782a97d07b6b3aeff2a93c17da40d586817e",
+      "adj_sha256": "8139085ade5aa298da772292bccc0bc064c5322728984848632b90d99708b440",
+      "nodes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "timestamps": 2008,
+      "features": {
+        "y_t15": {
+          "used": [
+            "volume_veh",
+            "speed_ratio",
+            "speed_lag1",
+            "speed_lag4",
+            "upstream_speed_min",
+            "upstream_congested_cnt",
+            "rain_mm_h",
+            "rain_cum_3h_mm",
+            "humidity_pct",
+            "tide_level_m",
+            "hour_sin",
+            "hour_cos",
+            "free_flow_kmh",
+            "lanes_in_mean",
+            "maxspeed_in_kmh",
+            "in_degree",
+            "out_degree",
+            "dist_center_m",
+            "time_slot",
+            "rain_level",
+            "tide_alert",
+            "road_type_trunk",
+            "road_type_primary",
+            "road_type_secondary",
+            "road_type_tertiary",
+            "has_twoway_1",
+            "flood_prone_1"
+          ],
+          "unavailable": []
+        },
+        "y_t30": {
+          "used": [
+            "volume_veh",
+            "speed_ratio",
+            "speed_lag1",
+            "speed_lag4",
+            "upstream_speed_min",
+            "upstream_congested_cnt",
+            "rain_mm_h",
+            "rain_cum_3h_mm",
+            "humidity_pct",
+            "tide_level_m",
+            "hour_sin",
+            "hour_cos",
+            "free_flow_kmh",
+            "lanes_in_mean",
+            "maxspeed_in_kmh",
+            "in_degree",
+            "out_degree",
+            "dist_center_m",
+            "time_slot",
+            "rain_level",
+            "tide_alert",
+            "road_type_trunk",
+            "road_type_primary",
+            "road_type_secondary",
+            "road_type_tertiary",
+            "has_twoway_1",
+            "flood_prone_1"
+          ],
+          "unavailable": []
+        },
+        "y_t60": {
+          "used": [
+            "volume_veh",
+            "speed_ratio",
+            "speed_lag1",
+            "speed_lag4",
+            "upstream_speed_min",
+            "upstream_congested_cnt",
+            "rain_mm_h",
+            "rain_cum_3h_mm",
+            "humidity_pct",
+            "tide_level_m",
+            "hour_sin",
+            "hour_cos",
+            "free_flow_kmh",
+            "lanes_in_mean",
+            "maxspeed_in_kmh",
+            "in_degree",
+            "out_degree",
+            "dist_center_m",
+            "time_slot",
+            "rain_level",
+            "tide_alert",
+            "road_type_trunk",
+            "road_type_primary",
+            "road_type_secondary",
+            "road_type_tertiary",
+            "has_twoway_1",
+            "flood_prone_1"
+          ],
+          "unavailable": []
+        }
+      },
+      "evaluation": "chronological_cv"
+    },
+    "metr_la": {
+      "data_sha256": "8cdb8405bd966e568aa6550aaaa81f0f498c00e1fe9122a6a7ed7d3738e875e6",
+      "adj_sha256": "c2530173f7c59e9e1b62d4f3364d12e5d958768ba58d3f70920bd01eee4e13be",
+      "nodes": [
+        3,
+        4,
+        5,
+        6,
+        12,
+        15,
+        16,
+        17,
+        23,
+        29,
+        30,
+        33,
+        38,
+        48,
+        64,
+        65,
+        80,
+        91,
+        93,
+        101,
+        124,
+        133,
+        134,
+        136,
+        138,
+        144,
+        160,
+        165,
+        166,
+        170,
+        187,
+        196
+      ],
+      "timestamps": 8056,
+      "features": {
+        "y_t15": {
+          "used": [
+            "speed_ratio",
+            "speed_lag1",
+            "speed_lag4",
+            "upstream_speed_min",
+            "upstream_congested_cnt",
+            "hour_sin",
+            "hour_cos",
+            "free_flow_kmh",
+            "in_degree",
+            "out_degree",
+            "time_slot"
+          ],
+          "unavailable": [
+            "volume_veh",
+            "rain_mm_h",
+            "rain_cum_3h_mm",
+            "humidity_pct",
+            "tide_level_m",
+            "lanes_in_mean",
+            "maxspeed_in_kmh",
+            "dist_center_m",
+            "rain_level",
+            "tide_alert",
+            "road_type_trunk",
+            "road_type_primary",
+            "road_type_secondary",
+            "road_type_tertiary",
+            "has_twoway_1",
+            "flood_prone_1"
+          ]
+        },
+        "y_t30": {
+          "used": [
+            "speed_ratio",
+            "speed_lag1",
+            "speed_lag4",
+            "upstream_speed_min",
+            "upstream_congested_cnt",
+            "hour_sin",
+            "hour_cos",
+            "free_flow_kmh",
+            "in_degree",
+            "out_degree",
+            "time_slot"
+          ],
+          "unavailable": [
+            "volume_veh",
+            "rain_mm_h",
+            "rain_cum_3h_mm",
+            "humidity_pct",
+            "tide_level_m",
+            "lanes_in_mean",
+            "maxspeed_in_kmh",
+            "dist_center_m",
+            "rain_level",
+            "tide_alert",
+            "road_type_trunk",
+            "road_type_primary",
+            "road_type_secondary",
+            "road_type_tertiary",
+            "has_twoway_1",
+            "flood_prone_1"
+          ]
+        },
+        "y_t60": {
+          "used": [
+            "speed_ratio",
+            "speed_lag1",
+            "speed_lag4",
+            "upstream_speed_min",
+            "upstream_congested_cnt",
+            "hour_sin",
+            "hour_cos",
+            "free_flow_kmh",
+            "in_degree",
+            "out_degree",
+            "time_slot"
+          ],
+          "unavailable": [
+            "volume_veh",
+            "rain_mm_h",
+            "rain_cum_3h_mm",
+            "humidity_pct",
+            "tide_level_m",
+            "lanes_in_mean",
+            "maxspeed_in_kmh",
+            "dist_center_m",
+            "rain_level",
+            "tide_alert",
+            "road_type_trunk",
+            "road_type_primary",
+            "road_type_secondary",
+            "road_type_tertiary",
+            "has_twoway_1",
+            "flood_prone_1"
+          ]
+        }
+      },
+      "evaluation": "future_holdout",
+      "selection_config_sha256": "1aa437be514928b1c3942fead561c51cd4ff3a2641a95e2fa7dab97be94ebe43",
+      "fit_source_days": "1-56 (horizon purge; fixed train anchor stride 2)",
+      "validation_source_days": "57-70",
+      "holdout_source_days": "71-84",
+      "train_anchor_stride": 2,
+      "test_start": "2012-05-10 15:15:00",
+      "test_end": "2012-05-24 14:00:00",
+      "label_thresholds_changed": false,
+      "configuration": {
+        "development_data_sha256": "476b554b0a33fc4777ba90b01cb8e4523933f425a275b4592bacaa579032cae4",
+        "selection_sha256": "678c0cf395e3e2f329193e6bdfe2ec9966534dc633342469817f2ead2b5e0a4e",
+        "selection_period": "first 21 source days only; first 14 fit, last 7 validate; horizon purge",
+        "reserved_test": "source days 71-84; final fit 1-56 with fixed stride 2, early stopping/calibration 57-70",
+        "threshold_objective": "if both targets feasible maximize F1; else maximize min(recall/.85,F1/.8)",
+        "candidates": [
+          {
+            "name": "legacy_balanced_h8",
+            "architecture": "legacy",
+            "history": 8,
+            "hidden": 32,
+            "weight_power": 1.0
+          },
+          {
+            "name": "residual_sqrt_h8",
+            "architecture": "residual",
+            "history": 8,
+            "hidden": 48,
+            "weight_power": 0.5
+          },
+          {
+            "name": "residual_sqrt_h24",
+            "architecture": "residual",
+            "history": 24,
+            "hidden": 48,
+            "weight_power": 0.5
+          },
+          {
+            "name": "attention_sqrt_h24",
+            "architecture": "attention",
+            "history": 24,
+            "hidden": 48,
+            "weight_power": 0.5
+          },
+          {
+            "name": "residual_balanced_h24",
+            "architecture": "residual",
+            "history": 24,
+            "hidden": 48,
+            "weight_power": 1.0
+          }
+        ],
+        "selected": {
+          "y_t15": {
+            "name": "residual_sqrt_h24",
+            "architecture": "residual",
+            "history": 24,
+            "hidden": 48,
+            "weight_power": 0.5,
+            "selected_validation_metrics": {
+              "recall_class2": 0.8281853281853282,
+              "f1_class2": 0.779291553133515,
+              "pr_auc_class2": 0.8532658718448765
+            }
+          },
+          "y_t30": {
+            "name": "attention_sqrt_h24",
+            "architecture": "attention",
+            "history": 24,
+            "hidden": 48,
+            "weight_power": 0.5,
+            "selected_validation_metrics": {
+              "recall_class2": 0.7799227799227799,
+              "f1_class2": 0.7335451656831593,
+              "pr_auc_class2": 0.780956066686161
+            }
+          },
+          "y_t60": {
+            "name": "attention_sqrt_h24",
+            "architecture": "attention",
+            "history": 24,
+            "hidden": 48,
+            "weight_power": 0.5,
+            "selected_validation_metrics": {
+              "recall_class2": 0.7265700483091787,
+              "f1_class2": 0.6830154405086285,
+              "pr_auc_class2": 0.7349550872114302
+            }
+          }
+        },
+        "original_development_csv_sha256": "3e023c2593f62d499cd4e9ced6b8c56f8b4df1ceeeb24bf898632aae19aab279",
+        "search_code_sha256": "dade743ca37496d908faea951194fb88a62f23fcec5c1efd22dd878a489767cf",
+        "max_epochs": 70,
+        "configuration_frozen_at_utc": "2026-12-03T09:44:14.366405+00:00",
+        "metadata_note": "Candidate scores/choices unchanged. Prefix-normalized cache signature and expanded-data evaluation protocol finalized after the 21-day architecture search, before preparing/scoring the expanded holdout. Canonical LF text fingerprint migration only; selected parameter digest and learned tensors verified unchanged after evaluation.",
+        "selected_parameters_sha256": "0b460a215ab96acb1009956940e024bc09abf8ac35afce0f9c259003b97406f5",
+        "text_hash_normalization": "CRLF -> LF before SHA-256; model choices unchanged"
+      },
+      "selected_parameters_sha256": "0b460a215ab96acb1009956940e024bc09abf8ac35afce0f9c259003b97406f5"
+    }
+  },
+  "saved_weights": [
+    {
+      "file": "hang_xanh_y_t15_preprocessing_trees.joblib",
+      "sha256": "5fc7d7328c4a5091f0d845831d00f003a8f63b72a8c4ad803c1d32f1d1cc9034",
+      "bytes": 9005628
+    },
+    {
+      "file": "hang_xanh_y_t15_stgnn.pt",
+      "sha256": "c560fb4478c7bf1be36e7b6c323dae7e37c86b29d5a3cea7b0bc0752861b77d6",
+      "bytes": 55900
+    },
+    {
+      "file": "hang_xanh_y_t30_preprocessing_trees.joblib",
+      "sha256": "8b292a6dd7596c39ff1f65ad3bc2bbadbdd73e106251f96b483b04d6ded7a3e4",
+      "bytes": 10258924
+    },
+    {
+      "file": "hang_xanh_y_t30_stgnn.pt",
+      "sha256": "3c1b0247d388ba11cd5230c4ece15d3e82790c33e3cbc861a7e004ca6ace6042",
+      "bytes": 55900
+    },
+    {
+      "file": "hang_xanh_y_t60_preprocessing_trees.joblib",
+      "sha256": "5fb2d78a45a93cb35d463ac7bc4297a1fa68be589ab2c8531e4a61f6ef67578f",
+      "bytes": 12526908
+    },
+    {
+      "file": "hang_xanh_y_t60_stgnn.pt",
+      "sha256": "db20ecede7a554f709ba86e980f629024e9c0cb70afc131bdd996b43e200d375",
+      "bytes": 55900
+    },
+    {
+      "file": "metr_la_y_t15_preprocessing_trees.joblib",
+      "sha256": "80f7935a26fc44b636152686b7c53fbf60a6f1f4aa7cc288880ec8c93282b74a",
+      "bytes": 61543630
+    },
+    {
+      "file": "metr_la_y_t15_stgnn.pt",
+      "sha256": "60fbec2034533914e375cb7d399a32bf38a9cec3a6c873778209a1d6c4ae904b",
+      "bytes": 98902
+    },
+    {
+      "file": "metr_la_y_t30_preprocessing_trees.joblib",
+      "sha256": "428ab0dce4cb5b5493e05b29627cb54109c1f2852dbe3013d7097ec510daecfc",
+      "bytes": 71716046
+    },
+    {
+      "file": "metr_la_y_t30_stgnn.pt",
+      "sha256": "01ed602b0b59909fcca5c571887e0959f9ba76a9c3ce5dc1cca354cce40c5640",
+      "bytes": 137082
+    },
+    {
+      "file": "metr_la_y_t60_preprocessing_trees.joblib",
+      "sha256": "4172503fb377be2c6655fcc9910350e0000163416ab92b33b7106db9cfd18807",
+      "bytes": 76652318
+    },
+    {
+      "file": "metr_la_y_t60_stgnn.pt",
+      "sha256": "162ad513780af005a3f2f34d54b787306f3761a83168fb6537b7736e60783a6c",
+      "bytes": 137082
+    }
+  ],
+  "protocol_version": 2,
+  "hang_xanh_cv_reused": true,
+  "shared_hyperparameters_apply_to": "hang_xanh; METR-LA has per-horizon configuration below",
+  "source_code_sha256": {
+    "train_stgnn.py": "e0f0769100a283693fc74b072a94bed7b4f488da50e08180fc45eb73d9b7e015",
+    "tune_metr_la.py": "dade743ca37496d908faea951194fb88a62f23fcec5c1efd22dd878a489767cf",
+    "evaluate_metr_la.py": "c83e8a070664d6b570c1432494d9345aa5b56e51db5e498d3bf13f66726c7025",
+    "run_week7.py": "62c30a7e3488d52285851997893a516c893e9c63f50b6af19623c4e6a0afe225",
+    "artifact_hashes.py": "18403016071e571c9067ad495ea2065384b6bfe63a2f327f87cc8ac3a17c2b5e"
+  },
+  "text_hash_normalization": "CRLF -> LF before SHA-256; binary weights/archive use raw byte hashes",
+  "metadata_migration": "Canonical text hashes only. Selected parameters and every learned tensor verified unchanged; no further numerical model selection after holdout evaluation."
+}
