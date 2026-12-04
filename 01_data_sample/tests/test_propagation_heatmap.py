@@ -181,3 +181,34 @@ def test_shap_analysis_add_flood_prone_idempotent_and_validates_nodes(monkeypatc
     # node_id không có trong nodes.csv phải báo lỗi rõ ràng
     with pytest.raises(ValueError, match="node_id"):
         sa.add_flood_prone(pd.DataFrame({"node_id": [1, 999]}))
+
+
+def test_pick_frames_and_filter_window_isolate_strongest_storm():
+    times = pd.date_range("2026-11-10 00:00:00", periods=400, freq="15min")
+    rows = []
+    for i, t in enumerate(times):
+        # Đợt mưa 1 nhẹ hơn (30 mm/h, 1 nút kẹt) ở đầu chuỗi
+        if 20 <= i <= 30:
+            rain, sev = 30.0, {3}
+        # Đợt mưa 2 mạnh hơn (50 mm/h, 2 nút kẹt) ở gần cuối chuỗi
+        elif 320 <= i <= 332:
+            rain, sev = 50.0, {1, 3}
+        else:
+            rain, sev = 0.0, set()
+        for nid in (1, 3):
+            p = 0.9 if nid in sev else 0.05
+            rows.append({"target_time": t, "node_id": nid, "horizon": "y_t15", "p_class2": p, "rain_mm_h": rain})
+    df = pd.DataFrame(rows)
+
+    frames = bph.pick_frames(df, n_frames=6)
+    assert len(frames) == 6
+    assert min(frames) >= times[318] and max(frames) <= times[335]
+
+    sliced = bph.filter_time_window(df, pad_hours=2.0, auto_slice_threshold=192)
+    assert sliced["target_time"].nunique() < 30
+    assert sliced["target_time"].min() >= times[320] - pd.Timedelta(hours=2)
+
+    custom = bph.filter_time_window(df, start="2026-11-10 05:00:00", end="2026-11-10 08:00:00")
+    assert custom["target_time"].min() >= pd.Timestamp("2026-11-10 05:00:00")
+    with pytest.raises(ValueError, match="cửa sổ thời gian"):
+        bph.filter_time_window(df, start="2026-12-01 00:00:00")

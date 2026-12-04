@@ -14,6 +14,7 @@
 Chạy:
     python 01_data_sample/build_propagation_heatmap.py
     python 01_data_sample/build_propagation_heatmap.py --horizon y_t60 --proba <file_xac_suat.csv>
+    python 01_data_sample/build_propagation_heatmap.py --proba 03_models_evaluation/results/p_class2_stgnn.csv --start "2026-11-12 03:00:00" --end "2026-11-12 14:00:00"
 """
 
 from __future__ import annotations
@@ -207,22 +208,79 @@ def build_map(nodes, edges, proba, horizon: str) -> folium.Map:
     return fmap
 
 
+def select_storm_event(proba: pd.DataFrame, max_gap_minutes: int = 90) -> list[pd.Timestamp]:
+    """Tách các đợt mưa lớn liên tục và chọn cơn mưa tiêu biểu nhất để minh họa."""
+    times = sorted(proba["target_time"].unique())
+    if not times or "rain_mm_h" not in proba:
+        return []
+    rain = proba.groupby("target_time")["rain_mm_h"].max().fillna(0.0)
+    heavy = [pd.Timestamp(t) for t in times if rain.get(t, 0.0) >= HEAVY_RAIN_MM_H]
+    if not heavy:
+        return []
+
+    events: list[list[pd.Timestamp]] = [[heavy[0]]]
+    gap_limit = pd.Timedelta(minutes=max_gap_minutes)
+    for t in heavy[1:]:
+        if t - events[-1][-1] <= gap_limit:
+            events[-1].append(t)
+        else:
+            events.append([t])
+
+    sev_counts = proba.assign(_sev=proba["p_class2"] >= 0.5).groupby("target_time")["_sev"].sum()
+
+    def _score(ev: list[pd.Timestamp]) -> tuple[float, int, int]:
+        return (float(rain.loc[ev].max()), int(sev_counts.loc[ev].max()), len(ev))
+
+    best = events[0]
+    best_score = _score(best)
+    for ev in events[1:]:
+        sc = _score(ev)
+        if sc > best_score:
+            best = ev
+            best_score = sc
+    return best
+
+
+def filter_time_window(
+    proba: pd.DataFrame,
+    start: str | None = None,
+    end: str | None = None,
+    pad_hours: float = 3.0,
+    auto_slice_threshold: int = 192,
+) -> pd.DataFrame:
+    """Giới hạn cửa sổ thời gian để HTML Folium nhẹ, tránh nhúng hàng nghìn mốc nhiều ngày."""
+    out = proba
+    if start is not None:
+        out = out[out["target_time"] >= pd.Timestamp(start)]
+    if end is not None:
+        out = out[out["target_time"] <= pd.Timestamp(end)]
+    if start is not None or end is not None:
+        if out.empty:
+            raise ValueError("Không còn dòng nào trong cửa sổ thời gian đã chọn")
+        return out.copy()
+
+    if pad_hours > 0 and out["target_time"].nunique() > auto_slice_threshold:
+        ev = select_storm_event(out)
+        if ev:
+            pad = pd.Timedelta(hours=pad_hours)
+            out = out[(out["target_time"] >= ev[0] - pad) & (out["target_time"] <= ev[-1] + pad)]
+        else:
+            keep = sorted(out["target_time"].unique())[-auto_slice_threshold:]
+            out = out[out["target_time"].isin(keep)]
+    return out.copy()
+
+
 def pick_frames(proba: pd.DataFrame, n_frames: int = 6) -> list[pd.Timestamp]:
     """Chọn các mốc quanh cơn mưa lớn: trước mưa, đầu mưa, lúc bắt đầu kẹt nặng, giữa, cuối mưa, sau mưa."""
     times = sorted(proba["target_time"].unique())
     target_n = min(n_frames, len(times))
-    rain = (
-        proba.groupby("target_time")["rain_mm_h"].max().fillna(0.0)
-        if "rain_mm_h" in proba
-        else pd.Series(0.0, index=times)
-    )
-    heavy = [t for t in times if rain.get(t, 0.0) >= HEAVY_RAIN_MM_H]
+    heavy = select_storm_event(proba)
     if not heavy:
         step = max(1, len(times) // target_n)
         return [pd.Timestamp(t) for t in times[::step][:target_n]]
     first, last = times.index(heavy[0]), times.index(heavy[-1])
     severe = proba[proba["p_class2"] >= 0.5]["target_time"]
-    severe_from_storm = severe[severe >= heavy[0]]
+    severe_from_storm = severe[(severe >= heavy[0]) & (severe <= heavy[-1] + pd.Timedelta(hours=3))]
     onset = times.index(severe_from_storm.min()) if len(severe_from_storm) else first
     picks = [first - 1, first, onset, (onset + last) // 2, last, last + 2]
     chosen = sorted({min(max(i, 0), len(times) - 1) for i in picks})
@@ -299,9 +357,18 @@ def main() -> None:
     parser.add_argument("--horizon", default="y_t15", choices=list(HORIZON_LABEL))
     parser.add_argument("--output", type=pathlib.Path, default=DEFAULT_HTML)
     parser.add_argument("--frames-png", type=pathlib.Path, default=DEFAULT_PNG)
+    parser.add_argument("--start", default=None, help="Mốc bắt đầu (YYYY-MM-DD HH:MM:SS)")
+    parser.add_argument("--end", default=None, help="Mốc kết thúc (YYYY-MM-DD HH:MM:SS)")
+    parser.add_argument(
+        "--pad-hours",
+        type=float,
+        default=3.0,
+        help="Số giờ đệm trước/sau cơn mưa khi dữ liệu dài (>48h); đặt 0 để giữ toàn bộ",
+    )
     args = parser.parse_args()
 
     nodes, edges, proba = load_inputs(args.proba, args.horizon)
+    proba = filter_time_window(proba, start=args.start, end=args.end, pad_hours=args.pad_hours)
     build_map(nodes, edges, proba, args.horizon).save(str(args.output))
     frames = save_frames(nodes, edges, proba, args.horizon, args.frames_png)
     print(f"Horizon {args.horizon}: {proba['target_time'].nunique()} mốc thời gian, {proba['node_id'].nunique()} nút")
