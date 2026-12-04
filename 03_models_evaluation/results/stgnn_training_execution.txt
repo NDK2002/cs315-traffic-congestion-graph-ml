@@ -1,0 +1,23 @@
+Hàng Xanh: reuse verified CV outputs (data/graph/K1 checksums match); --retrain-hang to refit
+METR-LA: frozen days 71-84 future holdout; no selection on test
+FROZEN TEST y_t15 STGNN: R=0.812 F1=0.757
+FROZEN TEST y_t15 STGNN_initial: R=0.874 F1=0.733
+FROZEN TEST y_t15 STGNN_initial_rethresholded: R=0.805 F1=0.760
+FROZEN TEST y_t15 LightGBM: R=0.802 F1=0.757
+FROZEN TEST y_t15 RandomForest: R=0.810 F1=0.756
+FROZEN TEST y_t15 Ensemble: R=0.815 F1=0.762
+FROZEN TEST y_t15 Persistence: R=0.736 F1=0.736
+FROZEN TEST y_t30 STGNN: R=0.733 F1=0.693
+FROZEN TEST y_t30 STGNN_initial: R=0.879 F1=0.588
+FROZEN TEST y_t30 STGNN_initial_rethresholded: R=0.737 F1=0.686
+FROZEN TEST y_t30 LightGBM: R=0.721 F1=0.686
+FROZEN TEST y_t30 RandomForest: R=0.720 F1=0.685
+FROZEN TEST y_t30 Ensemble: R=0.732 F1=0.689
+FROZEN TEST y_t30 Persistence: R=0.640 F1=0.641
+FROZEN TEST y_t60 STGNN: R=0.678 F1=0.634
+FROZEN TEST y_t60 STGNN_initial: R=0.891 F1=0.479
+FROZEN TEST y_t60 STGNN_initial_rethresholded: R=0.662 F1=0.631
+FROZEN TEST y_t60 LightGBM: R=0.666 F1=0.630
+FROZEN TEST y_t60 RandomForest: R=0.663 F1=0.633
+FROZEN TEST y_t60 Ensemble: R=0.681 F1=0.639
+FROZEN TEST y_t60 Persistence: R=0.521 F1=0.522

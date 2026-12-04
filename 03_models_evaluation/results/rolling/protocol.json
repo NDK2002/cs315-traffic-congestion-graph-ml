@@ -1,0 +1,101 @@
+{
+  "evaluation": "retrospective_rolling_origin",
+  "independent_holdout": false,
+  "seen_data_disclosure": "All 119 source days were inspected in prior work; do not present these as unseen generalization scores",
+  "fold_bounds_source_days": [
+    [
+      56,
+      70,
+      94
+    ],
+    [
+      80,
+      94,
+      119
+    ]
+  ],
+  "candidates": [
+    {
+      "name": "TCN_base",
+      "kind": "tcn",
+      "history": 12,
+      "stride": 4,
+      "hidden": 24,
+      "dilations": [
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "name": "TCN_dense_long",
+      "kind": "tcn",
+      "history": 24,
+      "stride": 2,
+      "hidden": 24,
+      "dilations": [
+        1,
+        2,
+        4,
+        8
+      ]
+    },
+    {
+      "name": "Diffusion_seq2seq",
+      "kind": "diffusion",
+      "history": 12,
+      "stride": 2,
+      "hidden": 16,
+      "diffusion_order": 2
+    }
+  ],
+  "seed": 31514,
+  "max_epochs": 24,
+  "patience": 5,
+  "min_delta": 0.001,
+  "batch": 32,
+  "learning_rate": 0.0015,
+  "weight_decay": 0.001,
+  "joint_huber_weight": 0.5,
+  "class_weight_power": 0.5,
+  "epoch_validation_stride": 2,
+  "scheduled_sampling": "diffusion only: probability .5*(1-epoch/max_epochs), training only; missing teacher falls back to prediction",
+  "blend_grid": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "selection_objective": "min(Recall/.85,F1/.8), tie-break F1; validation only",
+  "data_sha256": "8229ef4973d184dcf2990bea8824d9c2635c712586f6a5b13c14a6e00482f27b",
+  "selection_sha256": "678c0cf395e3e2f329193e6bdfe2ec9966534dc633342469817f2ead2b5e0a4e",
+  "features": [
+    "speed_ratio",
+    "speed_lag1",
+    "speed_lag4",
+    "upstream_speed_min",
+    "upstream_congested_cnt",
+    "hour_sin",
+    "hour_cos",
+    "free_flow_kmh",
+    "in_degree",
+    "out_degree",
+    "time_slot"
+  ],
+  "source_sha256": {
+    "rolling_metr_la.py": "fba240ed3b788479686f48de012fdc192db28edac9eeb4c2bba96c990599fcfc",
+    "fullgraph_metr_la.py": "0afc91e4fd8efa5e42546e2787abf21da63f9a5f83364d6180180a9d423ae792",
+    "tune_metr_la.py": "dade743ca37496d908faea951194fb88a62f23fcec5c1efd22dd878a489767cf",
+    "train_stgnn.py": "e0f0769100a283693fc74b072a94bed7b4f488da50e08180fc45eb73d9b7e015"
+  },
+  "versions": {
+    "torch": "2.15.0+cpu",
+    "numpy": "2.2.6",
+    "pandas": "3.1.1",
+    "lightgbm": "4.7.0",
+    "scikit-learn": "1.9.1"
+  },
+  "run_key": "9bbb186411e729de0f270b38413902d94c34dc7f8f71ffd1105fbca85a377b63",
+  "created_utc": "2026-12-03T12:46:14.010290+00:00"
+}
