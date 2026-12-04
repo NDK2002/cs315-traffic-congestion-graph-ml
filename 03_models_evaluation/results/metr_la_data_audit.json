@@ -1,0 +1,35 @@
+{
+  "rows": 64256,
+  "sensors": 32,
+  "timestamps": 2008,
+  "unobserved_input_share": 0.048275647410358564,
+  "target_definition_unchanged": "speed_ratio <0.3 -> 2; <0.6 -> 1; otherwise 0",
+  "label_distribution": {
+    "y_t15": {
+      "0.0": 47904,
+      "1.0": 10132,
+      "2.0": 3118,
+      "nan": 3102
+    },
+    "y_t30": {
+      "0.0": 47903,
+      "1.0": 10133,
+      "2.0": 3118,
+      "nan": 3102
+    },
+    "y_t60": {
+      "0.0": 47903,
+      "1.0": 10134,
+      "2.0": 3118,
+      "nan": 3101
+    }
+  },
+  "checks": {
+    "y_t15_future_label_mismatches": 0,
+    "y_t30_future_label_mismatches": 0,
+    "y_t60_future_label_mismatches": 0
+  },
+  "selection_policy": "No label thresholds changed, no easy sensors selected by outcomes, no missing future measurements treated as congestion.",
+  "audit_scope": "first 21 source days used for architecture search; not the final expanded dataset",
+  "prefix_timestamps": 2008
+}

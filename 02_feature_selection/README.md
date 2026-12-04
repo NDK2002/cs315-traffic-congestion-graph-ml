@@ -10,6 +10,7 @@
     * Cả hai đều là transformer của sklearn. Đặt vào `Pipeline` thì mỗi fold chỉ `fit` trên tập train, không rò rỉ dữ liệu.
     * Tuần 6: xếp hạng Mutual Information và tập rút gọn cho ST-GNN (`prune_collinear`). Cả hai đều tính trên phần train của từng fold.
   * `01_Feature_Selection.ipynb`: notebook chạy module, trình bày kết quả, biểu đồ và hướng dẫn dựng tensor `X (T, N, F)` cho ST-GNN
+  * `plot_feature_selection_figure.py`: xuất Hình 2.2 của báo cáo (300 DPI): (a) xếp hạng MI cho `y_t15`, (b) phương sai tích lũy nhánh PCA, ra `results/feature_selection_mi_pca.png` (bản dọc cho Word) và `results/feature_selection_mi_pca_slide.png` (bản ngang cho Slide 10). Chạy lại sau mỗi lần chạy lại pipeline
   * `tests/test_feature_selection.py`: smoke test (ghép `flood_prone`, chống rò rỉ, bảo vệ biến mưa/triều, định dạng file kết quả)
   * `results/` (sinh ra khi chạy module trên mock dataset):
     * `selected_features.json`, với mỗi nhãn:
@@ -40,6 +41,7 @@
 ```bash
 python 02_feature_selection/01_feature_selection_pipeline.py            # mặc định: mock Hàng Xanh
 python 02_feature_selection/01_feature_selection_pipeline.py --data <file.csv> --nodes <nodes.csv> --output-dir <thư mục>
+python 02_feature_selection/plot_feature_selection_figure.py            # xuất lại Hình 2.2 cho báo cáo
 python -m pytest 02_feature_selection/tests -q                          # smoke test
 ```
 

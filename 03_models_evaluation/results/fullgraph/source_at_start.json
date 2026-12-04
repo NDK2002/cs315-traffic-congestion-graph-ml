@@ -1,0 +1,10 @@
+{
+  "recorded_utc": "2026-12-03T11:36:01.553071+00:00",
+  "note": "Recorded during initial fit, before any fresh-test scoring; source unchanged since launch",
+  "source_sha256": {
+    "01_data_sample/prepare_metr_la_full.py": "e9378343fe33ff20cc327fbcdf477c0cb8d9ad66139f48e52e9f5714d90978d5",
+    "03_models_evaluation/fullgraph_metr_la.py": "0afc91e4fd8efa5e42546e2787abf21da63f9a5f83364d6180180a9d423ae792",
+    "03_models_evaluation/tune_metr_la.py": "dade743ca37496d908faea951194fb88a62f23fcec5c1efd22dd878a489767cf",
+    "03_models_evaluation/train_stgnn.py": "e0f0769100a283693fc74b072a94bed7b4f488da50e08180fc45eb73d9b7e015"
+  }
+}

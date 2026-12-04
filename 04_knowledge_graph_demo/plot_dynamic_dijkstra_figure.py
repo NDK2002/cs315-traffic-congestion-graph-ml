@@ -34,7 +34,7 @@ def _draw_panel(
     res: dict,
     title: str,
     highlight_hazard_nodes: set[str],
-    highlight_hazard_edges: set[tuple[str, str]],
+    highlight_hazard_edges: dict[tuple[str, str], str],
     label_offsets: dict[str, tuple[float, float]],
 ) -> None:
     pos = {
@@ -152,14 +152,14 @@ def _draw_panel(
             )
 
     # Annotate hazard edges (e.g. E_13)
-    for u, v in highlight_hazard_edges:
+    for (u, v), edge_label in highlight_hazard_edges.items():
         x1, y1 = pos[u]
         x2, y2 = pos[v]
         mx, my = (x1 + x2) / 2.0, (y1 + y2) / 2.0
         ax.text(
             mx - 0.00055,
             my,
-            "E_13 (Ngập ĐBL)",
+            edge_label,
             fontsize=7.5,
             fontweight="bold",
             color="#B91C1C",
@@ -255,7 +255,7 @@ def main() -> None:
         res_flood,
         title="(a) Né đoạn ngập Đinh Bộ Lĩnh E_13 (HX_06 → HX_16)\nMưa 42 mm/h, Triều 1.55 m (α = 4.0, β = 3.5)",
         highlight_hazard_nodes={"HX_04", "HX_03"},
-        highlight_hazard_edges={("HX_04", "HX_03")},
+        highlight_hazard_edges={("HX_04", "HX_03"): "E_13 (Ngập ĐBL)"},
         label_offsets=offsets_a,
     )
 
@@ -263,7 +263,7 @@ def main() -> None:
         "HX_03": (-0.00080, -0.00048),
         "HX_01": (-0.00010, 0.00055),
         "HX_02": (0.00000, -0.00058),
-        "HX_08": (0.00020, -0.00072),
+        "HX_08": (-0.00025, -0.00065),
         "HX_07": (0.00105, -0.00022),
         "HX_10": (0.00105, 0.00010),
         "HX_15": (0.0000, 0.00055),
@@ -278,7 +278,7 @@ def main() -> None:
         res_cong,
         title="(b) Né nút kẹt nặng HX_01 qua Cầu vượt HX_02 (HX_03 → HX_15)\nMưa 42 mm/h, P(kẹt HX_01) = 0.95 (α = 4.0, β = 3.5)",
         highlight_hazard_nodes={"HX_01", "HX_11"},
-        highlight_hazard_edges=set(),
+        highlight_hazard_edges={},
         label_offsets=offsets_b,
     )
 

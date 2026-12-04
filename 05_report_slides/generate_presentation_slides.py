@@ -22,6 +22,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 OUT_PPTX = Path(__file__).resolve().parent / "Slide bảo vệ Đồ án CS315.pptx"
 
 IMG_GRAPH_2_1 = REPO_ROOT / "01_data_sample" / "hang_xanh_gis_graph_map.png"
+IMG_FS_2_2 = REPO_ROOT / "02_feature_selection" / "results" / "feature_selection_mi_pca_slide.png"
 IMG_HEATMAP_4_3 = REPO_ROOT / "01_data_sample" / "hang_xanh_traffic_propagation_frames.png"
 IMG_SHAP_SUMMARY = REPO_ROOT / "03_models_evaluation" / "results" / "shap" / "summary_lightgbm_y_t15.png"
 IMG_SHAP_FORCE = REPO_ROOT / "03_models_evaluation" / "results" / "shap" / "force_lightgbm_y_t15_node04.png"
@@ -765,41 +766,32 @@ def build_slides() -> Presentation:
         0.55,
         1.28,
         5.95,
-        4.25,
-        "Nhánh 1: METR-LA (Cảm biến thực tế - Đối chứng)",
+        5.56,
+        "Nhánh 1: METR-LA (Cảm biến đo thật - Đối chứng)",
         [
-            ("Quy mô: ", "207 cảm biến giao thông cao tốc Los Angeles kèm ma trận khoảng cách thực tế."),
-            ("Chuẩn hóa: ", "Gộp từ bước 5 phút về bước 15 phút để đồng bộ chân trời dự báo với nhánh Hàng Xanh."),
-            ("Gán cột tương thích: ", "Tính free_flow_kmh theo phân vị 85 trên tập train; gán flood_prone = 0 để dùng chung schema."),
-            ("Vai trò: ", "Kiểm chứng khách quan hiệu năng Baseline ML và ST-GNN trên dữ liệu đo thật ngoài đời."),
+            ("Quy mô chuẩn hóa: ", "32 cảm biến liên thông (BFS) / 84 ngày = 257.792 dòng (8.056 mốc 15'); bản mở rộng 207 cảm biến / 119 ngày (metr_la_full_15min.npz)."),
+            ("Gộp 15' & thiếu đo: ", "Yêu cầu >= 2/3 mẫu dương; input ffill từ ngưỡng cố định 65 mph (104,61 km/h), nhãn thiếu đo (6,27%) giữ NaN và loại khỏi loss/metric."),
+            ("Schema thực tế (21 cột): ", "Không bịa thời tiết, triều hay ngập; ST-GNN dùng 11/27 biến khả dụng từ selected_compact."),
+            ("Vai trò: ", "Kiểm chứng khách quan mô hình trên số đo thật (lớp 2 chiếm 5,03% trên 241.654 nhãn quan sát được)."),
         ],
         accent=BLUE,
-        font_size=12.5,
+        font_size=12.0,
     )
     add_card(
         s6,
         6.83,
         1.28,
         5.95,
-        4.25,
+        5.56,
         "Nhánh 2: Cụm Hàng Xanh (Đồ thị & Thời tiết thật)",
         [
-            ("Hình học đường thật: ", "20 nút, 38 cạnh OSMnx kèm cờ flood_prone từ [H1]."),
-            ("Thời tiết thật (Open-Meteo): ", "Ghép 1h -> 15' bằng pd.merge_asof(..., direction='backward') chống lộ tương lai."),
-            ("Lịch triều Phú An: ", "Bản tin 307/2026 Đài KTTV Nam Bộ, nội suy cosine giữa các đỉnh/chân triều."),
-            ("Chuỗi lưu lượng mô phỏng: ", "Kịch bản đa mức mưa (5/15/30/50 mm/h) có độ trễ lan truyền giữa các nút kề."),
+            ("Hình học & thời tiết: ", "20 nút, 38 cạnh OSMnx (6 nút flood_prone); Open-Meteo (merge_asof backward) + triều Phú An nội suy cosine."),
+            ("Bản nền (4.640 dòng): ", "232 mốc (05-07/11/2026), 6 đợt mưa > 30 mm/h (lớp 2: 11,4%); chốt hợp đồng selected_features.json."),
+            ("Bản đa mức mưa Tuần 7 (40.160 dòng): ", "21 ngày (05-25/11/2026, 2.008 mốc), đủ 4 mức mưa 5/15/30/50 mm/h, lớp 2: 4,15%, có trễ lan truyền 1 bước cạnh."),
+            ("Lưu ý: ", "Lưu lượng và kịch bản mưa là mô phỏng phục vụ kiểm thử ngập kép."),
         ],
         accent=TEAL,
-        font_size=12.5,
-    )
-    add_todo_banner(
-        s6,
-        0.55,
-        5.75,
-        12.23,
-        1.05,
-        "Khang ([K1])",
-        "Điền số dòng, số mốc thời gian và khoảng ngày cụ thể của metr_la_sample.csv và mock_hang_xanh_multi_rain.csv sau khi [T1] hoàn tất.",
+        font_size=12.0,
     )
 
     # Slide 7: Quy ước đặc trưng & gán nhãn 3 mức ùn tắc
@@ -928,9 +920,9 @@ def build_slides() -> Presentation:
     add_card(
         s9,
         0.55,
-        4.22,
+        4.15,
         6.00,
-        1.55,
+        1.48,
         "Kiểm định biến ngập flood_prone_1 ([K1])",
         [
             ("Giá trị thống kê: ", "Đạt Chi2 xấp xỉ 76 >> 5.99 ở cả 3 chân trời dự báo."),
@@ -942,63 +934,60 @@ def build_slides() -> Presentation:
     add_card(
         s9,
         6.78,
-        4.22,
+        4.15,
         6.00,
-        1.55,
-        "Các cặp đa cộng tuyến |r| >= 0.9 đã xử lý",
+        1.48,
+        "Đa cộng tuyến |r| >= 0.9 (TB 5 fold train)",
         [
-            ("speed_kmh vs speed_ratio: ", "r = 0.964 -> giữ speed_ratio."),
-            ("speed_lag2 vs speed_lag1: ", "r = 0.937 -> giữ speed_lag1."),
-            ("temperature_c vs humidity_pct: ", "r = -0.977 -> giữ humidity_pct."),
+            ("speed_kmh vs speed_ratio: ", "r = 0.965 -> giữ speed_ratio."),
+            ("speed_lag2 vs speed_lag1: ", "r = 0.932 -> giữ speed_lag1."),
+            ("temperature_c vs humidity_pct: ", "r = -0.986 -> giữ humidity_pct."),
         ],
         accent=BLUE,
         font_size=12.0,
     )
-    add_todo_banner(
+    add_card(
         s9,
         0.55,
-        5.94,
+        5.76,
         12.23,
-        0.90,
-        "Khang ([K1])",
-        "Cập nhật lại bảng trên nếu chạy lại 01_feature_selection_pipeline.py trên dữ liệu đa mức mưa mới của [T1].",
+        1.08,
+        "Khóa hợp đồng đặc trưng cho ST-GNN ([K1] -> [T2])",
+        [
+            ("Giữ cố định selected_features.json: ", "27 cột rút gọn khóa SHA-256 làm đầu vào chuẩn cho ST-GNN; nếu đối chứng thêm trên mock_hang_xanh_multi_rain.csv thì xuất ra --output-dir riêng."),
+        ],
+        accent=AMBER,
+        fill=BG_AMBER_SOFT,
+        font_size=11.5,
     )
 
     # Slide 10: Xếp hạng Mutual Information & lý do tách riêng PCA
     s10 = new_blank_slide(prs)
     add_chrome(s10, "Phần 2/5 • MI & PCA", "Xếp hạng Mutual Information & Lý do tách riêng nhánh PCA", "Nguyễn Duy Khang (4.5')", 10, TEAL)
-    add_placeholder_box(
+    add_picture_fit(
         s10,
+        IMG_FS_2_2,
         0.55,
         1.28,
         7.15,
-        4.55,
-        "[TODO - Khang] Chèn Hình 2.2 từ 01_Feature_Selection.ipynb",
-        "Biểu đồ xếp hạng Mutual Information trung bình 5 fold và đường phương sai tích lũy PCA (95%).",
+        5.56,
+        caption="Hình 2.2. Xếp hạng Mutual Information (y_t15, trung bình 5 fold) và phương sai tích lũy PCA.",
     )
     add_card(
         s10,
         7.95,
         1.28,
         4.83,
-        4.55,
+        5.56,
         "2 lưu ý phương pháp quan trọng",
         [
             ("1. Vì sao tách riêng PCA: ", "Mỗi trục PC1, PC2 trộn lẫn vận tốc, mưa và thuộc tính tĩnh; SHAP không thể chỉ ra ngưỡng mưa hay độ nhạy triều cường nếu chạy trên PCA."),
             ("2. Cách đọc MI biến môi trường: ", "Trên chuỗi mock ngắn (~2.4 ngày), tide_level_m và humidity_pct dùng chung cho 20 nút nên đóng vai trò 'đồng hồ', làm MI bị thổi phồng."),
+            ("Số liệu χ² flood_prone_1: ", "Chỉ hạng 27/32 theo MI (t+15') nhưng χ² ≈ 76 (gấp ~13 lần ngưỡng 5.99) ở cả 3 chân trời; tỷ lệ kẹt nặng (lớp 2) ở 6 nút dễ ngập là 20.7%, so với 7.4% ở 14 nút còn lại."),
             ("Kết luận: ", "Dùng SHAP và dữ liệu đa mức mưa [T1] để đo tác động nhân quả thực của mưa/triều."),
         ],
         accent=AMBER,
         font_size=12.5,
-    )
-    add_todo_banner(
-        s10,
-        0.55,
-        6.00,
-        12.23,
-        0.84,
-        "Khang ([K1])",
-        "Xuất ảnh PNG biểu đồ Mutual Information & PCA từ 01_Feature_Selection.ipynb vào repo và chèn thay khung Hình 2.2.",
     )
 
     # =========================================================================

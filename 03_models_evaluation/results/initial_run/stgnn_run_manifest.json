@@ -1,0 +1,353 @@
+{
+  "seed": 31514,
+  "splits": 5,
+  "max_epochs": 50,
+  "history_steps": 8,
+  "hidden_dim": 32,
+  "learning_rate": 0.003,
+  "batch_size": 64,
+  "patience": 8,
+  "selection_sha256": "a32d81f0eb97c67af6147110a04de8bae9f911f73e7113b6c915cad91ceab181",
+  "python": "3.11.9",
+  "torch": "2.15.0+cpu",
+  "packages": {
+    "numpy": "2.2.6",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "torch": "2.15.0+cpu",
+    "joblib": "1.6.0"
+  },
+  "evaluation": "expanding outer TimeSeriesSplit; horizon-specific purge; inner last 20% validation with same purge; no outer fold used for model selection",
+  "pr_auc_definition": "one-vs-rest Average Precision (not trapezoidal PR integral)",
+  "feature_contract": "K1 selected_compact is fixed before this run; Hang Xanh uses 27, METR-LA only applicable measured/topological/time features",
+  "datasets": {
+    "hang_xanh": {
+      "data_sha256": "9aabe452c49a06cd845f2c1fa5824ead423f3e868bbeb69c186c95f79c5166c0",
+      "adj_sha256": "8fc2737917be7eb0eb9537dbf266415576e7f3178f1d720ab33fbada574ca88f",
+      "nodes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "timestamps": 2008,
+      "features": {
+        "y_t15": {
+          "used": [
+            "volume_veh",
+            "speed_ratio",
+            "speed_lag1",
+            "speed_lag4",
+            "upstream_speed_min",
+            "upstream_congested_cnt",
+            "rain_mm_h",
+            "rain_cum_3h_mm",
+            "humidity_pct",
+            "tide_level_m",
+            "hour_sin",
+            "hour_cos",
+            "free_flow_kmh",
+            "lanes_in_mean",
+            "maxspeed_in_kmh",
+            "in_degree",
+            "out_degree",
+            "dist_center_m",
+            "time_slot",
+            "rain_level",
+            "tide_alert",
+            "road_type_trunk",
+            "road_type_primary",
+            "road_type_secondary",
+            "road_type_tertiary",
+            "has_twoway_1",
+            "flood_prone_1"
+          ],
+          "unavailable": []
+        },
+        "y_t30": {
+          "used": [
+            "volume_veh",
+            "speed_ratio",
+            "speed_lag1",
+            "speed_lag4",
+            "upstream_speed_min",
+            "upstream_congested_cnt",
+            "rain_mm_h",
+            "rain_cum_3h_mm",
+            "humidity_pct",
+            "tide_level_m",
+            "hour_sin",
+            "hour_cos",
+            "free_flow_kmh",
+            "lanes_in_mean",
+            "maxspeed_in_kmh",
+            "in_degree",
+            "out_degree",
+            "dist_center_m",
+            "time_slot",
+            "rain_level",
+            "tide_alert",
+            "road_type_trunk",
+            "road_type_primary",
+            "road_type_secondary",
+            "road_type_tertiary",
+            "has_twoway_1",
+            "flood_prone_1"
+          ],
+          "unavailable": []
+        },
+        "y_t60": {
+          "used": [
+            "volume_veh",
+            "speed_ratio",
+            "speed_lag1",
+            "speed_lag4",
+            "upstream_speed_min",
+            "upstream_congested_cnt",
+            "rain_mm_h",
+            "rain_cum_3h_mm",
+            "humidity_pct",
+            "tide_level_m",
+            "hour_sin",
+            "hour_cos",
+            "free_flow_kmh",
+            "lanes_in_mean",
+            "maxspeed_in_kmh",
+            "in_degree",
+            "out_degree",
+            "dist_center_m",
+            "time_slot",
+            "rain_level",
+            "tide_alert",
+            "road_type_trunk",
+            "road_type_primary",
+            "road_type_secondary",
+            "road_type_tertiary",
+            "has_twoway_1",
+            "flood_prone_1"
+          ],
+          "unavailable": []
+        }
+      }
+    },
+    "metr_la": {
+      "data_sha256": "3e023c2593f62d499cd4e9ced6b8c56f8b4df1ceeeb24bf898632aae19aab279",
+      "adj_sha256": "7f56d4ab0944acb3263018a26054ae968bfad4d129b90b30713ca4951cadbfbf",
+      "nodes": [
+        3,
+        4,
+        5,
+        6,
+        12,
+        15,
+        16,
+        17,
+        23,
+        29,
+        30,
+        33,
+        38,
+        48,
+        64,
+        65,
+        80,
+        91,
+        93,
+        101,
+        124,
+        133,
+        134,
+        136,
+        138,
+        144,
+        160,
+        165,
+        166,
+        170,
+        187,
+        196
+      ],
+      "timestamps": 2008,
+      "features": {
+        "y_t15": {
+          "used": [
+            "speed_ratio",
+            "speed_lag1",
+            "speed_lag4",
+            "upstream_speed_min",
+            "upstream_congested_cnt",
+            "hour_sin",
+            "hour_cos",
+            "free_flow_kmh",
+            "in_degree",
+            "out_degree",
+            "time_slot"
+          ],
+          "unavailable": [
+            "volume_veh",
+            "rain_mm_h",
+            "rain_cum_3h_mm",
+            "humidity_pct",
+            "tide_level_m",
+            "lanes_in_mean",
+            "maxspeed_in_kmh",
+            "dist_center_m",
+            "rain_level",
+            "tide_alert",
+            "road_type_trunk",
+            "road_type_primary",
+            "road_type_secondary",
+            "road_type_tertiary",
+            "has_twoway_1",
+            "flood_prone_1"
+          ]
+        },
+        "y_t30": {
+          "used": [
+            "speed_ratio",
+            "speed_lag1",
+            "speed_lag4",
+            "upstream_speed_min",
+            "upstream_congested_cnt",
+            "hour_sin",
+            "hour_cos",
+            "free_flow_kmh",
+            "in_degree",
+            "out_degree",
+            "time_slot"
+          ],
+          "unavailable": [
+            "volume_veh",
+            "rain_mm_h",
+            "rain_cum_3h_mm",
+            "humidity_pct",
+            "tide_level_m",
+            "lanes_in_mean",
+            "maxspeed_in_kmh",
+            "dist_center_m",
+            "rain_level",
+            "tide_alert",
+            "road_type_trunk",
+            "road_type_primary",
+            "road_type_secondary",
+            "road_type_tertiary",
+            "has_twoway_1",
+            "flood_prone_1"
+          ]
+        },
+        "y_t60": {
+          "used": [
+            "speed_ratio",
+            "speed_lag1",
+            "speed_lag4",
+            "upstream_speed_min",
+            "upstream_congested_cnt",
+            "hour_sin",
+            "hour_cos",
+            "free_flow_kmh",
+            "in_degree",
+            "out_degree",
+            "time_slot"
+          ],
+          "unavailable": [
+            "volume_veh",
+            "rain_mm_h",
+            "rain_cum_3h_mm",
+            "humidity_pct",
+            "tide_level_m",
+            "lanes_in_mean",
+            "maxspeed_in_kmh",
+            "dist_center_m",
+            "rain_level",
+            "tide_alert",
+            "road_type_trunk",
+            "road_type_primary",
+            "road_type_secondary",
+            "road_type_tertiary",
+            "has_twoway_1",
+            "flood_prone_1"
+          ]
+        }
+      }
+    }
+  },
+  "saved_weights": [
+    {
+      "file": "hang_xanh_y_t15_preprocessing_trees.joblib",
+      "sha256": "5fc7d7328c4a5091f0d845831d00f003a8f63b72a8c4ad803c1d32f1d1cc9034",
+      "bytes": 9005628
+    },
+    {
+      "file": "hang_xanh_y_t15_stgnn.pt",
+      "sha256": "283e1537dfebfb06db34779f3bb0e8130b46e74c2ce967b903fa88f7b1775ee4",
+      "bytes": 55900
+    },
+    {
+      "file": "hang_xanh_y_t30_preprocessing_trees.joblib",
+      "sha256": "8b292a6dd7596c39ff1f65ad3bc2bbadbdd73e106251f96b483b04d6ded7a3e4",
+      "bytes": 10258924
+    },
+    {
+      "file": "hang_xanh_y_t30_stgnn.pt",
+      "sha256": "5135c6b8fccc8728bfe5ef6dea933d4e44f960ba6444f648ea6bc208a54e642e",
+      "bytes": 55900
+    },
+    {
+      "file": "hang_xanh_y_t60_preprocessing_trees.joblib",
+      "sha256": "5fb2d78a45a93cb35d463ac7bc4297a1fa68be589ab2c8531e4a61f6ef67578f",
+      "bytes": 12526908
+    },
+    {
+      "file": "hang_xanh_y_t60_stgnn.pt",
+      "sha256": "d5db72a6e10a5386476289d5780b69d66d764215e9c9f213aaa568f24fd8262c",
+      "bytes": 55900
+    },
+    {
+      "file": "metr_la_y_t15_preprocessing_trees.joblib",
+      "sha256": "c9fcd6e37f789a9f129682701931b12f139c1b160a8421c4ce2c21ca99fa225b",
+      "bytes": 22559064
+    },
+    {
+      "file": "metr_la_y_t15_stgnn.pt",
+      "sha256": "8af48a933e7a4d26ba6a022bb51bfff9c7de4bf074a8235d182bb468aac00e00",
+      "bytes": 54578
+    },
+    {
+      "file": "metr_la_y_t30_preprocessing_trees.joblib",
+      "sha256": "3df053e2a0f5f81a522968a0b9b55304109b9d2a9676d288c43ad5b989ca2cad",
+      "bytes": 24767192
+    },
+    {
+      "file": "metr_la_y_t30_stgnn.pt",
+      "sha256": "7c52d8bc013b5271a368a2c0a641b785265734607b5699bc845fe004972c94a8",
+      "bytes": 54578
+    },
+    {
+      "file": "metr_la_y_t60_preprocessing_trees.joblib",
+      "sha256": "57fd2df4ea9f771c032b8547cfde800e4d10d96faf3613c6896570cca721a3b1",
+      "bytes": 26548680
+    },
+    {
+      "file": "metr_la_y_t60_stgnn.pt",
+      "sha256": "86f094ba636ee2811fe7a3e54f71c6b2c847bcae8e3ad64b3a9b5f6bbeef9f74",
+      "bytes": 54578
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "fold": 2,
+  "frozen_utc": "2026-12-03T14:35:43.941089+00:00",
+  "protocol_sha256": "8c95fffeb429641e48fdebe5f41b672fd4da4ee0a55c2b944315b1a462d099d0",
+  "global_choices": [
+    {
+      "graph": "Diffusion_seq2seq",
+      "weight": 0.75,
+      "horizon": "y_t15",
+      "threshold": 0.5405906438827515,
+      "validation_f1": 0.7805807384049401,
+      "validation_recall": 0.8297486033519553,
+      "attainment": 0.9757259230061751
+    },
+    {
+      "graph": "Diffusion_seq2seq",
+      "weight": 0.75,
+      "horizon": "y_t30",
+      "threshold": 0.5118076801300049,
+      "validation_f1": 0.7153092749622034,
+      "validation_recall": 0.7597039932979615,
+      "attainment": 0.8937694038799546
+    },
+    {
+      "graph": "Diffusion_seq2seq",
+      "weight": 0.75,
+      "horizon": "y_t60",
+      "threshold": 0.49993839859962463,
+      "validation_f1": 0.6429275343275738,
+      "validation_recall": 0.6831890533370567,
+      "attainment": 0.8036594179094672
+    }
+  ],
+  "horizon_choices": [
+    {
+      "graph": "Diffusion_seq2seq",
+      "weight": 0.75,
+      "horizon": "y_t15",
+      "threshold": 0.5405906438827515,
+      "validation_f1": 0.7805807384049401,
+      "validation_recall": 0.8297486033519553,
+      "attainment": 0.9757259230061751
+    },
+    {
+      "graph": "Diffusion_seq2seq",
+      "weight": 0.75,
+      "horizon": "y_t30",
+      "threshold": 0.5118076801300049,
+      "validation_f1": 0.7153092749622034,
+      "validation_recall": 0.7597039932979615,
+      "attainment": 0.8937694038799546
+    },
+    {
+      "graph": "Diffusion_seq2seq",
+      "weight": 0.75,
+      "horizon": "y_t60",
+      "threshold": 0.49993839859962463,
+      "validation_f1": 0.6429275343275738,
+      "validation_recall": 0.6831890533370567,
+      "attainment": 0.8036594179094672
+    }
+  ],
+  "thresholds": {
+    "TCN_base": [
+      0.5106729865074158,
+      0.5252404808998108,
+      0.43052566051483154
+    ],
+    "TCN_dense_long": [
+      0.4960877001285553,
+      0.47644320130348206,
+      0.4342394471168518
+    ],
+    "Diffusion_seq2seq": [
+      0.5301490426063538,
+      0.49656954407691956,
+      0.46783390641212463
+    ],
+    "LightGBM": [
+      0.609024703502655,
+      0.6179847717285156,
+      0.6382068991661072
+    ]
+  },
+  "weights_sha256": {
+    "Diffusion_seq2seq.pt": "b8406ac4f0371c8c30e5bb255a92b39bcec32eaebaa712662c98300346630ecd",
+    "lightgbm.joblib": "b30d8309dffc30229c1d72f9d1823e4e555e51cb2e07d02df1795c87309e7e1a",
+    "TCN_base.pt": "38336dfd2389ed46104e78dce5ee24a991e22e0fa121e9d2132f3f1d3c43961b",
+    "TCN_dense_long.pt": "2a8338f40630ba0adcccd65ecc454781f0c753060f8d275f57c016409a2ec7cf"
+  }
+}

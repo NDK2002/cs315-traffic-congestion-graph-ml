@@ -1,0 +1,14 @@
+{
+  "completed_utc": "2026-12-03T12:15:33.122184+00:00",
+  "frozen_decisions_sha256": "c93e5fbb8d608dfcc0b41bc9b0ff7256b979fe3d51e0142731460ed3f5906719",
+  "test_first_scored_after_freeze": true,
+  "production_exports_changed": false,
+  "goal": "Recall >= .85 and F1 >= .80 per horizon",
+  "limitations": [
+    "one chronological test period, one seed; no uncertainty across folds/seeds",
+    "full207 fresh period is not directly comparable to old32-sensor period",
+    "local_tcn still has K1 upstream aggregate inputs; graph ablation removes extra directed messages only",
+    "weighted softmax scores not probability-calibrated",
+    "source fixed-PST reconstructed date convention; weather unavailable"
+  ]
+}
