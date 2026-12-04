@@ -94,11 +94,13 @@ def test_summary_distinguishes_cross_validation_and_single_holdout():
 
 def test_residual_checkpoint_reproduces_metr_la_holdout():
     from predict_stgnn import predict
-    restored=predict(dataset="metr_la",horizon="y_t15")
-    saved=pd.read_csv(ROOT/"03_models_evaluation/results/p_class2_metr_la_holdout.csv",parse_dates=["target_time"])
-    saved=saved[saved.horizon.eq("y_t15")]
-    merged=restored.merge(saved,on=["target_time","node_id","horizon"],validate="one_to_one")
-    assert len(merged)==len(restored)==len(saved)
-    np.testing.assert_allclose(merged.p_class2_x,merged.p_class2_y,atol=1e-6)
-    assert merged.pred_class_x.eq(merged.pred_class_y).all()
-    np.testing.assert_allclose(merged.true_class_x,merged.true_class_y,equal_nan=True)
+    saved_all=pd.read_csv(ROOT/"03_models_evaluation/results/p_class2_metr_la_holdout.csv",parse_dates=["target_time"])
+    for horizon in ("y_t15","y_t30","y_t60"):
+        restored=predict(dataset="metr_la",horizon=horizon)
+        saved=saved_all[saved_all.horizon.eq(horizon)]
+        merged=restored.merge(saved,on=["target_time","node_id","horizon"],validate="one_to_one")
+        assert len(merged)==len(restored)==len(saved)
+        # CSV uses %.6f formatting and float32 CPU kernels can drift slightly across PyTorch versions.
+        np.testing.assert_allclose(merged.p_class2_x,merged.p_class2_y,atol=5e-5)
+        assert merged.pred_class_x.eq(merged.pred_class_y).all()
+        np.testing.assert_allclose(merged.true_class_x,merged.true_class_y,equal_nan=True)

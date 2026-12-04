@@ -131,5 +131,6 @@ def test_saved_checkpoint_reproduces_last_fold_if_weights_available():
     all_folds = pd.read_csv(ROOT / "03_models_evaluation/results/p_class2_stgnn.csv", parse_dates=["target_time"])
     compared = restored.merge(all_folds, on=["target_time", "node_id", "horizon"], validate="one_to_one")
     assert len(compared) == len(restored)
-    np.testing.assert_allclose(compared.p_class2_x, compared.p_class2_y, atol=1e-6)
+    # CSV uses %.6f formatting and float32 CPU kernels can drift slightly across PyTorch versions.
+    np.testing.assert_allclose(compared.p_class2_x, compared.p_class2_y, atol=5e-5)
     assert compared.pred_class_x.eq(compared.pred_class_y).all()

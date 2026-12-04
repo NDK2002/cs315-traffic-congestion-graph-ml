@@ -65,7 +65,7 @@
 (32 cảm biến/84 ngày), Hàng Xanh đa mức mưa đúng 6 nút ngập có độ trễ lan, notebook ST-GNN/Ensemble
 đã chạy Hàng Xanh 5-fold CV và METR-LA với train/validation/test tương lai riêng, có hai file đầu ra theo email.
 Xem [dữ liệu T1](01_data_sample/README.md) và [mô hình T2](03_models_evaluation/README.md).
-Cài môi trường mô hình bằng `pip install -r requirements-stgnn.txt`. Toàn repo **64 test pass**.
+Cài môi trường mô hình bằng `pip install -r requirements-stgnn.txt`. Toàn repo **87 test pass**.
 Hàng Xanh đạt mục tiêu Recall/F1 trung bình cả 3 horizon; METR-LA tập con chưa đạt đồng thời Recall 85%/F1 80%.
 Bảng đối chứng trên cùng test tách tác động của đổi ngưỡng và kiến trúc; giữ đầy đủ các giới hạn trong CSV/notebook.
 
