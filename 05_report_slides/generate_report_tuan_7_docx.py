@@ -199,28 +199,30 @@ def build_report() -> docx.Document:
     )
     add_normal_p(
         doc,
-        "Tính đến đầu Tuần 7, nhóm đã hoàn thành toàn bộ khung Báo cáo đồ án chuẩn UIT 6 chương ([H1]), xuất Hình 2.1 "
-        "chất lượng 300 DPI, bổ sung bộ kiểm thử hợp đồng test_t1_t2_contracts.py kèm cấu hình pytest.ini và chốt "
-        "dàn ý 28 slide bảo vệ cùng kịch bản video demo 3 phút cho Tuần 8.",
+        "Tính đến tối 04/12/2026 (nhánh main), nhóm đã hoàn tất toàn bộ Giai đoạn 1 qua các PR #15, #17, #18, "
+        "#19 và #20: hoàn chỉnh khung Báo cáo 6 chương ([H1]), chuẩn hóa dữ liệu 2 nhánh METR-LA 15 phút và Hàng "
+        "Xanh đa mức mưa ([T1]), huấn luyện ST-GNN/Ensemble ([T2]), viết Chương 2 + đồng bộ feature_dictionary "
+        "([K1]), hoàn thành phần phương pháp SHAP/GIS Chương 4 ([D1]) và Chương 1/Chương 5 + Hình 5.1 ([S1]). "
+        "Bộ kiểm thử toàn repo đạt 87 passed trên pytest.",
     )
     add_todo(
         doc,
         "Hôn ([H2] - chốt 08/12)",
-        "Cập nhật đoạn tổng kết các PR Tuần 7 đã merge lên main và kết quả kiểm thử toàn repo sau khi chốt [T1], [T2], [K2], [D2], [S2].",
+        "Cập nhật nốt kết quả Giai đoạn 2 ([T3], [K2], [D2], [S2]) sau khi các thành viên hoàn tất vào ngày 07/12 - 08/12.",
     )
 
     # 3. PHÂN CÔNG VÀ TIẾN ĐỘ THỰC HIỆN
     add_section_title(doc, "2. Phân công và tiến độ thực hiện")
 
-    add_normal_p(doc, "Bảng theo dõi tiến độ các đầu việc Tuần 7 (khung cập nhật đến ngày 08/12/2026):")
+    add_normal_p(doc, "Bảng theo dõi tiến độ các đầu việc Tuần 7 (cập nhật tối 04/12/2026, mục tiêu hoàn tất 08/12/2026):")
 
     wbs_data7 = [
         ("STT", "HỌ VÀ TÊN", "MSSV", "PHẦN VIỆC TUẦN 7", "MÃ CV", "TIẾN ĐỘ"),
-        ("1", "Trần Hoàng Hôn", "26410046", "Khung Báo cáo UIT, Hình 2.1, test hợp đồng & dàn ý slide ([H1]); tổng hợp báo cáo & merge PR ([H2])", "[H1], [H2]", "100% / [Chờ 08/12]"),
-        ("2", "Phạm Thành Trung", "26410141", "METR-LA 15' & Hàng Xanh đa mức mưa ([T1]); ST-GNN/Ensemble ([T2]); Chương 3 báo cáo ([T3])", "[T1], [T2], [T3]", "[Cập nhật 08/12]"),
-        ("3", "Nguyễn Duy Khang", "26410055", "Chương 2 & chạy lại FS nếu đổi dữ liệu ([K1]); Benchmark 2 nhánh & Chương 4 ([K2])", "[K1], [K2]", "[Cập nhật 08/12]"),
-        ("4", "Vũ Văn Duy", "26410031", "Phương pháp SHAP/GIS Chương 4 ([D1]); cập nhật SHAP & bản đồ nhiệt ST-GNN ([D2])", "[D1], [D2]", "[Cập nhật 08/12]"),
-        ("5", "Hoàng Cao Sơn", "25730061", "Chương 1, Chương 5 & kịch bản demo ([S1]); chạy lại Agent với ST-GNN ([S2])", "[S1], [S2]", "[Cập nhật 08/12]"),
+        ("1", "Trần Hoàng Hôn", "26410046", "Khung Báo cáo UIT, Hình 2.1, test hợp đồng & dàn ý 28 slide ([H1]); merge PR #15-#20, đồng bộ Slide 24/27 & Phụ lục, ghép báo cáo ([H2])", "[H1], [H2]", "100% / 20%"),
+        ("2", "Phạm Thành Trung", "26410141", "METR-LA 15' & Hàng Xanh đa mức mưa ([T1]); ST-GNN/Ensemble & p_class2_stgnn.csv ([T2]); viết Chương 3 báo cáo ([T3])", "[T1], [T2], [T3]", "100% / 100% / [Chờ 07/12]"),
+        ("3", "Nguyễn Duy Khang", "26410055", "Chương 2, Hình 2.2, Slide 6/9/10 & feature_dictionary ([K1]); Benchmark 2 nhánh & Chương 4 ([K2])", "[K1], [K2]", "90% / [Chờ 07/12]"),
+        ("4", "Vũ Văn Duy", "26410031", "Phương pháp SHAP/GIS Chương 4 ([D1]); chạy lại SHAP đa mức mưa & bản đồ nhiệt ST-GNN ([D2])", "[D1], [D2]", "100% / [Chờ 07/12]"),
+        ("5", "Hoàng Cao Sơn", "25730061", "Chương 1, Chương 5, Hình 5.1 & kịch bản demo ([S1]); chạy lại Agent với ST-GNN ([S2])", "[S1], [S2]", "100% / [Chờ 07/12]"),
     ]
 
     table1 = doc.add_table(rows=len(wbs_data7), cols=6)
@@ -252,30 +254,37 @@ def build_report() -> docx.Document:
     add_bullet_item(
         doc,
         "- Trần Hoàng Hôn ([H1], [H2]): ",
-        "Đã hoàn thành [H1] đúng hạn: dựng khung Báo cáo Đồ án CS315.docx chuẩn UIT (đánh số La Mã phần mở đầu, "
-        "Ả Rập từ Chương 1, Mục lục tự động, 9 trích dẫn IEEE), xuất Hình 2.1 (hang_xanh_gis_graph_map.png), mở rộng "
-        "Mục 2.2 và Phụ lục, thêm test_t1_t2_contracts.py cùng pytest.ini, soạn Dàn ý slide bảo vệ Tuần 8.md và "
-        "chuẩn hóa tên tài liệu tiếng Việt. Phần [H2] ghép bản thảo toàn văn 6 chương và review PR chốt vào 08/12.",
+        "Đã xong [H1] đúng hạn (`02/12`) và phần đầu [H2] (`04/12`): review/merge 5 PR Giai đoạn 1 (PR #15, #17, #18, "
+        "#19, #20) lên main, kiểm chứng 87/87 unit test pass, chèn Hình 5.1 vào Slide 24 và cập nhật Phụ lục "
+        "Báo cáo. Còn [H2] cuối tuần (`08/12`): ghép Chương 3/4/5/6 hoàn chỉnh, chốt Tóm tắt/Abstract và xuất PDF.",
     )
     add_bullet_item(
         doc,
         "- Phạm Thành Trung ([T1], [T2], [T3]): ",
-        "[Cập nhật khi hoàn tất PR [T1]/[T2] và bản thảo Chương 3.]",
+        "Đã xong và merge [T1], [T2] (PR #15): chuẩn hóa METR-LA 15 phút (32 cảm biến/84 ngày + fullgraph 207 "
+        "cảm biến) và Hàng Xanh đa mức mưa (40.160 dòng, 6 nút ngập), huấn luyện ST-GNN/Ensemble và xuất "
+        "p_class2_stgnn.csv. Còn [T3] viết Chương 3 báo cáo (hạn 07/12).",
     )
     add_bullet_item(
         doc,
         "- Nguyễn Duy Khang ([K1], [K2]): ",
-        "[Cập nhật sau khi hoàn thành Chương 2, chạy lại Feature Selection (nếu cần) và lập benchmark_comparison_table.csv.]",
+        "Đã merge phần chính [K1] (PR #18, #20): viết xong Chương 2 (2.1-2.4, Hình 2.2), cập nhật Slide 6/9/10 "
+        "và đồng bộ feature_dictionary.md. Còn chốt mục tiêu giảm 40% chiều cùng nhóm và làm [K2] (lập "
+        "benchmark_comparison_table.csv + phân tích Benchmark Chương 4, hạn 07/12).",
     )
     add_bullet_item(
         doc,
         "- Vũ Văn Duy ([D1], [D2]): ",
-        "[Cập nhật sau khi hoàn thành phần phương pháp SHAP/GIS và chạy lại SHAP đa mức mưa + bản đồ nhiệt ST-GNN.]",
+        "Đã xong và merge [D1] (PR #19): hoàn thành bản thảo XAI/GIS (d1_d2_chuong4_xai_gis.md) và ghép mục "
+        "4.3.1-4.3.5, 4.4.1-4.4.3 cùng Bảng 4.3-4.4 vào Chương 4. Còn [D2]: chạy lại shap_analysis.py trên dữ liệu "
+        "đa mức mưa và bản đồ nhiệt với p_class2_stgnn.csv (hạn 07/12).",
     )
     add_bullet_item(
         doc,
         "- Hoàng Cao Sơn ([S1], [S2]): ",
-        "[Cập nhật sau khi hoàn thành Chương 1/Chương 5, kịch bản demo và chạy lại 03_Traffic_KG_Agent_Demo.ipynb với ST-GNN.]",
+        "Đã xong và merge [S1] (PR #17): hoàn thiện Chương 1 (1.1, 1.3.1-1.3.5), Chương 5 (5.2, Thuật toán 5.1, "
+        "Bảng 5.2 độ nhạy, Hình 5.1) và kịch bản demo (s1_chuong1_chuong5_kich_ban_demo.md). Còn [S2]: chạy lại "
+        "03_Traffic_KG_Agent_Demo.ipynb trên p_class2_stgnn.csv và cập nhật Bảng 5.3 (hạn 07/12).",
     )
 
     # 4. KẾT QUẢ CHI TIẾT TỪNG PHÂN HỆ
@@ -314,52 +323,80 @@ def build_report() -> docx.Document:
 
     add_normal_p(
         doc,
-        "- Bảo vệ chất lượng kho mã nguồn (test_t1_t2_contracts.py & pytest.ini): bổ sung 6 kiểm thử hợp đồng (3 test "
-        "chạy thường trực trên main xác nhận ma trận kề, selected_features.json, temporal purging và định dạng "
-        "p_class2_lightgbm.csv; 3 test tự động kích hoạt khi có đầu ra [T1]/[T2]). Khai báo pytest.ini để lệnh "
-        "pytest -v chạy thẳng từ gốc repo đạt 39 passed, 3 skipped mà không thu thập nhầm script CLI shap_smoke_test.py.",
+        "- Bảo vệ chất lượng kho mã nguồn (pytest.ini & bộ kiểm thử mở rộng): hợp nhất test_t1_t2_contracts.py cùng "
+        "các bộ kiểm thử của [T1]/[T2] (test_week7_pipeline.py, test_metr_la_optimization.py, test_rolling_metr_la.py, "
+        "test_fullgraph_metr_la.py, test_artifact_hashes.py). Chạy pytest -q trên main (04/12/2026) đạt 87 passed.",
     )
 
-    add_normal_p(doc, "3.2. Dữ liệu 2 nhánh nâng cao và mô hình ST-GNN ([T1], [T2], [T3], Phạm Thành Trung)", bold=True)
+    add_normal_p(doc, "3.2. Dữ liệu 2 nhánh nâng cao và mô hình ST-GNN ([T1], [T2] - Đã merge PR #15; chờ [T3], Phạm Thành Trung)", bold=True)
+    add_normal_p(
+        doc,
+        "- Dữ liệu nâng cao ([T1]): tập con METR-LA 15 phút gồm 32 cảm biến trong 84 ngày (257.792 dòng, 8.056 mốc) "
+        "kèm đối chứng fullgraph 207 cảm biến; nhánh Hàng Xanh đa mức mưa (mock_hang_xanh_multi_rain.csv) gồm 40.160 "
+        "dòng (21 ngày / 2.008 mốc), 5 mức mưa (0/5/15/30/50 mm/h), đúng 6 nút flood_prone và độ trễ lan truyền.",
+    )
+    add_normal_p(
+        doc,
+        "- Kết quả mô hình ([T2]): trên Hàng Xanh 5-fold CV, ST-GNN đạt Recall/F1/PR-AUC lớp 2 lần lượt 97,1% / "
+        "0,908 / 0,984 (t+15'), 92,9% / 0,888 / 0,968 (t+30') và 85,9% / 0,811 / 0,898 (t+60', đạt mục tiêu trung "
+        "bình). Trên METR-LA 32 cảm biến future holdout đạt Recall 81,2% / F1 0,757 / PR-AUC 0,824 tại t+15' (chưa "
+        "đồng thời đạt 85%/80%, giữ nguyên số liệu trung thực trong CSV và notebook).",
+    )
     add_todo(
         doc,
-        "Trung ([T1], [T2], [T3])",
-        "Điền thống kê mẫu METR-LA 15 phút, mô tả dữ liệu Hàng Xanh đa mức mưa có độ trễ lan truyền, cấu hình ST-GNN / Ensemble trong 02_Model_Training.ipynb và kết quả xuất p_class2_stgnn.csv.",
+        "Trung ([T3])",
+        "Hoàn thiện Chương 3 báo cáo (công thức bài toán, Hình 3.1 TimeSeriesSplit purging, mất cân bằng lớp, Baseline ML và kiến trúc ST-GNN) trước ngày 07/12.",
     )
 
-    add_normal_p(doc, "3.3. Bảng đối chứng Benchmark 2 nhánh và Chương 2/4 ([K1], [K2], Nguyễn Duy Khang)", bold=True)
+    add_normal_p(doc, "3.3. Chương 2, feature_dictionary và đối chứng Benchmark ([K1] đã merge PR #18/#20; chờ [K2], Nguyễn Duy Khang)", bold=True)
+    add_normal_p(
+        doc,
+        "- Đã hoàn thành Chương 2 (8 trang trong Báo cáo đồ án), biểu đồ MI & PCA 300 DPI (Hình 2.2), cập nhật "
+        "Slide 6/9/10 và đồng bộ schema METR-LA + multi-rain trong 02_feature_selection/feature_dictionary.md.",
+    )
     add_todo(
         doc,
-        "Khang ([K1], [K2])",
-        "Điền kết quả chạy lại Feature Selection (nếu thay đổi dữ liệu) và tóm tắt bảng benchmark_comparison_table.csv giữa Baseline ML và ST-GNN trên METR-LA và Hàng Xanh.",
+        "Khang ([K2])",
+        "Lập 03_models_evaluation/results/benchmark_comparison_table.csv, điền Bảng 4.1 và viết phân tích Benchmark Chương 4 trước ngày 07/12.",
     )
 
-    add_normal_p(doc, "3.4. Cập nhật SHAP đa mức mưa và Bản đồ nhiệt ST-GNN ([D1], [D2], Vũ Văn Duy)", bold=True)
+    add_normal_p(doc, "3.4. Phương pháp XAI SHAP và Bản đồ nhiệt GIS ([D1] đã merge PR #19; chờ [D2], Vũ Văn Duy)", bold=True)
+    add_normal_p(
+        doc,
+        "- Đã ghép mục 4.3.1-4.3.5, 4.4.1-4.4.3 cùng Bảng 4.3 (F1 LightGBM vs persistence 1,00 vs 0,88/0,75/0,50) "
+        "và Bảng 4.4 (đối chiếu flood_prone_1 và tide_level_m giữa Chương 2 với SHAP) vào Báo cáo Đồ án CS315.docx.",
+    )
     add_todo(
         doc,
-        "Duy ([D1], [D2])",
-        "Điền phát hiện ngưỡng mưa từ SHAP Dependence Plot trên dữ liệu đa mức mưa và cập nhật kết quả bản đồ nhiệt / ảnh 6 khung hình chạy từ p_class2_stgnn.csv.",
+        "Duy ([D2])",
+        "Chạy lại shap_analysis.py trên mock_hang_xanh_multi_rain.csv tìm ngưỡng mưa (4.3.6) và cập nhật Hình 4.3 theo p_class2_stgnn.csv (4.4.3) trước ngày 07/12.",
     )
 
-    add_normal_p(doc, "3.5. Cập nhật AI Agent theo ST-GNN và Chương 1/5 ([S1], [S2], Hoàng Cao Sơn)", bold=True)
+    add_normal_p(doc, "3.5. Chương 1, Dynamic Dijkstra và AI Agent ([S1] đã merge PR #17; chờ [S2], Hoàng Cao Sơn)", bold=True)
+    add_normal_p(
+        doc,
+        "- Đã hoàn thiện Chương 1 (khảo sát 4 công trình có DOI [1]-[4]), Chương 5 (5.2, Thuật toán 5.1, Bảng 5.2 "
+        "phân tích độ nhạy, Hình 5.1 minh họa né ngập E_13 và né kẹt HX_01) và kịch bản demo 4 câu hỏi tiếng Việt.",
+    )
     add_todo(
         doc,
-        "Sơn ([S1], [S2])",
-        "Điền kết quả chạy lại 03_Traffic_KG_Agent_Demo.ipynb với p_class2_stgnn.csv, tóm tắt kịch bản demo tiếng Việt và tiến độ hoàn thiện Chương 1, Chương 5.",
+        "Sơn ([S2])",
+        "Chạy lại 03_Traffic_KG_Agent_Demo.ipynb với p_class2_stgnn.csv, cập nhật Bảng 5.3 và ảnh kết quả + 18/18 unit test trước ngày 07/12.",
     )
 
-    add_normal_p(doc, "Bảng tổng hợp kết quả đo kiểm Tuần 7:", bold=True)
+    add_normal_p(doc, "Bảng tổng hợp kết quả đo kiểm Tuần 7 (tính đến 04/12/2026):", bold=True)
 
     metrics_data7 = [
         ("HẠNG MỤC", "PHẠM VI / CẤU HÌNH", "KẾT QUẢ ĐẠT ĐƯỢC", "TRẠNG THÁI"),
-        ("Khung Báo cáo & Hình 2.1 ([H1])", "Báo cáo Đồ án CS315.docx + plot_gis_graph_figure.py", "Đủ 6 chương chuẩn UIT, ảnh 300 DPI, Dàn ý 28 slide Tuần 8", "Đã xong trên main"),
-        ("Kiểm thử tự động (pytest)", "pytest.ini + 4 thư mục tests + test_t1_t2_contracts.py", "Hiện tại: 39 passed, 3 skipped (chờ [T1]/[T2])", "Đang theo dõi"),
-        ("Dữ liệu nâng cao ([T1])", "METR-LA 15' + Hàng Xanh đa mức mưa (6 nút ngập)", "[Chờ cập nhật số dòng, số mốc & test_t1_* PASS]", "Chờ PR [T1]"),
-        ("Huấn luyện ST-GNN ([T2])", "02_Model_Training.ipynb + p_class2_stgnn.csv", "[Chờ cập nhật Recall lớp 2, F1 lớp 2, PR-AUC]", "Chờ PR [T2]"),
-        ("Đối chứng Benchmark ([K2])", "benchmark_comparison_table.csv (2 nhánh)", "[Chờ cập nhật so sánh Baseline ML vs ST-GNN]", "Chờ [T2] -> [K2]"),
-        ("SHAP & Heatmap cuối ([D2])", "shap_analysis.py + build_propagation_heatmap.py --proba", "[Chờ cập nhật ngưỡng mưa & bản đồ nhiệt ST-GNN]", "Chờ [T1]/[T2]"),
-        ("AI Agent ST-GNN ([S2])", "03_Traffic_KG_Agent_Demo.ipynb dùng p_class2_stgnn.csv", "[Chờ cập nhật 4 kịch bản demo & unit test]", "Chờ [T2]"),
-        ("Toàn văn Báo cáo đồ án ([H2])", "05_report_slides/Báo cáo Đồ án CS315.docx", "[Chờ ghép đủ 6 chương, mục tiêu 40-50 trang]", "Chốt ngày 08/12"),
+        ("Khung Báo cáo & Hình 2.1 ([H1])", "Báo cáo Đồ án CS315.docx + plot_gis_graph_figure.py", "Đủ 6 chương chuẩn UIT, ảnh 300 DPI, 28 slide Tuần 8", "Đã xong (100%)"),
+        ("Kiểm thử tự động (pytest)", "pytest.ini + 4 thư mục tests + Tuần 7 contracts", "87 passed trên main (04/12/2026)", "Đạt (87/87)"),
+        ("Dữ liệu nâng cao ([T1])", "METR-LA 15' + Hàng Xanh đa mức mưa (6 nút ngập)", "METR-LA 257.792 dòng (32 cảm biến); Hàng Xanh 40.160 dòng", "Đã merge PR #15"),
+        ("Huấn luyện ST-GNN ([T2])", "02_Model_Training.ipynb + p_class2_stgnn.csv", "HX ST-GNN F1 0,908 / 0,888 / 0,811; METR-LA F1 0,757 (t+15')", "Đã merge PR #15"),
+        ("Chương 2 & Dictionary ([K1])", "generate_final_report_template.py + feature_dictionary", "Xong Chương 2 (8 trang), Hình 2.2, Slide 6/9/10 & schema", "Đã merge PR #18, #20"),
+        ("Chương 1 & 5, Hình 5.1 ([S1])", "plot_dynamic_dijkstra_figure.py + Báo cáo đồ án", "Xong 1.3.1-1.3.5, Thuật toán 5.1, Bảng 5.2, Hình 5.1", "Đã merge PR #17"),
+        ("XAI & GIS nền Ch.4 ([D1])", "d1_d2_chuong4_xai_gis.md + Báo cáo đồ án", "Xong 4.3.1-4.3.5, 4.4.1-4.4.3, Bảng 4.3 & Bảng 4.4", "Đã merge PR #19"),
+        ("Giai đoạn 2 ([T3],[K2],[D2],[S2])", "Ch.3 + Benchmark + SHAP multi-rain + Agent ST-GNN", "Đã mở khóa đầu vào trên main; hoàn thiện hạn 07/12", "Sẵn sàng chạy"),
+        ("Toàn văn Báo cáo & Ch.6 ([H2])", "Báo cáo Đồ án CS315.docx + Slide 28 + Báo cáo Tuần 7", "Đã cập nhật Phụ lục, Slide 24/27; chờ chốt 13 TODO cuối", "Đang thực hiện (20%)"),
     ]
 
     table2 = doc.add_table(rows=len(metrics_data7), cols=4)

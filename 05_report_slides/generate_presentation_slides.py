@@ -27,6 +27,7 @@ IMG_HEATMAP_4_3 = REPO_ROOT / "01_data_sample" / "hang_xanh_traffic_propagation_
 IMG_SHAP_SUMMARY = REPO_ROOT / "03_models_evaluation" / "results" / "shap" / "summary_lightgbm_y_t15.png"
 IMG_SHAP_FORCE = REPO_ROOT / "03_models_evaluation" / "results" / "shap" / "force_lightgbm_y_t15_node04.png"
 IMG_SHAP_DEP = REPO_ROOT / "03_models_evaluation" / "results" / "shap" / "dependence_rain_tide_lightgbm_y_t15.png"
+IMG_DIJKSTRA_5_1 = REPO_ROOT / "04_knowledge_graph_demo" / "hinh_5_1_dynamic_dijkstra.png"
 
 # Bảng màu thống nhất theo phong cách học thuật UIT / Giao thông đô thị
 NAVY = RGBColor(0x0F, 0x29, 0x42)
@@ -1543,39 +1544,36 @@ def build_slides() -> Presentation:
 
     # Slide 24: Thuật toán định tuyến Dynamic Dijkstra
     s24 = new_blank_slide(prs)
-    add_chrome(s24, "Phần 5/5 • Dynamic Dijkstra", "Thuật toán định tuyến động Dynamic Dijkstra phạt ngập & kẹt", "Hoàng Cao Sơn (5.5')", 24, TEAL)
+    add_chrome(s24, "Phần 5/5 • Dynamic Dijkstra", "Thuật toán định tuyến động Dynamic Dijkstra phạt ngập & kẹt ([S1])", "Hoàng Cao Sơn (5.5')", 24, TEAL)
     add_card(
         s24,
         0.55,
-        1.28,
-        5.95,
-        4.35,
-        "Hàm chi phí động trên cạnh có hướng (u -> v)",
+        1.24,
+        12.23,
+        1.78,
+        "Hàm chi phí động trên cạnh (u -> v) & Kết quả phân tích độ nhạy mặc định (alpha = 4.0, beta = 3.5)",
         [
-            ("Công thức trọng số: ", "w(u, v) = length_m * (1 + alpha * P(kẹt_v) + beta * flood_indicator(u, v)), mặc định alpha = 4.0, beta = 3.5."),
-            ("Phạt ngập phân tầng chính xác: ", "Cạnh flood_prone = True chịu hệ số 1.0 (warning) hoặc 1.5 (critical); cạnh khô đi vào nút ngập chịu 0.25 - 0.35; không phạt oan cạnh khô rời nút xuất phát u."),
-            ("Hiệu quả định tuyến: ", "Khi mưa 42 mm/h + triều 1.55 m, tự động né đoạn ngập E_13 (Đinh Bộ Lĩnh) cho 8/8 cặp nút có đường vòng."),
+            ("Công thức trọng số: ", "w(u, v) = length_m * (1 + alpha * P(kẹt_v) + beta * flood_indicator(u, v)); phạt 1.5 (ngập critical) / 1.0 (warning) / 0.25-0.35 (vào nút ngập)."),
+            ("Độ nhạy theo beta (né ngập E_13): ", "Điểm chuyển pha beta in (1.5, 2.0); từ beta >= 2.0 né ngập ổn định 8/8 cặp nút (giảm 16.7% trọng số w ở beta = 3.5)."),
+            ("Độ nhạy theo alpha (né kẹt HX_01): ", "Đổi qua Cầu vượt HX_02 ngay từ alpha >= 0.5 (+39.9 m); giảm 20.1% trọng số động tại alpha = 4.0."),
         ],
         accent=BLUE,
-        font_size=12.5,
+        font_size=11.5,
     )
-    add_placeholder_box(
+    add_picture_fit(
         s24,
-        6.78,
-        1.28,
-        6.00,
-        4.35,
-        "[TODO - Sơn] Chèn Hình 5.1 Minh họa đổi tuyến né ngập E_13",
-        "So sánh trực quan đường ngắn nhất tĩnh (1.020,1 m đi qua E_13) với đường Dynamic Dijkstra né ngập (1.415,8 m vòng qua HX_01).",
-    )
-    add_todo_banner(
-        s24,
+        IMG_DIJKSTRA_5_1,
         0.55,
-        5.82,
+        3.10,
         12.23,
-        0.96,
-        "Sơn ([S1], [S2])",
-        "Xuất Hình 5.1 (minh họa 2 lộ trình trên nền đồ thị Hàng Xanh) để chèn vào khung bên phải.",
+        3.82,
+        caption="Hình 5.1. So sánh lộ trình ngắn nhất tĩnh và Dynamic Dijkstra né đoạn ngập Đinh Bộ Lĩnh E_13 (a) và né nút kẹt nặng HX_01 qua Cầu vượt HX_02 (b).",
+    )
+    set_notes(
+        s24,
+        "Slide 24 — Thuật toán Dynamic Dijkstra & Hình 5.1 (Hoàng Cao Sơn | ~1.0 phút):\n"
+        "- Giải thích công thức trọng số động (5.1) với alpha = 4.0, beta = 3.5 và cơ chế flood_indicator tách riêng cạnh ngập trực tiếp (E_13) với cạnh khô đi vào nút ngập.\n"
+        "- Chỉ trực tiếp trên Hình 5.1: Panel (a) cho thấy tuyến né ngập Đinh Bộ Lĩnh (+395.7 m, giảm 16.7% trọng số w); Panel (b) vòng qua Cầu vượt Hàng Xanh HX_02 (+39.9 m, giảm 20.1% trọng số w).",
     )
 
     # Slide 25: Kiến trúc AI Agent Tool-calling
@@ -1680,8 +1678,8 @@ def build_slides() -> Presentation:
         "Kiểm chứng chất lượng & Tái lập trên GitHub",
         [
             ("Cấu trúc kho chuẩn hóa 5 phân hệ: ", "01_data_sample -> 02_feature_selection -> 03_models_evaluation -> 04_knowledge_graph_demo -> 05_report_slides."),
-            ("Bộ kiểm thử tự động (pytest -v): ", "Hiện đạt 39 passed (4 phân hệ cốt lõi) + 3 contract tests test_t1_t2_contracts.py tự kích hoạt khi hoàn tất [T1]/[T2]."),
-            ("Báo cáo & Kịch bản đồng bộ: ", "Báo cáo đồ án chuẩn UIT (6 chương, 9 trích dẫn IEEE) + 3 notebook thực nghiệm chạy được trên local và Colab."),
+            ("Bộ kiểm thử tự động (pytest -q): ", "Đạt 87 passed trên main (PR #15-#20 đã merge), bảo vệ từ kiểm tra hợp đồng schema đến trọng số Dynamic Dijkstra & Agent."),
+            ("Báo cáo & Kịch bản đồng bộ: ", "Báo cáo đồ án chuẩn UIT (6 chương, 9 trích dẫn IEEE) + 3 notebook thực nghiệm (0 lỗi) chạy được trên local và Colab."),
         ],
         accent=BLUE,
         font_size=12.0,
@@ -1693,13 +1691,13 @@ def build_slides() -> Presentation:
         12.23,
         0.96,
         "Hôn ([H2])",
-        "Điền 1 dòng tổng kết con số Recall lớp 2, F1 lớp 2 và PR-AUC cuối cùng của ST-GNN so với Baseline ML sau khi chốt [T2], [K2].",
+        "Điền 1 dòng tổng kết con số Recall lớp 2, F1 lớp 2 và PR-AUC cuối cùng của ST-GNN so với Baseline ML sau khi chốt [K2].",
     )
     set_notes(
         s27,
         "Slide 27 — Tổng kết kết quả & Khả năng tái lập (Trần Hoàng Hôn | ~45 giây):\n"
         "- Tóm tắt 4 đóng góp kỹ thuật đã hoàn thành khép kín từ đồ thị OSMnx/dữ liệu đa phương thức, Feature Selection chống rò rỉ, mô hình dự báo ST-GNN + SHAP + bản đồ nhiệt đến Traffic KG & AI Agent.\n"
-        "- Nhấn mạnh kho mã nguồn sạch 5 thư mục, toàn bộ bộ kiểm thử tự động pytest (42/42 sau khi chốt [T1]/[T2]) và 3 notebook chạy lại được trên máy cá nhân hoặc Google Colab.",
+        "- Nhấn mạnh kho mã nguồn sạch 5 thư mục, toàn bộ 87/87 kiểm thử tự động pytest pass trên main và 3 notebook chạy lại được trên máy cá nhân hoặc Google Colab.",
     )
 
     # Slide 28: Hạn chế, Hướng phát triển & Lời cảm ơn (Hôn - hoàn thiện sẵn)

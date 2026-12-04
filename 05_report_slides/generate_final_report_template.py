@@ -2115,12 +2115,12 @@ def build_report() -> docx.Document:
         caption="Bảng A.1. Cấu trúc các thư mục chính trong kho mã nguồn",
         rows_data=[
             ("Thư mục / Tệp", "Nội dung chính và vai trò trong hệ thống"),
-            ("01_data_sample/", "Đồ thị OSMnx (20 nút, 38 cạnh), Open-Meteo, lịch triều Phú An, bản đồ GIS kiểm tra và bản đồ nhiệt Folium"),
-            ("02_feature_selection/", "Từ điển đặc trưng (feature_dictionary.md), pipeline lọc chống rò rỉ (Variance/Pearson/Chi2/PCA) và 01_Feature_Selection.ipynb"),
-            ("03_models_evaluation/", "TimeSeriesSplit có purging, Baseline ML / ST-GNN, phân tích SHAP, xuất P(y=2) và kiểm thử hợp đồng test_t1_t2_contracts.py"),
-            ("04_knowledge_graph_demo/", "Traffic KG 24 nút (NetworkX), thuật toán Dynamic Dijkstra, AI Agent gọi công cụ và 03_Traffic_KG_Agent_Demo.ipynb"),
-            ("05_report_slides/", "Ghi chú khảo sát tài liệu [1]-[4], Báo cáo tuần 4-7, khung Báo cáo đồ án, slide thuyết trình và script sinh Word"),
-            ("pytest.ini, requirements.txt", "Cấu hình pytest cho 4 phân hệ kiểm thử và danh sách thư viện Python 3.10+ (chạy local & Google Colab)"),
+            ("01_data_sample/", "Đồ thị OSMnx (20 nút, 38 cạnh), Open-Meteo, lịch triều Phú An, METR-LA (prepare_metr_la*.py), mock_hang_xanh_multi_rain.csv (40.160 dòng), bản đồ GIS & bản đồ nhiệt Folium"),
+            ("02_feature_selection/", "Từ điển đặc trưng (feature_dictionary.md), pipeline lọc chống rò rỉ (Variance/Pearson/Chi2/PCA), plot_feature_selection_figure.py và 01_Feature_Selection.ipynb"),
+            ("03_models_evaluation/", "TimeSeriesSplit có purging, Baseline ML / ST-GNN (train_stgnn.py, run_week7.py, fullgraph_metr_la.py), phân tích SHAP, xuất P(y=2) và bộ kiểm thử pytest"),
+            ("04_knowledge_graph_demo/", "Traffic KG 24 nút (NetworkX), Dynamic Dijkstra, plot_dynamic_dijkstra_figure.py (Hình 5.1), AI Agent và 03_Traffic_KG_Agent_Demo.ipynb"),
+            ("05_report_slides/", "Ghi chú khảo sát [1]-[4], bản thảo d1_d2 / s1, Báo cáo tuần 4-7, Báo cáo đồ án Word, dàn ý & Slide bảo vệ Đồ án CS315.pptx"),
+            ("pytest.ini, requirements*.txt", "Cấu hình pytest cho 4 phân hệ kiểm thử, requirements.txt (cơ bản) và requirements-stgnn.txt (bổ sung PyTorch cho ST-GNN)"),
         ],
         col_widths_cm=[4.8, 10.5],
         left_cols={0, 1},
@@ -2131,16 +2131,15 @@ def build_report() -> docx.Document:
         caption="Bảng A.2. Các lệnh chính để tái lập kết quả và chạy bộ kiểm thử",
         rows_data=[
             ("Mục đích", "Lệnh chạy từ thư mục gốc repo"),
-            ("Cài thư viện", "pip install -r requirements.txt"),
+            ("Cài thư viện (cơ bản / ST-GNN)", "pip install -r requirements.txt\npip install -r requirements-stgnn.txt"),
+            ("Chuẩn bị METR-LA 15' & Multi-rain", "python 01_data_sample/prepare_metr_la.py\npython 01_data_sample/build_multi_rain_dataset.py"),
             ("Xuất bản đồ tĩnh đồ thị (Hình 2.1)", "python 01_data_sample/plot_gis_graph_figure.py"),
-            ("Chạy lọc đặc trưng", "python 02_feature_selection/01_feature_selection_pipeline.py"),
-            ("Xuất biểu đồ MI & PCA (Hình 2.2)", "python 02_feature_selection/plot_feature_selection_figure.py"),
-            ("Chạy Baseline ML & xuất xác suất", "python 03_models_evaluation/mock_ml_pipeline.py\npython 03_models_evaluation/export_p_class2.py"),
-            ("Chạy phân tích SHAP", "python 03_models_evaluation/shap_analysis.py"),
-            ("Xuất bản đồ nhiệt Folium & ảnh", "python 01_data_sample/build_propagation_heatmap.py"),
-            ("Chạy thử Dynamic Dijkstra & Agent", "python 04_knowledge_graph_demo/dynamic_routing.py\npython 04_knowledge_graph_demo/traffic_kg_agent.py"),
-            ("Xuất Hình 5.1 (Dynamic Dijkstra)", "python 04_knowledge_graph_demo/plot_dynamic_dijkstra_figure.py"),
-            ("Chạy toàn bộ unit tests", "pytest -v\n(hoặc: python -m pytest 01_data_sample/tests 02_feature_selection/tests 03_models_evaluation/tests 04_knowledge_graph_demo/tests -v)"),
+            ("Chạy lọc đặc trưng & Hình 2.2", "python 02_feature_selection/01_feature_selection_pipeline.py\npython 02_feature_selection/plot_feature_selection_figure.py"),
+            ("Chạy Baseline ML & pipeline ST-GNN", "python 03_models_evaluation/mock_ml_pipeline.py\npython 03_models_evaluation/export_p_class2.py\npython 03_models_evaluation/run_week7.py"),
+            ("Chạy phân tích SHAP & Heatmap", "python 03_models_evaluation/shap_analysis.py\npython 01_data_sample/build_propagation_heatmap.py"),
+            ("Chạy thử Dynamic Dijkstra & Hình 5.1", "python 04_knowledge_graph_demo/dynamic_routing.py\npython 04_knowledge_graph_demo/traffic_kg_agent.py\npython 04_knowledge_graph_demo/plot_dynamic_dijkstra_figure.py"),
+            ("Tạo lại Báo cáo Word & Slide 28 trang", "python 05_report_slides/generate_final_report_template.py\npython 05_report_slides/generate_presentation_slides.py"),
+            ("Chạy toàn bộ unit tests (87 tests)", "pytest -q"),
         ],
         col_widths_cm=[5.2, 10.1],
         left_cols={0, 1},
@@ -2148,10 +2147,9 @@ def build_report() -> docx.Document:
     )
     add_p(
         doc,
-        "Lưu ý môi trường cho phần mở rộng: khi chạy mô hình ST-GNN (03_models_evaluation/02_Model_Training.ipynb) hoặc "
-        "chế độ LLM thật của AI Agent trên máy cá nhân / Google Colab, cài đặt bổ sung PyTorch, PyTorch Geometric và "
-        "OpenAI SDK (đã chú thích sẵn cuối requirements.txt) bằng lệnh: "
-        "pip install torch torch-geometric openai.",
+        "Lưu ý môi trường cho phần mở rộng: khi huấn luyện ST-GNN (03_models_evaluation/02_Model_Training.ipynb) trên "
+        "máy cá nhân hoặc Google Colab, cài đặt từ requirements-stgnn.txt (bổ sung PyTorch); nếu dùng chế độ LLM "
+        "thật của AI Agent thì cài thêm OpenAI SDK: pip install -r requirements-stgnn.txt và pip install openai.",
         size=11.5,
     )
     if NODES_CSV.exists():

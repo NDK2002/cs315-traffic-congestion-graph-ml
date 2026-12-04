@@ -96,7 +96,7 @@
 - **Slide 25 - Kiến trúc AI Agent Tool-calling hỗ trợ người đi đường (`[S2]`):**
   - Sơ đồ câu hỏi tiếng Việt tự nhiên $\rightarrow$ LLM / Bộ phân tích tất định $\rightarrow$ gọi 2 công cụ `get_route_recommendation` & `inspect_intersection_status` $\rightarrow$ câu trả lời có giải thích rõ ràng, không bịa đặt số liệu.
 - **Slide 26 - Kiểm chứng 4 kịch bản & Trình chiếu Video Demo (3 phút):**
-  - Tóm tắt `Bảng 5.2` (trời khô, mưa lớn né `HX_01`, mưa cực lớn + triều né `E_13`, tra cứu so sánh `HX_01` vs `HX_04`) và **phát trực tiếp Video Demo**.
+  - Tóm tắt `Bảng 5.3` (trời khô, mưa lớn né `HX_01`, mưa cực lớn + triều né `E_13`, tra cứu so sánh `HX_01` vs `HX_04`) và **phát trực tiếp Video Demo**.
 - **Slide 27 - Tổng kết kết quả đạt được & Kho mã nguồn tái lập:**
   - Điểm lại 4 đóng góp chính, bộ kiểm thử tự động `pytest` xanh 100%, cấu trúc repo sạch và khả năng chạy lại trọn vẹn trên Google Colab / máy cá nhân.
 - **Slide 28 - Hạn chế, Hướng phát triển & Lời cảm ơn:**
@@ -142,7 +142,7 @@ Lời dẫn chi tiết đã được nhúng trực tiếp vào phần **Speaker 
 
 ## VI. Checklist tổng duyệt & ghép hồ sơ (`[H2]` — `07/12 - 15/12/2026`)
 
-- [ ] **07/12:** Nhận đủ bản thảo 6 chương từ 4 thành viên, chạy `pytest -v` xác nhận `42/42` test xanh trên nhánh `main`.
+- [ ] **07/12:** Hoàn thành Giai đoạn 2 (`[T3]`, `[K2]`, `[D2]`, `[S2]`) nối tiếp Giai đoạn 1 (`PR #15–#20` đã merge), chạy `pytest -q` xác nhận `87/87` test xanh trên nhánh `main`.
 - [ ] **08/12:** Ghép toàn văn `Báo cáo Đồ án CS315.docx` (40-50 trang, cập nhật TOC trong Word, xóa bảng phân công nội bộ và thẻ `[TODO]`), xuất thêm bản `.pdf` và chốt `Báo cáo Tuần 7.docx`.
 - [ ] **09/12 - 12/12:** Hoàn thiện toàn bộ 28 slide trong `Slide bảo vệ Đồ án CS315.pptx` (gỡ bỏ banner `[TODO]`) và quay/dựng Video Demo 3 phút đủ 4 cảnh.
 - [ ] **13/12 - 14/12:** Tổng duyệt chạy giờ cả 5 thành viên (`22 - 25 phút`), rà soát 4 câu hỏi phản biện và kiểm tra đường dẫn repo GitHub sạch trước ngày bảo vệ `15/12/2026`.
