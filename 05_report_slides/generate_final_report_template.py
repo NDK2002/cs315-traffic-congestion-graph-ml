@@ -165,8 +165,8 @@ def add_pseudocode_block(doc: docx.Document, lines: list[str]) -> None:
             r.add_break()
 
 
-def add_eq_5_1(doc: docx.Document) -> None:
-    """Insert display OMML equation (5.1) in a borderless two-column layout table."""
+def add_omml_equation(doc: docx.Document, eq_xml: str, eq_num: str) -> None:
+    """Insert a display OMML equation in a borderless two-column layout table."""
     tbl = doc.add_table(rows=1, cols=2)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     tbl.autofit = False
@@ -183,32 +183,13 @@ def add_eq_5_1(doc: docx.Document) -> None:
     p_eq.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_eq.paragraph_format.space_before = Pt(4)
     p_eq.paragraph_format.space_after = Pt(4)
-    eq_xml = (
-        _mr("w", 23)
-        + _md(_mr("u", 23) + _mr(", ", 23, True) + _mr("v", 23))
-        + _mr(" = ", 23, True)
-        + _msub(_mr("length", 23, True), _mr("m", 23, True))
-        + _mr(" \u00d7 ", 23, True)
-        + _md(
-            _mr("1 + ", 23, True)
-            + _mr("\u03b1", 23)
-            + _mr(" \u00b7 ", 23, True)
-            + _mr("P", 23)
-            + _md(_msub(_mr("k\u1eb9t", 23, True), _mr("v", 23)))
-            + _mr(" + ", 23, True)
-            + _mr("\u03b2", 23)
-            + _mr(" \u00b7 ", 23, True)
-            + _mr("flood_indicator", 23, True)
-            + _md(_mr("u", 23) + _mr(", ", 23, True) + _mr("v", 23))
-        )
-    )
     p_eq._element.append(_omath(eq_xml, display=True))
 
     p_num = cell_num.paragraphs[0]
     p_num.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     p_num.paragraph_format.space_before = Pt(4)
     p_num.paragraph_format.space_after = Pt(4)
-    r_num = p_num.add_run("(5.1)")
+    r_num = p_num.add_run(eq_num)
     r_num.font.name = "Times New Roman"
     r_num.font.size = Pt(13)
 
@@ -656,6 +637,8 @@ def build_report() -> docx.Document:
         "Bảng 3.1. Tổng hợp kiến trúc và siêu tham số các mô hình thử nghiệm",
         "Bảng 4.1. So sánh hiệu năng Baseline ML và ST-GNN trên 2 nhánh dữ liệu",
         "Bảng 4.2. Tỷ trọng đóng góp trung bình |SHAP| theo nhóm biến cho lớp 2 (LightGBM)",
+        "Bảng 4.3. So sánh F1 lớp 2 giữa LightGBM và cách đoán giữ nguyên tình trạng hiện tại (dữ liệu mô phỏng Hàng Xanh)",
+        "Bảng 4.4. Đối chiếu kết quả chọn lọc đặc trưng (Chương 2) và SHAP lớp 2 cho biến ngập, biến triều",
         "Bảng 5.1. Danh mục loại nút và quan hệ trong Traffic Knowledge Graph 24 nút",
         "Bảng 5.2. Phân tích độ nhạy của Dynamic Dijkstra theo hệ số phạt ngập \u03b2 và phạt kẹt \u03b1",
         "Bảng 5.3. Tổng hợp 4 kịch bản kiểm chứng AI Agent Tool-calling",
@@ -1401,12 +1384,62 @@ def build_report() -> docx.Document:
     add_todo(doc, "Khang ([K2])", "Điền đầy đủ số liệu từ benchmark_comparison_table.csv, thêm ma trận nhầm lẫn, độ trễ suy luận (ms) và phân tích ưu thế của mô hình đồ thị + thời tiết so với Baseline đơn lẻ (khoảng 3-4 trang).")
 
     doc.add_heading("4.3. Giải thích mô hình bằng SHAP (TreeExplainer)", level=2)
+
+    doc.add_heading("4.3.1. Cách tính SHAP theo nhóm biến", level=3)
     add_p(
         doc,
-        "Nhóm áp dụng SHAP TreeExplainer [5] cho lớp 2 (kẹt nặng) trên mô hình LightGBM (chia 80% mốc đầu để "
-        "học, bỏ khoảng gap theo horizon, giải thích trên 43-46 mốc cuối). Vì ba biến mưa (rain_mm_h, "
-        "rain_cum_3h_mm, rain_level) tương quan chặt với nhau, nhóm tính Group SHAP bằng cách cộng giá trị SHAP "
-        "các biến cùng nhóm trên từng dòng trước khi lấy trung bình trị tuyệt đối.",
+        "SHAP [5] cho biết mỗi đặc trưng đẩy dự báo lên hay kéo dự báo xuống bao nhiêu. Với một dòng dữ liệu "
+        "(một nút tại một mốc 15 phút), kết quả dự báo cho lớp 2 bằng giá trị nền cộng với phần đóng góp của "
+        "từng đặc trưng:",
+    )
+    add_omml_equation(
+        doc,
+        _mr("Dự báo = Giá trị nền + ", 23, True)
+        + _mr("\u03a3 ", 23, True)
+        + _md(_mr("đóng góp của từng đặc trưng", 23, True)),
+        "(4.1)",
+    )
+    add_p(doc, "Đóng góp dương làm tăng khả năng dự báo kẹt nặng, đóng góp âm làm giảm.")
+    add_rich_p(
+        doc,
+        [
+            "Ba biến mưa (",
+            ("code", "rain_mm_h"),
+            ", ",
+            ("code", "rain_cum_3h_mm"),
+            ", ",
+            ("code", "rain_level"),
+            ") có liên quan chặt với nhau. Nếu xét riêng từng biến thì phần đóng góp của mưa bị chia nhỏ ra ba biến, "
+            "dễ hiểu nhầm là mưa không quan trọng. Vì vậy nhóm gom ",
+            ("code", "31"),
+            " đặc trưng từ cấu hình mặc định của ",
+            ("code", "mock_ml_pipeline.py"),
+            " (còn giữ ",
+            ("code", "speed_delta1"),
+            ", ",
+            ("code", "is_weekend_1"),
+            " và chưa thêm ",
+            ("code", "flood_prone"),
+            ", khác nhẹ với tập ",
+            ("code", "30"),
+            "/",
+            ("code", "32"),
+            " cột ở Chương 2) thành 7 nhóm; khi trình bày ở Bảng 4.2, hai nhóm nhỏ Thời gian và Thời tiết khác được "
+            "gộp chung thành một hàng nên bảng hiển thị 6 hàng. Với mỗi dòng, nhóm cộng SHAP của các biến trong cùng "
+            "nhóm, rồi lấy trung bình trị tuyệt đối trên toàn bộ các dòng:",
+        ],
+    )
+    add_omml_equation(
+        doc,
+        _mr("Đóng góp của nhóm = trung bình ", 23, True)
+        + _md(_mr("tổng ", 23, True) + _mr("SHAP", 23) + _mr(" các biến trong nhóm", 23, True), "|", "|"),
+        "(4.2)",
+    )
+    add_p(
+        doc,
+        "Mô hình học trên 80% mốc thời gian đầu (bỏ khoảng gap bằng số bước dự báo theo chân trời). SHAP được "
+        "tính trên phần còn lại (43 đến 46 mốc cuối), là phần mô hình chưa thấy khi học, trong đó có một cơn mưa "
+        "giả lập 36 mm/h kéo dài 3 giờ.",
     )
     add_styled_table(
         doc,
@@ -1423,36 +1456,240 @@ def build_report() -> docx.Document:
         col_widths_cm=[7.5, 2.6, 2.6, 2.6],
         left_cols={0},
         font_size=10.5,
+        keep_together=True,
     )
+
+    doc.add_heading("4.3.2. Nhận xét biểu đồ SHAP Summary (Hình 4.1)", level=3)
     add_figure(
         doc,
         SHAP_DIR / "summary_lightgbm_y_t15.png",
         "Hình 4.1. Biểu đồ SHAP Summary cho lớp 2 (LightGBM, chân trời t+15').",
         width_cm=13.5,
     )
+    add_rich_bullet(
+        doc,
+        "- ",
+        [
+            ("code", "speed_ratio"),
+            " (tỷ số vận tốc hiện tại) quan trọng nhất. Nút đang chậm thì ở chân trời dự báo (",
+            ("code", "t+15'"),
+            ") thường vẫn kẹt.",
+        ],
+    )
+    add_rich_bullet(
+        doc,
+        "- ",
+        [
+            "Trong nhóm mưa, ",
+            ("code", "rain_cum_3h_mm"),
+            " (mưa tích lũy 3 giờ) quan trọng hơn hẳn ",
+            ("code", "rain_mm_h"),
+            ". Lý do là trong dữ liệu mô phỏng, ",
+            ("code", "rain_mm_h"),
+            " chỉ có hai mức (gần 0 hoặc 36 mm/h), còn ",
+            ("code", "rain_cum_3h_mm"),
+            " tăng dần theo thời gian mưa nên cho biết mưa đã kéo dài bao lâu. Tại nút ",
+            ("code", "HX_04"),
+            ", kẹt nặng bắt đầu đúng lúc đã mưa được 1 giờ (",
+            ("code", "rain_cum_3h_mm = 36"),
+            " mm), giống quy tắc trong script sinh dữ liệu.",
+        ],
+    )
+    add_rich_bullet(
+        doc,
+        "- ",
+        [
+            "Một số điểm có ",
+            ("code", "rain_cum_3h_mm"),
+            " cao nhưng SHAP âm. Đó là các mốc ngay sau khi tạnh mưa: lượng mưa tích lũy vẫn cao nhưng giao thông "
+            "trong dữ liệu mô phỏng đã thông trở lại.",
+        ],
+    )
+    add_rich_bullet(
+        doc,
+        "- ",
+        [
+            "Nhóm triều cường và nhóm lan truyền từ nút nguồn gần như không đóng góp. Trong dữ liệu mô phỏng, hai "
+            "yếu tố này chỉ làm giảm vận tốc rất ít, không đủ gây kẹt nặng.",
+        ],
+    )
+    add_rich_bullet(
+        doc,
+        "- ",
+        [
+            "Chạy lại với Random Forest cho cùng thứ tự: giao thông đứng đầu, mưa thứ hai, triều rất nhỏ.",
+        ],
+    )
+
+    doc.add_heading("4.3.3. Nhận xét biểu đồ SHAP Force (Hình 4.2)", level=3)
     add_figure(
         doc,
         SHAP_DIR / "force_lightgbm_y_t15_node04.png",
         "Hình 4.2. Biểu đồ SHAP Force tại nút dễ ngập HX_04 (Đinh Bộ Lĩnh) lúc mưa lớn 07/11 04:15 (t+15').",
         width_cm=14.2,
     )
-    add_todo(doc, "Duy ([D1], [D2])", "Phân tích chi tiết Hình 4.1, Hình 4.2, so sánh LightGBM với cách đoán giữ nguyên trạng thái (F1 1.00 vs 0.88/0.75/0.50), đối chiếu flood_prone (--add-flood-prone) và cập nhật SHAP Dependence Plot tìm ngưỡng mưa sau khi [T1] có dữ liệu đa mức mưa.")
+    add_rich_p(
+        doc,
+        [
+            "Hình 4.2 giải thích dự báo tại ",
+            ("code", "HX_04"),
+            " (Đinh Bộ Lĩnh, nút dễ ngập) lúc 07/11 04:15, khi đã mưa lớn được 1 giờ. Hai yếu tố đẩy dự báo lên "
+            "mạnh nhất là ",
+            ("code", "speed_ratio = 0,42"),
+            " (xe đã chậm) và ",
+            ("code", "rain_cum_3h_mm = 36"),
+            ". Mô hình dự báo kẹt nặng, đúng với thực tế.",
+        ],
+    )
+    add_rich_p(
+        doc,
+        [
+            "Cùng lúc đó, nút ",
+            ("code", "HX_13"),
+            " (Bạch Đằng) có ",
+            ("code", "speed_ratio = 0,72"),
+            ", xe vẫn chạy tốt. Mô hình dự báo thông thoáng, cũng đúng với thực tế (xem ảnh ",
+            ("code", "03_models_evaluation/results/shap/force_lightgbm_y_t15_node13.png"),
+            "). Cùng một cơn mưa nhưng hai nút có kết quả khác nhau vì tình trạng giao thông lúc đó khác nhau.",
+        ],
+    )
 
-    doc.add_heading("4.4. Trực quan hóa bản đồ nhiệt lan truyền GIS (Folium)", level=2)
+    doc.add_heading("4.3.4. So sánh với cách đoán giữ nguyên tình trạng hiện tại", level=3)
     add_p(
         doc,
-        "Module build_propagation_heatmap.py dựng bản đồ tương tác hang_xanh_traffic_propagation_heatmap.html "
-        "với thanh trượt thời gian bước 15 phút. Màu và kích thước nút biểu diễn xác suất kẹt nặng P(lớp 2), "
-        "màu cạnh biểu diễn xác suất của nút đích, và lớp nét đứt màu xanh lam đánh dấu 6 nút / 5 cạnh có "
-        "flood_prone = True từ đồ thị [H1].",
+        "Nhóm so sánh mô hình với một cách đoán đơn giản: \"đang kẹt thì lát nữa vẫn kẹt\", tức lấy luôn tình "
+        "trạng hiện tại làm dự báo (Bảng 4.3).",
     )
+    add_styled_table(
+        doc,
+        caption="Bảng 4.3. So sánh F1 lớp 2 giữa LightGBM và cách đoán giữ nguyên tình trạng hiện tại (dữ liệu mô phỏng Hàng Xanh)",
+        rows_data=[
+            ("Chân trời", "LightGBM", "Giữ nguyên tình trạng hiện tại"),
+            ("t+15'", "1,00", "0,88"),
+            ("t+30'", "1,00", "0,75"),
+            ("t+60'", "1,00", "0,50"),
+        ],
+        col_widths_cm=[4.5, 4.5, 6.3],
+        font_size=10.5,
+        keep_together=True,
+    )
+    add_p(
+        doc,
+        "Dự báo càng xa thì mô hình càng hơn cách đoán đơn giản, nhờ dùng thêm thông tin mưa. Tuy nhiên phần dữ "
+        "liệu kiểm tra chỉ có một cơn mưa nên F1 = 1,00 chưa đủ để kết luận mô hình tốt tuyệt đối.",
+    )
+
+    doc.add_heading("4.3.5. Đối chiếu với kết quả chọn lọc đặc trưng ở Chương 2", level=3)
+    add_styled_table(
+        doc,
+        caption="Bảng 4.4. Đối chiếu kết quả chọn lọc đặc trưng (Chương 2) và SHAP lớp 2 cho biến ngập, biến triều",
+        rows_data=[
+            ("Đặc trưng", "Chọn lọc đặc trưng (Chương 2)", "SHAP lớp 2 (LightGBM)"),
+            ("flood_prone_1", "χ² ≈ 76 > 5,99 (75,84 / 76,31 / 77,04), giữ lại", "0,0% (khi chạy --add-flood-prone)"),
+            ("tide_level_m", "Hạng 5 / 4 / 1 theo Mutual Information (t+15' / t+30' / t+60')", "0,0 đến 0,1%"),
+        ],
+        col_widths_cm=[3.5, 6.8, 5.0],
+        left_cols={0, 1},
+        font_size=10.5,
+        keep_together=True,
+    )
+    add_rich_bullet(
+        doc,
+        "- ",
+        [
+            ("code", "flood_prone_1"),
+            ": kiểm định ",
+            ("math", _msup(_mr("\u03c7", 26), _mr("2", 26, True)) + _mr(" > 5,99", 26, True)),
+            " cho thấy biến này có liên quan đến nhãn, nhưng khi đưa vào mô hình thì mô hình gần như không dùng. ",
+            ("math", _msup(_mr("\u03c7", 26), _mr("2", 26, True))),
+            " chỉ xét từng biến riêng lẻ với nhãn, còn mô hình đã có ",
+            ("code", "speed_ratio"),
+            " và ",
+            ("code", "rain_cum_3h_mm"),
+            " mang cùng thông tin. Ngoài ra, dữ liệu mô phỏng gây kẹt nặng ở 11 nút trong khi ",
+            ("code", "flood_prone"),
+            " chỉ đánh dấu 6 nút. Vì vậy trên bản dữ liệu này nhóm chưa đo được riêng tác động của ngập.",
+        ],
+    )
+    add_rich_bullet(
+        doc,
+        "- ",
+        [
+            ("code", "tide_level_m"),
+            ": mực triều giống nhau ở cả 20 nút tại mỗi mốc và dữ liệu chỉ dài khoảng 2,4 ngày, nên biến này thay "
+            "đổi theo giờ trong ngày giống như một chiếc đồng hồ. Điểm Mutual Information cao một phần vì lý do đó. "
+            "Nhóm dựa vào SHAP để kết luận về tác động của triều.",
+        ],
+    )
+
+    doc.add_heading("4.3.6. Ngưỡng mưa gây kẹt nặng", level=3)
+    add_todo(
+        doc,
+        "Duy ([D2])",
+        "Chạy lại 03_models_evaluation/shap_analysis.py trên dữ liệu đa mức mưa 01_data_sample/mock_hang_xanh_multi_rain.csv "
+        "(40.160 dòng) và đọc SHAP Dependence Plot để tìm mức mưa bắt đầu gây kẹt nặng, đồng thời cập nhật Bảng 4.2 - Bảng 4.4.",
+    )
+
+    doc.add_heading("4.4. Trực quan hóa bản đồ nhiệt lan truyền GIS (Folium)", level=2)
+    doc.add_heading("4.4.1. Dữ liệu đầu vào của bản đồ nhiệt", level=3)
+    add_rich_p(
+        doc,
+        [
+            "Module ",
+            ("code", "01_data_sample/build_propagation_heatmap.py"),
+            " dựng bản đồ tương tác ",
+            ("code", "hang_xanh_traffic_propagation_heatmap.html"),
+            " từ một file xác suất kẹt nặng theo thời gian, gồm các cột chính: ",
+            ("code", "target_time"),
+            " (thời điểm được dự báo), ",
+            ("code", "node_id"),
+            " (mã nút), ",
+            ("code", "horizon"),
+            " (",
+            ("code", "y_t15"),
+            ", ",
+            ("code", "y_t30"),
+            " hoặc ",
+            ("code", "y_t60"),
+            ") và ",
+            ("code", "p_class2"),
+            " (xác suất kẹt nặng), kèm các cột tùy chọn ",
+            ("code", "pred_class"),
+            ", ",
+            ("code", "true_class"),
+            " và ",
+            ("code", "rain_mm_h"),
+            " để hiển thị khi bấm vào nút. Bản hiện tại dùng xác suất của LightGBM (",
+            ("code", "export_p_class2.py"),
+            "); khi chuyển sang ST-GNN, chỉ cần truyền ",
+            ("code", "--proba 03_models_evaluation/results/p_class2_stgnn.csv"),
+            ".",
+        ],
+    )
+
+    doc.add_heading("4.4.2. Cách đọc bản đồ", level=3)
+    add_rich_bullet(doc, "- ", ["Thanh trượt chạy theo từng bước 15 phút; thời gian hiển thị là thời điểm được dự báo."])
+    add_rich_bullet(doc, "- ", ["Nút càng đỏ và càng to thì xác suất kẹt nặng càng cao; màu xanh là thông thoáng."])
+    add_rich_bullet(doc, "- ", ["Màu cạnh lấy theo xác suất kẹt của nút ở cuối cạnh, tức đoạn đường đang đi vào nút đó."])
+    add_rich_bullet(doc, "- ", ["Vòng tròn nét đứt màu xanh lam đánh dấu 6 nút và 5 cạnh dễ ngập (", ("code", "flood_prone"), ")."])
+    add_rich_bullet(doc, "- ", ["Bấm vào nút để xem xác suất, lớp dự báo, lớp thực tế và lượng mưa tại thời điểm lập dự báo."])
+
+    doc.add_heading("4.4.3. Kết quả trên dữ liệu mô phỏng (Hình 4.3)", level=3)
     add_figure(
         doc,
         HEATMAP_IMG,
         "Hình 4.3. Diễn biến xác suất kẹt nặng P(lớp 2) quanh cơn mưa lớn 36 mm/h qua 6 khung thời gian (t+15').",
         width_cm=14.5,
     )
-    add_todo(doc, "Duy ([D2])", "Thay Hình 4.3 bằng ảnh chạy lại với --proba 03_models_evaluation/results/p_class2_stgnn.csv sau khi [T2] xong và mô tả quá trình lan truyền sóng qua từng mốc.")
+    add_rich_bullet(doc, "- ", ["Trên bản xác suất LightGBM (", ("code", "03_models_evaluation/results/p_class2_lightgbm.csv"), "), cơn mưa 36 mm/h ảnh hưởng đến các dự báo trong khoảng 07/11 03:45 đến 06:30."])
+    add_rich_bullet(doc, "- ", ["Lúc 04:30, 11 nút cùng chuyển sang đỏ (", ("code", "HX_01, 03, 04, 05, 11, 12, 14, 15, 17, 18, 20"), "). Đến 06:30, cả 11 nút cùng xanh trở lại; dự báo khớp với thực tế."])
+    add_rich_bullet(doc, "- ", ["9 nút còn lại giữ màu xanh trong suốt cơn mưa."])
+    add_rich_bullet(doc, "- ", ["Bản đồ này chưa cho thấy sóng kẹt lan dần từ nút này sang nút kề vì trong dữ liệu mô phỏng nền các nút dễ ngập bị kẹt đồng loạt; dữ liệu đa mức mưa ", ("code", "01_data_sample/mock_hang_xanh_multi_rain.csv"), " có thêm độ trễ lan truyền sẽ được kiểm chứng lại ở bước ", ("code", "[D2]"), "."])
+    add_todo(
+        doc,
+        "Duy ([D2])",
+        "Thay Hình 4.3 bằng ảnh chạy lại với python 01_data_sample/build_propagation_heatmap.py --proba 03_models_evaluation/results/p_class2_stgnn.csv và mô tả quá trình lan truyền sóng qua từng mốc trên dữ liệu đa mức mưa.",
+    )
 
     doc.add_heading("4.5. Thảo luận hạn chế thực nghiệm", level=2)
     add_bullet(doc, "- Phân biệt dữ liệu mô phỏng và dữ liệu thật: ", "Các kết quả SHAP và bản đồ nhiệt trên cụm Hàng Xanh phụ thuộc vào quy tắc sinh dữ liệu mô phỏng, trong khi tập METR-LA phản ánh chuỗi đo thực tế nhưng không có yếu tố mưa ngập.")
@@ -1501,7 +1738,29 @@ def build_report() -> docx.Document:
             ":",
         ],
     )
-    add_eq_5_1(doc)
+    add_omml_equation(
+        doc,
+        (
+            _mr("w", 23)
+            + _md(_mr("u", 23) + _mr(", ", 23, True) + _mr("v", 23))
+            + _mr(" = ", 23, True)
+            + _msub(_mr("length", 23, True), _mr("m", 23, True))
+            + _mr(" \u00d7 ", 23, True)
+            + _md(
+                _mr("1 + ", 23, True)
+                + _mr("\u03b1", 23)
+                + _mr(" \u00b7 ", 23, True)
+                + _mr("P", 23)
+                + _md(_msub(_mr("k\u1eb9t", 23, True), _mr("v", 23)))
+                + _mr(" + ", 23, True)
+                + _mr("\u03b2", 23)
+                + _mr(" \u00b7 ", 23, True)
+                + _mr("flood_indicator", 23, True)
+                + _md(_mr("u", 23) + _mr(", ", 23, True) + _mr("v", 23))
+            )
+        ),
+        "(5.1)",
+    )
     add_rich_p(
         doc,
         [
