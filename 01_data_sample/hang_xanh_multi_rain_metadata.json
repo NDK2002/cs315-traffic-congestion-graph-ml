@@ -1,0 +1,158 @@
+{
+  "seed": 31514,
+  "days": 21,
+  "rows": 40160,
+  "timestamps": 2008,
+  "flood_prone_nodes": [
+    3,
+    4,
+    11,
+    14,
+    15,
+    18
+  ],
+  "rain_levels_mm_h": [
+    0,
+    5,
+    15,
+    30,
+    50
+  ],
+  "events": [
+    {
+      "start": "2026-11-05 07:30:00",
+      "end_exclusive": "2026-11-05 12:15:00",
+      "rain_mm_h": 5.0,
+      "duration_steps": 19
+    },
+    {
+      "start": "2026-11-06 04:30:00",
+      "end_exclusive": "2026-11-06 09:15:00",
+      "rain_mm_h": 15.0,
+      "duration_steps": 19
+    },
+    {
+      "start": "2026-11-07 04:30:00",
+      "end_exclusive": "2026-11-07 08:30:00",
+      "rain_mm_h": 30.0,
+      "duration_steps": 16
+    },
+    {
+      "start": "2026-11-08 08:45:00",
+      "end_exclusive": "2026-11-08 14:30:00",
+      "rain_mm_h": 50.0,
+      "duration_steps": 23
+    },
+    {
+      "start": "2026-11-09 08:45:00",
+      "end_exclusive": "2026-11-09 12:45:00",
+      "rain_mm_h": 5.0,
+      "duration_steps": 16
+    },
+    {
+      "start": "2026-11-10 12:00:00",
+      "end_exclusive": "2026-11-10 18:00:00",
+      "rain_mm_h": 15.0,
+      "duration_steps": 24
+    },
+    {
+      "start": "2026-11-11 12:15:00",
+      "end_exclusive": "2026-11-11 18:00:00",
+      "rain_mm_h": 30.0,
+      "duration_steps": 23
+    },
+    {
+      "start": "2026-11-12 06:00:00",
+      "end_exclusive": "2026-11-12 11:00:00",
+      "rain_mm_h": 50.0,
+      "duration_steps": 20
+    },
+    {
+      "start": "2026-11-13 08:45:00",
+      "end_exclusive": "2026-11-13 14:45:00",
+      "rain_mm_h": 5.0,
+      "duration_steps": 24
+    },
+    {
+      "start": "2026-11-14 06:00:00",
+      "end_exclusive": "2026-11-14 12:00:00",
+      "rain_mm_h": 15.0,
+      "duration_steps": 24
+    },
+    {
+      "start": "2026-11-15 09:00:00",
+      "end_exclusive": "2026-11-15 14:30:00",
+      "rain_mm_h": 30.0,
+      "duration_steps": 22
+    },
+    {
+      "start": "2026-11-16 12:30:00",
+      "end_exclusive": "2026-11-16 17:15:00",
+      "rain_mm_h": 50.0,
+      "duration_steps": 19
+    },
+    {
+      "start": "2026-11-17 12:15:00",
+      "end_exclusive": "2026-11-17 17:00:00",
+      "rain_mm_h": 5.0,
+      "duration_steps": 19
+    },
+    {
+      "start": "2026-11-18 05:00:00",
+      "end_exclusive": "2026-11-18 10:00:00",
+      "rain_mm_h": 15.0,
+      "duration_steps": 20
+    },
+    {
+      "start": "2026-11-19 08:30:00",
+      "end_exclusive": "2026-11-19 13:00:00",
+      "rain_mm_h": 30.0,
+      "duration_steps": 18
+    },
+    {
+      "start": "2026-11-20 04:00:00",
+      "end_exclusive": "2026-11-20 09:00:00",
+      "rain_mm_h": 50.0,
+      "duration_steps": 20
+    },
+    {
+      "start": "2026-11-21 12:45:00",
+      "end_exclusive": "2026-11-21 17:30:00",
+      "rain_mm_h": 5.0,
+      "duration_steps": 19
+    },
+    {
+      "start": "2026-11-22 07:30:00",
+      "end_exclusive": "2026-11-22 13:30:00",
+      "rain_mm_h": 15.0,
+      "duration_steps": 24
+    },
+    {
+      "start": "2026-11-23 04:30:00",
+      "end_exclusive": "2026-11-23 10:30:00",
+      "rain_mm_h": 30.0,
+      "duration_steps": 24
+    },
+    {
+      "start": "2026-11-24 06:30:00",
+      "end_exclusive": "2026-11-24 11:30:00",
+      "rain_mm_h": 50.0,
+      "duration_steps": 20
+    },
+    {
+      "start": "2026-11-25 09:30:00",
+      "end_exclusive": "2026-11-25 14:00:00",
+      "rain_mm_h": 5.0,
+      "duration_steps": 18
+    }
+  ],
+  "provenance": "All traffic, rain and extended dates are synthetic. Temperature/humidity and tide replay the Nov 5-7 reference window; tide is interpolated forecast extrema, not measurements.",
+  "timezone": "UTC+7 (timezone-naive CSV)",
+  "propagation": "queue spillback: v at t-1 influences u at t for travel edge u->v; heterogeneous drainage; no in-place neighbour updates",
+  "label_thresholds": "speed_ratio <0.3: class 2; <0.6: class 1; otherwise class 0",
+  "class2_share": {
+    "y_t15": 0.04153386454183267,
+    "y_t30": 0.04153386454183267,
+    "y_t60": 0.04153386454183267
+  }
+}

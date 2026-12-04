@@ -4,9 +4,9 @@ Bản thảo cho các đoạn `[TODO - Duy]` trong `Báo cáo Đồ án CS315.do
 
 | Vị trí trong file Word | Nội dung thay thế |
 | :--- | :--- |
-| Mục 4.3, đoạn `[TODO - Duy ([D1], [D2])]` sau Hình 4.2 | Mục 4.3.1 đến 4.3.5. Mục 4.3.6 bổ sung ở `[D2]` |
-| Mục 4.4, đoạn `[TODO - Duy ([D2])]` sau Hình 4.3 | Mục 4.4.1 đến 4.4.3. Hình 4.3 và mục 4.4.3 cập nhật lại ở `[D2]` |
-| Mục 4.5, đoạn `[TODO - Duy + Khang]` | Chưa thay, chờ `[T1]`, `[T2]` |
+| Mục 4.3, phần `[D1]` (sau Hình 4.2) | Đã ghép Mục 4.3.1 đến 4.3.5 (kèm Bảng 4.3, Bảng 4.4). Mục 4.3.6 giữ `[TODO - Duy ([D2])]` |
+| Mục 4.4, phần `[D1]`/`[D2]` | Đã ghép Mục 4.4.1, 4.4.2 và bản mô tả mock v1 ở 4.4.3. Hình 4.3 và diễn giải sóng ST-GNN giữ `[TODO - Duy ([D2])]` |
+| Mục 4.5, đoạn `[TODO - Duy + Khang]` | Chưa thay, chờ cập nhật lại sau `[D2]`, `[K2]` |
 
 Số liệu lấy từ `03_models_evaluation/results/shap/` và `03_models_evaluation/results/p_class2_lightgbm.csv` trên nhánh `main` ngày 04/12/2026.
 
@@ -20,7 +20,7 @@ Dự báo = Giá trị nền + Σ (đóng góp của từng đặc trưng)    (4
 
 Đóng góp dương làm tăng khả năng dự báo kẹt nặng, đóng góp âm làm giảm.
 
-Ba biến mưa (`rain_mm_h`, `rain_cum_3h_mm`, `rain_level`) có liên quan chặt với nhau. Nếu xét riêng từng biến thì phần đóng góp của mưa bị chia nhỏ ra ba biến, dễ hiểu nhầm là mưa không quan trọng. Vì vậy nhóm gom 31 đặc trưng thành 7 nhóm (Bảng 4.2). Với mỗi dòng, nhóm cộng SHAP của các biến trong cùng nhóm, rồi lấy trung bình trị tuyệt đối trên toàn bộ các dòng:
+Ba biến mưa (`rain_mm_h`, `rain_cum_3h_mm`, `rain_level`) có liên quan chặt với nhau. Nếu xét riêng từng biến thì phần đóng góp của mưa bị chia nhỏ ra ba biến, dễ hiểu nhầm là mưa không quan trọng. Vì vậy nhóm gom `31` đặc trưng từ cấu hình mặc định của `mock_ml_pipeline.py` (còn giữ `speed_delta1`, `is_weekend_1` và chưa thêm `flood_prone`, khác nhẹ với tập `30`/`32` cột ở Chương 2) thành `7` nhóm; khi trình bày ở **Bảng 4.2**, hai nhóm nhỏ *"Thời gian"* và *"Thời tiết khác"* được gộp chung thành một hàng nên bảng hiển thị `6` hàng. Với mỗi dòng, nhóm cộng SHAP của các biến trong cùng nhóm, rồi lấy trung bình trị tuyệt đối trên toàn bộ các dòng:
 
 Đóng góp của nhóm = trung bình | tổng SHAP các biến trong nhóm |    (4.2)
 
@@ -28,7 +28,7 @@ Mô hình học trên 80% mốc thời gian đầu. SHAP được tính trên ph
 
 ## 4.3.2. Nhận xét biểu đồ SHAP Summary (Hình 4.1)
 
-- `speed_ratio` (tỷ số vận tốc hiện tại) quan trọng nhất. Nút đang chậm thì 15 phút sau thường vẫn kẹt.
+- `speed_ratio` (tỷ số vận tốc hiện tại) quan trọng nhất. Nút đang chậm thì ở chân trời dự báo (`t+15'`) thường vẫn kẹt.
 - Trong nhóm mưa, `rain_cum_3h_mm` (mưa tích lũy 3 giờ) quan trọng hơn hẳn `rain_mm_h`. Lý do là trong dữ liệu mô phỏng, `rain_mm_h` chỉ có hai mức (gần 0 hoặc 36 mm/h), còn `rain_cum_3h_mm` tăng dần theo thời gian mưa nên cho biết mưa đã kéo dài bao lâu. Tại nút HX_04, kẹt nặng bắt đầu đúng lúc đã mưa được 1 giờ (`rain_cum_3h_mm` = 36 mm), giống quy tắc trong script sinh dữ liệu.
 - Một số điểm có `rain_cum_3h_mm` cao nhưng SHAP âm. Đó là các mốc ngay sau khi tạnh mưa: lượng mưa tích lũy vẫn cao nhưng giao thông trong dữ liệu mô phỏng đã thông trở lại.
 - Nhóm triều cường và nhóm lan truyền từ nút nguồn gần như không đóng góp. Trong dữ liệu mô phỏng, hai yếu tố này chỉ làm giảm vận tốc rất ít, không đủ gây kẹt nặng.
@@ -38,7 +38,7 @@ Mô hình học trên 80% mốc thời gian đầu. SHAP được tính trên ph
 
 Hình 4.2 giải thích dự báo tại HX_04 (Đinh Bộ Lĩnh, nút dễ ngập) lúc 07/11 04:15, khi đã mưa lớn được 1 giờ. Hai yếu tố đẩy dự báo lên mạnh nhất là `speed_ratio` = 0,42 (xe đã chậm) và `rain_cum_3h_mm` = 36. Mô hình dự báo kẹt nặng, đúng với thực tế.
 
-Cùng lúc đó, nút HX_13 (Bạch Đằng) có `speed_ratio` = 0,72, xe vẫn chạy tốt. Mô hình dự báo thông thoáng, cũng đúng với thực tế (ảnh `force_lightgbm_y_t15_node13.png`). Cùng một cơn mưa nhưng hai nút có kết quả khác nhau vì tình trạng giao thông lúc đó khác nhau.
+Cùng lúc đó, nút HX_13 (Bạch Đằng) có `speed_ratio` = 0,72, xe vẫn chạy tốt. Mô hình dự báo thông thoáng, cũng đúng với thực tế (xem ảnh `03_models_evaluation/results/shap/force_lightgbm_y_t15_node13.png`). Cùng một cơn mưa nhưng hai nút có kết quả khác nhau vì tình trạng giao thông lúc đó khác nhau.
 
 ## 4.3.4. So sánh với cách đoán đơn giản
 
@@ -60,15 +60,15 @@ Dự báo càng xa thì mô hình càng hơn cách đoán đơn giản, nhờ d�
 
 | Đặc trưng | Chọn lọc đặc trưng (Chương 2) | SHAP lớp 2 (LightGBM) |
 | :--- | :--- | :--- |
-| `flood_prone` | χ² ≈ 76 > 5,99, được giữ lại | 0,0% |
-| `tide_level_m` | Xếp hạng cao theo Mutual Information | 0,0 đến 0,1% |
+| `flood_prone_1` | $\chi^2 \approx 76 > 5,99$ (`75,84 / 76,31 / 77,04`), được giữ lại | 0,0% (khi chạy `--add-flood-prone`) |
+| `tide_level_m` | Hạng `5 / 4 / 1` theo Mutual Information (`t+15' / t+30' / t+60'`) | 0,0 đến 0,1% |
 
-- **`flood_prone`:** kiểm định χ² cho thấy biến này có liên quan đến nhãn, nhưng khi đưa vào mô hình thì mô hình gần như không dùng. χ² chỉ xét từng biến riêng lẻ với nhãn, còn mô hình đã có `speed_ratio` và `rain_cum_3h_mm` mang cùng thông tin. Ngoài ra, dữ liệu mô phỏng gây kẹt nặng ở 11 nút trong khi `flood_prone` chỉ đánh dấu 6 nút. Vì vậy trên bản dữ liệu này nhóm chưa đo được riêng tác động của ngập.
+- **`flood_prone_1`:** kiểm định $\chi^2$ cho thấy biến này có liên quan đến nhãn, nhưng khi đưa vào mô hình thì mô hình gần như không dùng. $\chi^2$ chỉ xét từng biến riêng lẻ với nhãn, còn mô hình đã có `speed_ratio` và `rain_cum_3h_mm` mang cùng thông tin. Ngoài ra, dữ liệu mô phỏng gây kẹt nặng ở 11 nút trong khi `flood_prone` chỉ đánh dấu 6 nút. Vì vậy trên bản dữ liệu này nhóm chưa đo được riêng tác động của ngập.
 - **`tide_level_m`:** mực triều giống nhau ở cả 20 nút tại mỗi mốc và dữ liệu chỉ dài khoảng 2,4 ngày, nên biến này thay đổi theo giờ trong ngày giống như một chiếc đồng hồ. Điểm Mutual Information cao một phần vì lý do đó. Nhóm dựa vào SHAP để kết luận về tác động của triều.
 
 ## 4.3.6. Ngưỡng mưa gây kẹt nặng
 
-`[Bổ sung ở [D2]]` Chạy lại trên dữ liệu đa mức mưa của `[T1]` và đọc SHAP Dependence Plot để tìm mức mưa bắt đầu gây kẹt nặng. Bản dữ liệu hiện tại chỉ có hai mức mưa nên chưa tìm được ngưỡng này.
+`[Bổ sung ở [D2]]` Chạy lại `03_models_evaluation/shap_analysis.py` trên dữ liệu đa mức mưa `01_data_sample/mock_hang_xanh_multi_rain.csv` (`40.160` dòng) và đọc SHAP Dependence Plot để tìm mức mưa bắt đầu gây kẹt nặng. Bản dữ liệu nền `4.640` dòng chỉ có hai mức mưa nên chưa tìm được ngưỡng này.
 
 ---
 
@@ -88,7 +88,7 @@ Bản hiện tại dùng xác suất của LightGBM (`export_p_class2.py`). Khi 
 
 ## 4.4.3. Kết quả trên dữ liệu mô phỏng (Hình 4.3)
 
-`[Cập nhật ở [D2]]` Kết quả dưới đây dùng xác suất của LightGBM. Sau khi có kết quả ST-GNN, Hình 4.3 và đoạn này sẽ được thay.
+`[Cập nhật ở [D2]]` Kết quả dưới đây dùng xác suất của LightGBM (`03_models_evaluation/results/p_class2_lightgbm.csv`). Ở bước `[D2]`, sẽ chạy lại `build_propagation_heatmap.py --proba 03_models_evaluation/results/p_class2_stgnn.csv` để thay Hình 4.3 và cập nhật phân tích sóng lan truyền có độ trễ từ `01_data_sample/mock_hang_xanh_multi_rain.csv`.
 
 - Cơn mưa 36 mm/h ảnh hưởng đến các dự báo trong khoảng 07/11 03:45 đến 06:30.
 - Lúc 04:30, 11 nút cùng chuyển sang đỏ (HX_01, 03, 04, 05, 11, 12, 14, 15, 17, 18, 20). Đến 06:30, cả 11 nút cùng xanh trở lại. Dự báo khớp với thực tế.

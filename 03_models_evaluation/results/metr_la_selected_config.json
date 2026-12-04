@@ -1,0 +1,89 @@
+{
+  "development_data_sha256": "476b554b0a33fc4777ba90b01cb8e4523933f425a275b4592bacaa579032cae4",
+  "selection_sha256": "678c0cf395e3e2f329193e6bdfe2ec9966534dc633342469817f2ead2b5e0a4e",
+  "selection_period": "first 21 source days only; first 14 fit, last 7 validate; horizon purge",
+  "reserved_test": "source days 71-84; final fit 1-56 with fixed stride 2, early stopping/calibration 57-70",
+  "threshold_objective": "if both targets feasible maximize F1; else maximize min(recall/.85,F1/.8)",
+  "candidates": [
+    {
+      "name": "legacy_balanced_h8",
+      "architecture": "legacy",
+      "history": 8,
+      "hidden": 32,
+      "weight_power": 1.0
+    },
+    {
+      "name": "residual_sqrt_h8",
+      "architecture": "residual",
+      "history": 8,
+      "hidden": 48,
+      "weight_power": 0.5
+    },
+    {
+      "name": "residual_sqrt_h24",
+      "architecture": "residual",
+      "history": 24,
+      "hidden": 48,
+      "weight_power": 0.5
+    },
+    {
+      "name": "attention_sqrt_h24",
+      "architecture": "attention",
+      "history": 24,
+      "hidden": 48,
+      "weight_power": 0.5
+    },
+    {
+      "name": "residual_balanced_h24",
+      "architecture": "residual",
+      "history": 24,
+      "hidden": 48,
+      "weight_power": 1.0
+    }
+  ],
+  "selected": {
+    "y_t15": {
+      "name": "residual_sqrt_h24",
+      "architecture": "residual",
+      "history": 24,
+      "hidden": 48,
+      "weight_power": 0.5,
+      "selected_validation_metrics": {
+        "recall_class2": 0.8281853281853282,
+        "f1_class2": 0.779291553133515,
+        "pr_auc_class2": 0.8532658718448765
+      }
+    },
+    "y_t30": {
+      "name": "attention_sqrt_h24",
+      "architecture": "attention",
+      "history": 24,
+      "hidden": 48,
+      "weight_power": 0.5,
+      "selected_validation_metrics": {
+        "recall_class2": 0.7799227799227799,
+        "f1_class2": 0.7335451656831593,
+        "pr_auc_class2": 0.780956066686161
+      }
+    },
+    "y_t60": {
+      "name": "attention_sqrt_h24",
+      "architecture": "attention",
+      "history": 24,
+      "hidden": 48,
+      "weight_power": 0.5,
+      "selected_validation_metrics": {
+        "recall_class2": 0.7265700483091787,
+        "f1_class2": 0.6830154405086285,
+        "pr_auc_class2": 0.7349550872114302
+      }
+    }
+  },
+  "original_development_csv_sha256": "3e023c2593f62d499cd4e9ced6b8c56f8b4df1ceeeb24bf898632aae19aab279",
+  "search_code_sha256": "dade743ca37496d908faea951194fb88a62f23fcec5c1efd22dd878a489767cf",
+  "max_epochs": 70,
+  "configuration_frozen_at_utc": "2026-12-03T09:44:14.366405+00:00",
+  "metadata_note": "Candidate scores/choices unchanged. Prefix-normalized cache signature and expanded-data evaluation protocol finalized after the 21-day architecture search, before preparing/scoring the expanded holdout. Canonical LF text fingerprint migration only; selected parameter digest and learned tensors verified unchanged after evaluation.",
+  "selected_parameters_sha256": "0b460a215ab96acb1009956940e024bc09abf8ac35afce0f9c259003b97406f5",
+  "text_hash_normalization": "CRLF -> LF before SHA-256; model choices unchanged"
+}

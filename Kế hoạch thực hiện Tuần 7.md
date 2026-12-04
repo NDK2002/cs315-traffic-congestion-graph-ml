@@ -60,11 +60,11 @@ flowchart TD
 
 | Mã CV | Phụ trách | Hạn | Tiến độ | Trạng thái và ghi chú |
 | :---: | :--- | :---: | :---: | :--- |
-| `[T1]` | Phạm Thành Trung | `03/12` | 50% | **Ưu tiên 1:** đang hoàn thiện `METR-LA` 15 phút và Hàng Xanh đa mức mưa (`5/15/30/50 mm/h`) dùng đúng 6 nút `flood_prone` có độ trễ lan truyền. |
-| `[T2]` | Phạm Thành Trung | `05/12` | 0% | **Ưu tiên 1:** chờ `[T1]`; huấn luyện ST-GNN / Ensemble trong `02_Model_Training.ipynb` và xuất `p_class2_stgnn.csv`. |
+| `[T1]` | Phạm Thành Trung | `03/12` | 100% (nhánh bàn giao, chờ review/merge) | METR-LA 15 phút mở rộng 32 cảm biến/84 ngày; Hàng Xanh đủ mưa `5/15/30/50 mm/h`, đúng 6 nút ngập và sóng lan có độ trễ. Nguồn, thiếu đo và giới hạn dữ liệu ghi trong metadata/README. |
+| `[T2]` | Phạm Thành Trung | `05/12` | 100% sản phẩm (chờ review/merge; còn giới hạn hiệu năng METR-LA) | Notebook đã chạy Hàng Xanh 5-fold CV; METR-LA chọn kiến trúc bằng validation, bản cuối train 56 ngày/validation 14 ngày/test tương lai 14 ngày. Có ST-GNN/GAT, Ensemble, xác suất 7 cột, metric, checkpoint và đối chứng đổi ngưỡng. Hàng Xanh đạt mục tiêu trung bình 3 horizon; METR-LA chưa đồng thời đạt Recall 85%/F1 80%, giữ nguyên số liệu. Toàn repo 87 test pass. |
 | `[H1]` | Trần Hoàng Hôn | `04/12` | 100% | Đã xong (`02/12`): dựng khung `05_report_slides/Báo cáo Đồ án CS315.docx` chuẩn UIT (A4, 6 chương, 25 mục, 13 bảng, 3 hình, TOC tự động, 9 trích dẫn IEEE), `generate_final_report_template.py` và `Hướng dẫn viết báo cáo.md`. |
-| `[K1]` | Nguyễn Duy Khang | `05/12` | 0% | Làm ngay Chương 2 báo cáo; chạy lại `01_feature_selection_pipeline.py` ngay khi `[T1]` cập nhật dữ liệu mới. |
-| `[D1]` | Vũ Văn Duy | `05/12` | 100% | Đã xong (`04/12`): bản thảo `05_report_slides/d1_d2_chuong4_xai_gis.md` cho các đoạn `[TODO - Duy]` của Chương 4 gồm cách tính SHAP theo nhóm biến, nhận xét Hình 4.1 và 4.2, Bảng 4.3 (so với cách đoán giữ nguyên tình trạng hiện tại), Bảng 4.4 (đối chiếu chọn lọc đặc trưng với SHAP cho `flood_prone`, `tide_level_m`), đầu vào và cách đọc bản đồ nhiệt. Mục 4.3.6 (ngưỡng mưa) và 4.4.3 (kết quả ST-GNN) chờ `[D2]`. |
+| `[K1]` | Nguyễn Duy Khang | `05/12` | 90% | Đã viết xong Chương 2 (`03/12`, 8 trang): 2.1 hai nhánh dữ liệu `METR-LA` và Hàng Xanh (đồng bộ số liệu `[T1]`/`[T2]`), Bảng 2.2 nhóm cột, kết quả $\chi^2$ (Bảng 2.3), giảm chiều (Bảng 2.4) và Hình 2.2 (MI & PCA, 300 DPI, xuất bằng `02_feature_selection/plot_feature_selection_figure.py`); đã cập nhật Slide 6, 9, 10. **Lưu ý:** giữ `selected_features.json` cố định làm hợp đồng cho `[T2]`; nếu đối chứng thêm trên `mock_hang_xanh_multi_rain.csv`, xuất ra `--output-dir` riêng. |
+| `[D1]` | Vũ Văn Duy | `05/12` | 100% | Đã xong (`04/12`): bản thảo `05_report_slides/d1_d2_chuong4_xai_gis.md` và đã ghép phần `[D1]` (`4.3.1`-`4.3.5`, `4.4.1`-`4.4.2`, Bảng 4.3, Bảng 4.4) vào Chương 4 trong `generate_final_report_template.py` / `Báo cáo Đồ án CS315.docx` (cách tính Group SHAP, nhận xét Hình 4.1-4.2, so sánh persistence, đối chiếu Chương 2 cho `flood_prone_1` và `tide_level_m`, đầu vào và cách đọc bản đồ nhiệt). Mục `4.3.6` (ngưỡng mưa) và `4.4.3` (kết quả ST-GNN) giữ thẻ `[TODO - Duy ([D2])]` chờ chạy lại trên dữ liệu mới. |
 | `[S1]` | Hoàng Cao Sơn | `05/12` | 0% | Làm ngay Chương 1 (khảo sát 4 bài báo có DOI) và Chương 5 (Traffic KG, Dynamic Dijkstra, AI Agent) + kịch bản hỏi đáp demo. |
 | `[K2]` | Nguyễn Duy Khang | `07/12` | 0% | Chờ `[T2]`: lập `benchmark_comparison_table.csv` và hoàn thiện phần phân tích thực nghiệm Chương 4. |
 | `[D2]` | Vũ Văn Duy | `07/12` | 0% | Chờ `[T1]` và `[T2]`: chạy lại `shap_analysis.py` tìm ngưỡng mưa và cập nhật bản đồ nhiệt/ảnh 6 khung hình theo `p_class2_stgnn.csv`. |
@@ -103,7 +103,7 @@ flowchart TD
 
 | Mã CV & Hạn | Nội dung công việc | Đầu vào | Lưu ý kỹ thuật | Sản phẩm bàn giao |
 | :--- | :--- | :--- | :--- | :--- |
-| `[D1]`<br>02/12 - 05/12<br>(Đã xong) | Viết phần phương pháp SHAP và bản đồ nhiệt GIS cho Chương 4 | Khung báo cáo `[H1]`, `shap_analysis_notes.md`, `propagation_heatmap_notes.md` | Nêu rõ cách tính Group SHAP, cách đọc bản đồ nhiệt và các giới hạn thực nghiệm. | Bản thảo phần XAI và GIS trong Chương 4. |
+| `[D1]`<br>02/12 - 05/12<br>(Đã xong) | Viết phần phương pháp SHAP và bản đồ nhiệt GIS cho Chương 4 | Khung báo cáo `[H1]`, `shap_analysis_notes.md`, `propagation_heatmap_notes.md` | Nêu rõ cách tính Group SHAP, cách đọc bản đồ nhiệt và các giới hạn thực nghiệm. | `05_report_slides/d1_d2_chuong4_xai_gis.md` và phần `[D1]` Chương 4 trong `Báo cáo Đồ án CS315.docx`. |
 | `[D2]`<br>05/12 - 07/12 | Chạy lại SHAP trên dữ liệu đa mức mưa và cập nhật bản đồ nhiệt theo xác suất ST-GNN | `mock_hang_xanh_multi_rain.csv` (`[T1]`), `p_class2_stgnn.csv` (`[T2]`) | Chạy `shap_analysis.py` để tìm ngưỡng mưa kích hoạt kẹt trên Dependence Plot (và kiểm tra lại `flood_prone` 6 nút); chạy `build_propagation_heatmap.py --proba 03_models_evaluation/results/p_class2_stgnn.csv`. | Biểu đồ SHAP cập nhật, `hang_xanh_traffic_propagation_heatmap.html` và ảnh 6 khung hình cuối dùng cho báo cáo & demo. |
 
 ### 4. Hoàng Cao Sơn (`25730061`) - Cập nhật AI Agent theo ST-GNN, Chương 1/5 và kịch bản Demo
@@ -122,9 +122,9 @@ flowchart TD
 
 ## V. Tiêu chí hoàn thành Tuần 7 (Hạn `08/12/2026`)
 
-- [ ] **1. Dữ liệu và mô hình ST-GNN (`[T1]`, `[T2]`):**
-  - [ ] Có tập `METR-LA` 15 phút và dữ liệu Hàng Xanh đa mức mưa dùng thống nhất 6 nút `flood_prone` có độ trễ lan truyền.
-  - [ ] Notebook `03_models_evaluation/02_Model_Training.ipynb` chạy hoàn chỉnh, xuất `p_class2_stgnn.csv` đúng 7 cột và `stgnn_vs_baseline_metrics.csv`.
+- [x] **1. Dữ liệu và mô hình ST-GNN (`[T1]`, `[T2]`, hoàn tất trên nhánh bàn giao, chờ review/merge):**
+  - [x] Có tập `METR-LA` 15 phút và dữ liệu Hàng Xanh đa mức mưa dùng thống nhất 6 nút `flood_prone` có độ trễ lan truyền.
+  - [x] Notebook `03_models_evaluation/02_Model_Training.ipynb` chạy hoàn chỉnh, xuất `p_class2_stgnn.csv` đúng 7 cột và `stgnn_vs_baseline_metrics.csv`.
 - [ ] **2. Đối chứng Benchmark (`[K1]`, `[K2]`):**
   - [ ] Có bảng `benchmark_comparison_table.csv` so sánh Baseline ML với ST-GNN trên cả `METR-LA` và Hàng Xanh.
 - [ ] **3. Cập nhật SHAP, Bản đồ nhiệt và AI Agent (`[D2]`, `[S2]`):**
