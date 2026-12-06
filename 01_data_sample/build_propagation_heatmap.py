@@ -307,8 +307,16 @@ def pick_frames(proba: pd.DataFrame, n_frames: int = 6) -> list[pd.Timestamp]:
     return [pd.Timestamp(times[i]) for i in chosen[:target_n]]
 
 
-def save_frames(nodes, edges, proba, horizon: str, path: pathlib.Path) -> list[pd.Timestamp]:
-    frames = pick_frames(proba)
+def save_frames(nodes, edges, proba, horizon: str, path: pathlib.Path,
+                frames: list[pd.Timestamp] | None = None) -> list[pd.Timestamp]:
+    if frames:
+        available = set(proba["target_time"])
+        missing = [t for t in frames if t not in available]
+        if missing:
+            raise ValueError(f"Mốc --frames không có trong dữ liệu: {[f'{t:%d/%m %H:%M}' for t in missing]}")
+        frames = sorted(frames)
+    else:
+        frames = pick_frames(proba)
     pos = nodes.set_index("node_id")
     geom = edge_geometry(edges, nodes, offset_m=STATIC_EDGE_OFFSET_M)
     flood_nodes = nodes[_bool_series(nodes, "flood_prone")]
@@ -365,12 +373,15 @@ def main() -> None:
         default=3.0,
         help="Số giờ đệm trước/sau cơn mưa khi dữ liệu dài (>48h); đặt 0 để giữ toàn bộ",
     )
+    parser.add_argument("--frames", nargs="+", default=None,
+                        help="Tự chọn mốc cho ảnh tĩnh, dạng 'YYYY-MM-DD HH:MM' (mặc định chọn tự động)")
     args = parser.parse_args()
 
     nodes, edges, proba = load_inputs(args.proba, args.horizon)
     proba = filter_time_window(proba, start=args.start, end=args.end, pad_hours=args.pad_hours)
     build_map(nodes, edges, proba, args.horizon).save(str(args.output))
-    frames = save_frames(nodes, edges, proba, args.horizon, args.frames_png)
+    chosen = [pd.Timestamp(t) for t in args.frames] if args.frames else None
+    frames = save_frames(nodes, edges, proba, args.horizon, args.frames_png, frames=chosen)
     print(f"Horizon {args.horizon}: {proba['target_time'].nunique()} mốc thời gian, {proba['node_id'].nunique()} nút")
     print(f"Khung hình tĩnh: {', '.join(f'{t:%d/%m %H:%M}' for t in frames)}")
     print(f"Đã lưu: {args.output}\nĐã lưu: {args.frames_png}")

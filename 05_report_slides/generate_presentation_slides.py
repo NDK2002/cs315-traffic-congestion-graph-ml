@@ -24,9 +24,10 @@ OUT_PPTX = Path(__file__).resolve().parent / "Slide bảo vệ Đồ án CS315.p
 IMG_GRAPH_2_1 = REPO_ROOT / "01_data_sample" / "hang_xanh_gis_graph_map.png"
 IMG_FS_2_2 = REPO_ROOT / "02_feature_selection" / "results" / "feature_selection_mi_pca_slide.png"
 IMG_HEATMAP_4_3 = REPO_ROOT / "01_data_sample" / "hang_xanh_traffic_propagation_frames.png"
-IMG_SHAP_SUMMARY = REPO_ROOT / "03_models_evaluation" / "results" / "shap" / "summary_lightgbm_y_t15.png"
-IMG_SHAP_FORCE = REPO_ROOT / "03_models_evaluation" / "results" / "shap" / "force_lightgbm_y_t15_node04.png"
-IMG_SHAP_DEP = REPO_ROOT / "03_models_evaluation" / "results" / "shap" / "dependence_rain_tide_lightgbm_y_t15.png"
+SHAP_MULTI_RAIN_DIR = REPO_ROOT / "03_models_evaluation" / "results" / "shap_multi_rain"
+IMG_SHAP_SUMMARY = SHAP_MULTI_RAIN_DIR / "summary_lightgbm_flood_y_t60.png"
+IMG_SHAP_FORCE = SHAP_MULTI_RAIN_DIR / "force_lightgbm_flood_y_t15_node04.png"
+IMG_SHAP_DEP = SHAP_MULTI_RAIN_DIR / "dependence_rain_tide_lightgbm_flood_y_t30.png"
 IMG_DIJKSTRA_5_1 = REPO_ROOT / "04_knowledge_graph_demo" / "hinh_5_1_dynamic_dijkstra.png"
 
 # Bảng màu thống nhất theo phong cách học thuật UIT / Giao thông đô thị
@@ -1084,7 +1085,7 @@ def build_slides() -> Presentation:
         1.26,
         5.75,
         5.55,
-        caption="Hình 4.1. Biểu đồ SHAP Summary cho lớp 2 (LightGBM, t+15' - bản mock v1).",
+        caption="SHAP Summary lớp 2 trên dữ liệu đa mức mưa (LightGBM, t+60').",
     )
     add_table_styled(
         s19,
@@ -1093,40 +1094,40 @@ def build_slides() -> Presentation:
         6.23,
         2.66,
         rows_data=[
-            ("Nhóm đặc trưng (LightGBM)", "t+15'", "t+30'", "t+60'"),
-            ("Giao thông hiện tại & quá khứ", "65.8%", "63.8%", "72.4%"),
-            ("Mưa (rain_cum_3h_mm, rain_mm_h, rain_level)", "31.9%", "34.1%", "25.1%"),
-            ("Thuộc tính tĩnh của nút", "1.9%", "1.8%", "2.3%"),
-            ("Lan truyền nút nguồn (upstream)", "0.1%", "0.2%", "0.1%"),
-            ("Triều cường & thời gian khác", "<= 0.2%", "<= 0.1%", "<= 0.1%"),
+            ("Nhóm đặc trưng (Bảng 4.6)", "t+15'", "t+30'", "t+60'"),
+            ("Giao thông hiện tại & quá khứ", "77.9%", "63.9%", "25.8%"),
+            ("Mưa (rain_mm_h, rain_cum_3h_mm, rain_level)", "12.2%", "17.5%", "10.2%"),
+            ("Ngập (flood_prone, 6 nút)", "1.0%", "5.3%", "39.8%"),
+            ("Lan truyền từ nút nguồn", "1.7%", "2.6%", "7.2%"),
+            ("Triều cường", "2.5%", "0.8%", "5.3%"),
         ],
         col_widths_in=[3.53, 0.90, 0.90, 0.90],
         font_size=10.5,
         left_cols={0},
-        highlight_rows={2},
+        highlight_rows={3},
     )
     add_card(
         s19,
         6.55,
         4.04,
         6.23,
-        1.86,
-        "Cách tính Group SHAP công bằng",
+        2.77,
+        "Đọc kết quả SHAP theo nhóm biến",
         [
-            ("Cộng trước, trị tuyệt đối sau: ", "Cộng SHAP các biến cùng nhóm trên từng mẫu trước khi lấy trung bình |SHAP| để không thổi phồng nhóm nhiều biến tương quan."),
-            ("Phát hiện chính: ", "Nhóm Mưa đóng góp 25.1% - 34.1% vào quyết định cảnh báo lớp 2."),
+            ("Cách tính: ", "Cộng SHAP các biến cùng nhóm trên từng dòng, rồi lấy trung bình trị tuyệt đối."),
+            ("Dự báo gần (t+15'): ", "Mô hình dựa chủ yếu vào tình trạng giao thông hiện tại (77.9%)."),
+            ("Dự báo xa (t+60'): ", "Cờ ngập flood_prone đứng đầu (39.8%): đoán xa 1 giờ thì việc nút có dễ ngập không quan trọng hơn tình trạng hiện tại."),
         ],
         accent=TEAL,
         font_size=11.0,
     )
-    add_todo_banner(
+    set_notes(
         s19,
-        6.55,
-        6.02,
-        6.23,
-        0.79,
-        "Duy ([D2])",
-        "Chạy lại shap_analysis.py trên mock_hang_xanh_multi_rain.csv để cập nhật ảnh & tỷ trọng nhóm Ngập/Triều.",
+        "Slide 19 - SHAP theo nhóm biến (Vũ Văn Duy):\n"
+        "- SHAP cho biết mỗi đặc trưng đẩy dự báo kẹt nặng lên hay xuống bao nhiêu. Nhóm em cộng SHAP các biến cùng nhóm vì 3 biến mưa liên quan chặt với nhau.\n"
+        "- Dữ liệu đa mức mưa của Trung có 4 mức 5/15/30/50 mm/h và dùng chung 6 nút flood_prone.\n"
+        "- Dự báo 15 phút: giao thông hiện tại chiếm 77.9%. Dự báo 60 phút: cờ ngập lên đầu với 39.8%.\n"
+        "- Lưu ý: đây là dữ liệu mô phỏng, kết quả cho thấy mô hình học đúng quy tắc của dữ liệu.",
     )
 
     # Slide 20: SHAP Dependence & Force Plot tại nút ngập HX_04
@@ -1139,7 +1140,7 @@ def build_slides() -> Presentation:
         1.26,
         6.00,
         2.58,
-        caption="SHAP Dependence: tác động của mưa & triều cường tới lớp 2 (t+15').",
+        caption="Hình 4.4. SHAP Dependence của mưa và triều cho lớp 2 (đa mức mưa, t+30').",
     )
     add_picture_fit(
         s20,
@@ -1148,30 +1149,30 @@ def build_slides() -> Presentation:
         1.26,
         6.00,
         2.58,
-        caption="Hình 4.2. SHAP Force Plot tại nút ngập HX_04 (Đinh Bộ Lĩnh) lúc mưa lớn.",
+        caption="SHAP Force tại nút ngập HX_04 lúc mưa 50 mm/h (24/11 08:30, t+15').",
     )
     add_card(
         s20,
         0.55,
         4.02,
         12.23,
-        1.85,
-        "Diễn giải cục bộ & mục tiêu nâng cấp đa mức mưa",
+        2.82,
+        "Ngưỡng mưa gây kẹt nặng (Bảng 4.5)",
         [
-            ("Tại nút trũng ngập HX_04 (Đinh Bộ Lĩnh): ", "Khi mưa đạt 36 mm/h kết hợp rain_cum_3h_mm tăng cao, các thanh đỏ đẩy mạnh log-odds dự báo sang lớp 2 (kẹt nặng)."),
-            ("Đối chiếu đa mức mưa [T1]: ", "Trên dữ liệu cũ chỉ có kịch bản 0 vs >30 mm/h; sau khi [T1] thêm mức 5/15/30/50 mm/h sẽ chỉ rõ điểm uốn ngưỡng mưa gây kẹt."),
+            ("Ngưỡng nằm giữa 15 và 30 mm/h: ", "Mưa 15 mm/h chưa có dự báo kẹt nặng nào (0%). Mưa 30 mm/h: 25-27% số dòng bị dự báo kẹt nặng. Mưa 50 mm/h: 39-45%."),
+            ("Giải thích cục bộ tại HX_04: ", "Lúc mưa 50 mm/h, speed_ratio đã xuống 0.08 nên đẩy mạnh dự báo sang lớp 2, đúng với thực tế."),
+            ("Giới hạn: ", "Dữ liệu chỉ có 4 mức mưa nên chưa biết ngưỡng chính xác. Ngưỡng do script sinh dữ liệu quy định."),
         ],
         accent=BLUE,
         font_size=12.0,
     )
-    add_todo_banner(
+    set_notes(
         s20,
-        0.55,
-        6.00,
-        12.23,
-        0.84,
-        "Duy ([D2])",
-        "Thay hai biểu đồ trên bằng kết quả mới sau khi chạy shap_analysis.py trên dữ liệu đa mức mưa [T1].",
+        "Slide 20 - Ngưỡng mưa (Vũ Văn Duy):\n"
+        "- Biểu đồ bên trái: SHAP của lượng mưa âm ở 0 và 5 mm/h, quanh 0 ở 15 mm/h, dương rõ từ 30 mm/h.\n"
+        "- Nghĩa là ngưỡng mưa gây kẹt nặng nằm giữa 15 và 30 mm/h, khớp mốc 'mưa trên 30 mm/h' trong đề cương.\n"
+        "- Biểu đồ bên phải: tại HX_04 lúc mưa 50 mm/h, xe đã gần đứng yên (speed_ratio 0.08) nên mô hình dự báo kẹt nặng.\n"
+        "- Giới hạn: chỉ có 4 mức mưa, và ngưỡng là do dữ liệu mô phỏng đặt ra.",
     )
 
     # Slide 21: Bản đồ nhiệt GIS (Folium) theo dõi sóng lan truyền ([D1])
@@ -1184,31 +1185,32 @@ def build_slides() -> Presentation:
         1.26,
         7.55,
         5.55,
-        caption="Hình 4.3. Diễn biến xác suất P(lớp 2) qua 6 mốc thời gian (hiện dùng LightGBM, chờ chạy lại với ST-GNN).",
+        caption="Hình 4.3. Sóng kẹt nặng lan truyền quanh cơn mưa 50 mm/h ngày 12/11 (ST-GNN, t+15').",
     )
     add_card(
         s21,
         8.35,
         1.26,
         4.43,
-        4.35,
-        "Thiết kế bản đồ nhiệt tương tác",
+        5.55,
+        "Sóng kẹt lan truyền (ST-GNN)",
         [
-            ("Thanh trượt bước 15 phút: ", "Folium TimestampedGeoJson theo dõi 49 mốc liên tiếp trước - trong - sau cơn mưa."),
-            ("Mã hóa trực quan: ", "Màu và bán kính nút biểu diễn P(y=2); màu cạnh theo nút đích; nét đứt xanh lam đánh dấu 6 nút & 5 cạnh flood_prone từ [H1]."),
-            ("Chuyển đổi sang ST-GNN: ", "Đã hỗ trợ tham số --proba p_class2_stgnn.csv, không cần sửa code."),
+            ("06:30: ", "2 nút dễ ngập HX_11, HX_15 kẹt trước."),
+            ("07:00: ", "Đủ 6 nút dễ ngập (vòng xanh nét đứt)."),
+            ("07:15 - 09:00: ", "Lan sang nút trung tâm HX_01, rồi HX_06, HX_10, HX_16, HX_13, HX_02 (tổng 12 nút)."),
+            ("So với thực tế: ", "Đúng thứ tự, lệch 15 - 30 phút. Có báo động nhầm ở HX_02, HX_13 trong cơn mưa 30 mm/h ngày 11/11."),
+            ("Cách đọc: ", "Nút càng đỏ, càng to thì xác suất kẹt nặng càng cao. Thanh trượt chạy từng bước 15 phút."),
         ],
         accent=TEAL,
-        font_size=12.0,
+        font_size=11.5,
     )
-    add_todo_banner(
+    set_notes(
         s21,
-        8.35,
-        5.75,
-        4.43,
-        1.06,
-        "Duy ([D2])",
-        "Chạy build_propagation_heatmap.py --proba 03_models_evaluation/results/p_class2_stgnn.csv để cập nhật Hình 4.3.",
+        "Slide 21 - Bản đồ nhiệt (Vũ Văn Duy):\n"
+        "- Bản đồ dùng xác suất kẹt nặng của ST-GNN trên phần dữ liệu mô hình chưa học.\n"
+        "- Cơn mưa 50 mm/h ngày 12/11: các nút dễ ngập kẹt trước, sau đó kẹt lan ra nút trung tâm và các nút xung quanh. Đây là xe xếp hàng lan ngược từ nút bị ngập.\n"
+        "- Thứ tự lan khớp thực tế, lệch 15 - 30 phút. Có báo động nhầm ở vài nút.\n"
+        "- Demo: mở file hang_xanh_traffic_propagation_heatmap.html và kéo thanh trượt.",
     )
 
     # Slide 22: Thảo luận trung thực & giới hạn thực nghiệm
@@ -1236,8 +1238,8 @@ def build_slides() -> Presentation:
         4.35,
         "Các hạn chế kỹ thuật đã nhận diện & xử lý",
         [
-            ("Độ trễ lan truyền & định nghĩa ngập: ", "Ở mock Tuần 4-6, 11 nút kẹt đồng loạt và lệch 6 nút flood_prone [H1]; được khắc phục ở bản [T1] Tuần 7."),
-            ("Biên độ triều cường trong cửa sổ quan sát: ", "Tác động của tide_level_m trong SHAP phụ thuộc trực tiếp vào độ dài cửa sổ và số đợt triều vượt BĐ2/BĐ3."),
+            ("Đã khắc phục ở Tuần 7: ", "Mock cũ có 11 nút kẹt đồng loạt và lệch với 6 nút flood_prone. Dữ liệu [T1] dùng chung 6 nút và có độ trễ lan truyền, nên SHAP đo được ngập và bản đồ thấy được sóng lan."),
+            ("Còn hạn chế: ", "Mỗi mức mưa chỉ có 1 cơn trong phần kiểm tra. Triều chỉ lặp lại 3 ngày 05 - 07/11 nên tác động nhỏ. Ngưỡng mưa do dữ liệu mô phỏng đặt ra."),
         ],
         accent=AMBER,
         font_size=12.5,

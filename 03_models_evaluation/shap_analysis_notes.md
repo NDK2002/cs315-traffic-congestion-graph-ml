@@ -112,3 +112,17 @@ Chạy ngày 29/11/2026. Lệnh tái tạo: `python 03_models_evaluation/shap_an
 
 Cột này lấy từ file SHAP ngày 24/11, trước khi `[H1]` sinh lại mock. Sau khi PR `[D1]` Tuần 6 được merge, Khang nên chạy lại để lấy `results/shap/feature_importance_lightgbm.csv` mới.
 
+
+---
+
+## VII. CHẠY LẠI TRÊN DỮ LIỆU ĐA MỨC MƯA (`[D2]` TUẦN 7, 06/12/2026)
+
+```bash
+python 03_models_evaluation/shap_analysis.py --data 01_data_sample/mock_hang_xanh_multi_rain.csv --add-flood-prone --out-dir 03_models_evaluation/results/shap_multi_rain
+```
+
+* Dữ liệu `[T1]`: 21 ngày, 4 mức mưa `5 / 15 / 30 / 50 mm/h`, dùng chung 6 nút `flood_prone`, có độ trễ lan truyền. Học trên 1.606 mốc đầu, giải thích trên khoảng 400 mốc cuối (mỗi mức mưa có 1 cơn).
+* Bảng mới `rain_level_effect_lightgbm_flood.csv`: SHAP nhóm mưa, % dự báo và % thực tế kẹt nặng theo từng mức mưa.
+* **Ngưỡng mưa nằm giữa 15 và 30 mm/h:** ở 15 mm/h chưa có dự báo kẹt nặng nào, ở 30 mm/h là `25–27%`, ở 50 mm/h là `39–45%`.
+* **`flood_prone` đo được tác động:** `1.0% / 5.3% / 39.8%` ở `t+15' / t+30' / t+60'`. Nhóm giao thông giảm từ `77.9%` xuống `25.8%` khi dự báo xa hơn.
+* Kết quả cũ trong `results/shap/` (mock 4.640 dòng) giữ nguyên để tái lập Mục II–VI.

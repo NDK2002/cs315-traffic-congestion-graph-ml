@@ -106,6 +106,27 @@ def storm_vs_dry(values: np.ndarray, columns: list[str], storm_mask: np.ndarray)
     return pd.DataFrame(rows).sort_values("mean_shap_storm", ascending=False).reset_index(drop=True)
 
 
+def rain_level_table(values: np.ndarray, columns: list[str], explain: pd.DataFrame,
+                     predicted: np.ndarray, target: str) -> pd.DataFrame:
+    """Theo từng mức mưa: SHAP trung bình của nhóm mưa, tỉ lệ dự báo và tỉ lệ thực tế kẹt nặng."""
+    rain_cols = [c for c in FEATURE_GROUPS["Mưa"] if c in columns]
+    rain_shap = pd.DataFrame(values, columns=columns)[rain_cols].sum(axis=1).to_numpy()
+    table = pd.DataFrame({
+        "rain_mm_h": explain["rain_mm_h"].round(1).to_numpy(),
+        "rain_shap": rain_shap,
+        "pred_class2": predicted == TARGET_CLASS,
+        "true_class2": explain[target].to_numpy() == TARGET_CLASS,
+    })
+    out = table.groupby("rain_mm_h").agg(
+        rows=("rain_shap", "size"),
+        mean_shap_rain=("rain_shap", "mean"),
+        pred_class2_pct=("pred_class2", "mean"),
+        true_class2_pct=("true_class2", "mean"),
+    ).reset_index()
+    out[["pred_class2_pct", "true_class2_pct"]] = (100 * out[["pred_class2_pct", "true_class2_pct"]]).round(1)
+    return out
+
+
 def save_summary(values, X_enc, path, title) -> None:
     shap.summary_plot(values, X_enc, show=False, max_display=15)
     plt.title(title)
@@ -187,7 +208,7 @@ def run(model_name: str, nodes: list[int], data_path: pathlib.Path, out_dir: pat
         numeric_cols.append("flood_prone")
         tag += "_flood"
     feature_cols = numeric_cols + CATEGORICAL_FEATURES
-    importance_rows, group_rows, storm_rows = [], [], []
+    importance_rows, group_rows, storm_rows, rain_rows = [], [], [], []
 
     print(f"shap={shap.__version__} | model={model_name} | dữ liệu={data_path.name} ({len(frame)} dòng)")
     for target, steps in TARGET_OFFSETS.items():
@@ -206,6 +227,8 @@ def run(model_name: str, nodes: list[int], data_path: pathlib.Path, out_dir: pat
         groups = group_table(values, columns)
         group_rows.append(groups.assign(target=target))
         storm_rows.append(storm_vs_dry(values, columns, storm_mask).assign(target=target))
+        rain_table = rain_level_table(values, columns, explain, predicted, target)
+        rain_rows.append(rain_table.assign(target=target))
 
         horizon = f"t+{15 * steps}'"
         save_summary(values, X_enc, out_dir / f"summary_{tag}_{target}.png",
@@ -228,11 +251,14 @@ def run(model_name: str, nodes: list[int], data_path: pathlib.Path, out_dir: pat
         print(f"\n[{target}] train {train['timestamp'].nunique()} mốc | giải thích {explain['timestamp'].nunique()} mốc "
               f"({len(explain)} dòng, {int(storm_mask.sum())} dòng mưa lớn) | force plot tại {storm_time}")
         print(groups.to_string(index=False))
+        print("Theo mức mưa (lúc lập dự báo):")
+        print(rain_table.to_string(index=False))
 
     pd.concat(importance_rows).sort_values(["target", "mean_abs_shap"], ascending=[True, False]).to_csv(
         out_dir / f"feature_importance_{tag}.csv", index=False, float_format="%.6f")
     pd.concat(group_rows).to_csv(out_dir / f"group_importance_{tag}.csv", index=False, float_format="%.6f")
     pd.concat(storm_rows).to_csv(out_dir / f"group_storm_vs_no_storm_{tag}.csv", index=False, float_format="%.6f")
+    pd.concat(rain_rows).to_csv(out_dir / f"rain_level_effect_{tag}.csv", index=False, float_format="%.6f")
     print(f"\nĐã lưu kết quả vào: {out_dir}")
 
 
