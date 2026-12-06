@@ -10,6 +10,27 @@
   4. Viết và ghép hoàn chỉnh bản thảo toàn văn **Báo cáo đồ án** (`05_report_slides/Báo cáo Đồ án CS315.docx`, khoảng 40 - 50 trang) để Tuần 8 tập trung làm slide, quay video demo và tổng duyệt bảo vệ.
   5. Chốt toàn bộ mã nguồn sạch trên nhánh `main` GitHub (đủ unit test và chạy lại khớp trên cả 3 notebook).
 
+## Cập nhật tiến độ đến tối 06/12/2026
+
+> Đây là ảnh chụp theo các sản phẩm đã có trong repo, không phải báo cáo kết thúc Tuần 7. Chưa thấy sản phẩm trong repo không có nghĩa thành viên chưa làm ở nơi khác. Các tỷ lệ trong bảng 04/12 bên dưới là số liệu lịch sử, không suy ra tỷ lệ hoàn thành toàn đồ án.
+
+| Mã | Phụ trách | Trạng thái có minh chứng đến 06/12 | Việc tiếp theo và mốc theo kế hoạch |
+|---|---|---|---|
+| `[T1]` | Trung | Đã có METR-LA 32 cảm biến/84 ngày và Hàng Xanh đa mức mưa 40.160 dòng. | Duy trì nguồn dữ liệu và metadata bàn giao. |
+| `[T2]` | Trung | Có model, kết quả và xác suất ST-GNN trong repo. | Cùng nhóm chốt bộ metric, manifest và trọng số dùng cho báo cáo. |
+| `[H1]` | Hôn | Có khung báo cáo, hướng dẫn viết và khung 28 slide. | Duy trì bản sao tài liệu trước khi ghép. |
+| `[K1]` | Khang | Chương 2, từ điển đặc trưng và kết quả chọn lọc đã có; PCA và `selected_compact` là hai kết quả khác nhau. | Chốt cách trình bày mục tiêu giảm chiều với nhóm. |
+| `[D1]`, `[S1]` | Duy, Sơn | Đã có bản thảo XAI/GIS, KG/định tuyến và kịch bản demo nền. | Bàn giao nội dung cập nhật của `[D2]` và `[S2]` bên dưới. |
+| `[T3]` | Trung | Chưa thấy minh chứng hoàn tất Chương 3 trong bản báo cáo hiện có. | Hoàn thiện phương pháp, Hình 3.1 và cấu hình; hạn kế hoạch `07/12`. |
+| `[K2]` | Khang | Có CSV metric tổng hợp; chưa thấy `benchmark_comparison_table.csv` theo kế hoạch. | Hoàn thiện bảng và phân tích Chương 4 theo từng giao thức; hạn `07/12`. |
+| `[D2]` | Duy | SHAP và heatmap lưu sẵn chủ yếu dùng mock nền/LightGBM; chưa thấy minh chứng hoàn tất cập nhật. | Phân tích bộ đa mức mưa và tạo heatmap từ ST-GNN; bàn giao hình và giới hạn trước `07/12`. |
+| `[S2]` | Sơn | Có Agent và notebook nền; chưa thấy minh chứng hoàn tất notebook với xác suất ST-GNN. | Chạy notebook, kiểm tra kịch bản và cập nhật Bảng 5.3 trước `07/12`. |
+| `[H2]` | Hôn | Commit [`afb35e9`](https://github.com/mrkiss-it/cs315-traffic-congestion-graph-ml/commit/afb35e9d2a0bc5db21c58766b192f70984d6e179) đã cập nhật Tóm tắt/Chương 6. Đây là bản thảo; các TODO số liệu và nội dung thành viên còn giữ lại. | Nhận và ghép `[T3]`/`[K2]`/`[D2]`/`[S2]`, rà soát, chốt báo cáo/PDF và báo cáo tuần trước `08/12`. |
+
+**Repo:** kiểm tra GitHub lúc cập nhật: `main` ở commit `afb35e9`, không có PR đang mở, issue [#14](https://github.com/mrkiss-it/cs315-traffic-congestion-graph-ml/issues/14) còn mở. Chạy kiểm thử theo môi trường và commit được nhóm xác nhận trước khi chốt bàn giao.
+
+**Ưu tiên 07–08/12:** chốt nguồn metric và giao thức; hoàn tất bốn đầu việc còn chờ; sau đó ghép báo cáo, rà soát TODO, mục lục, trích dẫn và kiểm tra PDF. Lịch chuẩn bị bảo vệ đề xuất nằm ở [Kế hoạch thực hiện Tuần 8](<./Kế hoạch thực hiện Tuần 8.md>).
+
 ## I. Sơ đồ phụ thuộc đầu việc
 
 ```mermaid
@@ -61,7 +82,7 @@ flowchart TD
     style S1 fill:#d4edda,stroke:#28a745,stroke-width:2px
 ```
 
-## II. Bảng tiến độ thực tế Tuần 7 (cập nhật `04/12/2026`)
+## II. Bảng tiến độ lịch sử Tuần 7 (ảnh chụp `04/12/2026`)
 
 | Mã CV | Phụ trách | Hạn | Tiến độ | Trạng thái và ghi chú |
 | :---: | :--- | :---: | :---: | :--- |
