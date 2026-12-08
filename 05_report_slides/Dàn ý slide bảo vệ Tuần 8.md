@@ -13,11 +13,11 @@
 
 | Thứ tự | Người trình bày | Phần nội dung | Slide | Thời lượng |
 | :---: | :--- | :--- | :---: | :---: |
-| 1 | **Trần Hoàng Hôn** (`26410046`) | Mở đầu, bài toán thực địa Hàng Xanh, kiến trúc tổng thể & đồ thị OSMnx | Slide `1 - 5` | `4.5 phút` |
+| 1 | **Trần Hoàng Hôn** (`26410046`) | Mở đầu, bài toán thực địa Hàng Xanh, kiến trúc tổng thể, đồ thị OSMnx & Kết luận | Slide `1 - 5`, `27 - 28` | `4.5 + 1.5 phút` |
 | 2 | **Nguyễn Duy Khang** (`26410055`) | Dữ liệu 2 nhánh, chống rò rỉ dữ liệu & Pipeline Feature Selection ($\chi^2$, Pearson $r$, PCA) | Slide `6 - 10` | `4.5 phút` |
 | 3 | **Phạm Thành Trung** (`26410141`) | Chia `TimeSeriesSplit` có purging, xử lý mất cân bằng lớp, Baseline ML & kiến trúc ST-GNN | Slide `11 - 16` | `5.0 phút` |
 | 4 | **Vũ Văn Duy** (`26410031`) | Đối chứng Benchmark, giải thích XAI SHAP (mưa & triều) và Bản đồ nhiệt Folium | Slide `17 - 22` | `5.0 phút` |
-| 5 | **Hoàng Cao Sơn** (`25730061`) | Traffic Knowledge Graph 24 nút, Dynamic Dijkstra, AI Agent + phát Video Demo & Kết luận | Slide `23 - 28` | `5.5 phút` |
+| 5 | **Hoàng Cao Sơn** (`25730061`) | Traffic Knowledge Graph 24 nút, Dynamic Dijkstra, AI Agent + phát Video Demo *(phối hợp chốt 27–28)* | Slide `23 - 26` | `4.0 phút` |
 
 ---
 
@@ -65,7 +65,7 @@
 - **Slide 13 - Xử lý mất cân bằng lớp kẹt xe nghiêm trọng (Lớp 2):**
   - Phân bố lệch giữa lớp `0/1/2`; kết hợp `class_weight='balanced'` / Focal Loss và lý do chọn bộ thước đo `Recall` lớp 2, `F1` lớp 2, `Macro-F1`, `PR-AUC` thay vì `Accuracy`.
 - **Slide 14 - Hệ thống mô hình Baseline ML:**
-  - Cấu hình Random Forest, LightGBM, XGBoost học trên tập đặc trưng `selected` (có thêm biến trễ lân cận `upstream_speed_min`, `upstream_congested_cnt`).
+  - Cấu hình Random Forest, LightGBM (và Naive Persistence) học trên tập đặc trưng `selected` (có thêm biến trễ lân cận `upstream_speed_min`, `upstream_congested_cnt`). *Lưu ý: chỉ đưa mô hình có kết quả cùng giao thức; hiện chưa có `XGBoost` trong `stgnn_vs_baseline_metrics.csv`.*
 - **Slide 15 - Kiến trúc mô hình đồ thị không gian - thời gian (ST-GNN / GAT + Ensemble):**
   - Cơ chế truyền thông điệp qua ma trận kề $A$ kết hợp chuỗi thời gian trên `selected_compact` (`15` biến động + `12` biến tĩnh) và cơ chế kết hợp xác suất $P(y=2)$.
 - **Slide 16 - Cấu hình huấn luyện & Định dạng đầu ra chuẩn hóa:**
@@ -74,11 +74,11 @@
 ### Phần 4. Kết quả Benchmark, Giải thích SHAP & Bản đồ nhiệt (Slide 17 - 22 | Vũ Văn Duy)
 
 - **Slide 17 - Bảng đối chứng Benchmark trên `METR-LA` và Hàng Xanh (`[K2]`):**
-  - Bảng tổng hợp `Recall` lớp 2, `F1` lớp 2, `Macro-F1`, `PR-AUC` và độ trễ suy luận (`ms`) giữa Naive Persistence, RF, LightGBM, XGBoost và ST-GNN (`Bảng 4.1`).
+  - Bảng tổng hợp `Recall` lớp 2, `F1` lớp 2, `Macro-F1`, `PR-AUC` (OvR Average Precision) và độ trễ suy luận (`ms`) giữa Naive Persistence, RF, LightGBM, ST-GNN và Ensemble (`Bảng 4.1`), **tách riêng giao thức** 5-fold CV (Hàng Xanh mô phỏng) và future holdout (METR-LA 32 nút); không đưa `XGBoost` nếu chưa có kết quả cùng giao thức.
 - **Slide 18 - Phân tích sự suy giảm hiệu năng theo chân trời $t+15' \rightarrow t+60'$:**
   - Biểu đồ so sánh `F1` lớp 2 ở 3 mốc dự báo: khi dự báo xa hơn (`60'`), thông tin lan truyền không gian trên đồ thị giúp giữ `Recall` ổn định hơn mô hình cục bộ từng nút.
 - **Slide 19 - Giải thích toàn cục bằng SHAP Summary & Group Importance (`[D2]`):**
-  - `Hình 4.1` (`summary_lightgbm_y_t15.png`) và bảng tỷ trọng đóng góp nhóm biến: nhóm **Mưa đóng góp 25% - 34%** tổng `|SHAP|` cho quyết định cảnh báo lớp 2.
+  - `Hình 4.1` (`summary_lightgbm_y_t15.png`) và bảng tỷ trọng đóng góp nhóm biến của mô hình cây `LightGBM` *(trên mock nền: nhóm Mưa đóng góp 25% - 34% tổng `|SHAP|` cho lớp 2; chờ cập nhật `[D2]` trên bộ đa mức mưa; không gọi SHAP mô hình cây là giải thích ST-GNN)*.
 - **Slide 20 - Phân tích ngưỡng mưa (SHAP Dependence) & Giải thích cục bộ tại nút ngập:**
   - Biểu đồ SHAP Dependence chỉ ra bước nhảy xác suất kẹt khi mưa vượt ngưỡng lớn + `Hình 4.2` (`force_lightgbm_y_t15_node04.png` tại nút ngập Đinh Bộ Lĩnh `HX_04` so với vòng xoay `HX_01`).
 - **Slide 21 - Bản đồ nhiệt GIS (`Folium`) theo dõi sóng lan truyền (`[D1]`):**
@@ -94,7 +94,7 @@
   - Công thức hàm chi phí động: $w(u, v) = \text{length\_m} \times (1 + \alpha \cdot P(\text{kẹt}_v) + \beta \cdot \text{flood\_indicator}(u, v))$.
   - Minh họa trực quan lộ trình ngắn nhất tĩnh đi xuyên vùng ngập `E_13` so với lộ trình Dynamic Dijkstra tự động vòng qua Cầu vượt / trục an toàn.
 - **Slide 25 - Kiến trúc AI Agent Tool-calling hỗ trợ người đi đường (`[S2]`):**
-  - Sơ đồ câu hỏi tiếng Việt tự nhiên $\rightarrow$ LLM / Bộ phân tích tất định $\rightarrow$ gọi 2 công cụ `get_route_recommendation` & `inspect_intersection_status` $\rightarrow$ câu trả lời có giải thích rõ ràng, không bịa đặt số liệu.
+  - Sơ đồ câu hỏi tiếng Việt tự nhiên $\rightarrow$ LLM / Bộ phân tích tất định $\rightarrow$ gọi 2 công cụ `get_route_recommendation` & `inspect_intersection_status` $\rightarrow$ câu trả lời có giải thích rõ ràng, hạn chế bịa số liệu nhờ truy xuất tất định *(nêu rõ rủi ro LLM vẫn có thể diễn đạt sai hoặc hiểu nhầm tham số, không khẳng định không thể hallucination)*.
 - **Slide 26 - Kiểm chứng 4 kịch bản & Trình chiếu Video Demo (3 phút):**
   - Tóm tắt `Bảng 5.3` (trời khô, mưa lớn né `HX_01`, mưa cực lớn + triều né `E_13`, tra cứu so sánh `HX_01` vs `HX_04`) và **phát trực tiếp Video Demo**.
 - **Slide 27 - Tổng kết kết quả đạt được & Kho mã nguồn tái lập:**
@@ -121,10 +121,10 @@
    - *Trả lời:* PCA tổ hợp tuyến tính toàn bộ biến số thành các trục `PC1, PC2...` làm mất ý nghĩa vật lý từng biến, khiến `SHAP TreeExplainer` không thể tách riêng đóng góp của `rain_mm_h` hay `tide_level_m`. Do đó PCA được giữ làm nhánh đối chứng giảm chiều (`40.6%`), còn nhánh chính dùng `VarianceThreshold + Pearson r + Chi2` giữ nguyên tên biến gốc.
 2. **Nhóm đảm bảo không rò rỉ dữ liệu chuỗi thời gian (data leakage) ở những bước nào?**
    - *Trả lời:* Có 3 chốt chặn: (1) ghép thời tiết giờ sang 15 phút dùng `merge_asof(..., direction='backward')`; (2) `FeatureSelectionPipeline` fit độc lập bên trong tập `train` của từng fold; (3) `TimeSeriesSplit` có khoảng đệm `purge_gap = 1, 2, 4` bước tương ứng `y_t15, y_t30, y_t60` để nhãn tương lai của mẫu cuối tập train không gối vào tập test (đã có unit test kiểm tra tự động).
-3. **Khi nào mô hình đồ thị ST-GNN thể hiện ưu thế rõ nhất so với LightGBM / XGBoost?**
-   - *Trả lời:* Ở mốc gần `t+15'`, vận tốc hiện tại của chính nút đó (`speed_ratio`, `speed_lag1`) đã mang nhiều thông tin nên LightGBM rất mạnh. Tuy nhiên ở mốc xa hơn (`t+30'`, `t+60'`) khi sóng ùn tắc lan qua 2-3 bậc lân cận trên đồ thị có hướng, cơ chế truyền thông điệp qua ma trận kề $A$ của ST-GNN nắm bắt cấu trúc lan truyền đa bậc tốt hơn.
+3. **Khi nào mô hình đồ thị ST-GNN thể hiện ưu thế rõ nhất so với LightGBM / Random Forest?**
+   - *Trả lời:* Không khẳng định ST-GNN luôn vượt trội baseline. Trên benchmark `METR-LA` 32 nút (`future_holdout`), phần lớn mức tăng F1 so với mô hình gốc đến từ điều chỉnh ngưỡng trên validation (đi kèm giảm Recall) và mô hình chưa đồng thời đạt Recall `0,85` & F1 `0,80` ở 3 horizon. Tuy nhiên, ở các thử nghiệm mở rộng 207 nút (holdout ngày 85–119 và rolling hồi cứu), chênh lệch F1 của nhánh đồ thị/Ensemble so với `LightGBM` cùng giao thức rõ hơn khi dự báo xa (`t+30'`, `t+60'`), khi thông tin lan truyền nhiều bậc và bối cảnh chu kỳ phát huy tác dụng.
 4. **AI Agent có nguy cơ tự "bịa" tên đường hoặc xác suất kẹt xe (hallucination) không?**
-   - *Trả lời:* Không, vì mọi con số khoảng cách, xác suất $P(y=2)$ và cờ ngập đều do hàm công cụ `Dynamic Dijkstra` truy xuất tất định từ `Traffic Knowledge Graph` và file `p_class2_stgnn.csv`; tầng ngôn ngữ chỉ đóng vai trò phân tích tham số đầu vào và diễn đạt lại kết quả trả về từ công cụ.
+   - *Trả lời:* Rủi ro bịa đặt con số được giảm đáng kể nhưng **không khẳng định tuyệt đối bằng 0**. Toàn bộ khoảng cách, xác suất $P(y=2)$ và cờ ngập đều do hàm công cụ `Dynamic Dijkstra` truy xuất tất định từ `Traffic Knowledge Graph` và file `p_class2_stgnn.csv`; tuy nhiên khi bật chế độ LLM thật, tầng ngôn ngữ vẫn có rủi ro hiểu nhầm tham số đầu vào (tên đường, mốc giờ, mức mưa) hoặc diễn đạt sai/làm tròn lệch khi tóm tắt đầu ra công cụ. Vì vậy cần chế độ kiểm chứng/fallback offline tất định và đối chiếu JSON trả về từ công cụ.
 
 ---
 
@@ -142,7 +142,7 @@ Lời dẫn chi tiết đã được nhúng trực tiếp vào phần **Speaker 
 
 ## VI. Checklist tổng duyệt & ghép hồ sơ (`[H2]` — `07/12 - 15/12/2026`)
 
-- [ ] **07/12:** Hoàn thành Giai đoạn 2 (`[T3]`, `[K2]`, `[D2]`, `[S2]`) nối tiếp Giai đoạn 1 (`PR #15–#20` đã merge), chạy `pytest -q` xác nhận `87/87` test xanh trên nhánh `main`.
-- [ ] **08/12:** Ghép toàn văn `Báo cáo Đồ án CS315.docx` (40-50 trang, cập nhật TOC trong Word, xóa bảng phân công nội bộ và thẻ `[TODO]`), xuất thêm bản `.pdf` và chốt `Báo cáo Tuần 7.docx`.
+- [ ] **07–10/12 (mốc dự phòng Tuần 8):** Hoàn thành Giai đoạn 2 (`[T3]`, `[K2]` hạn đề xuất `09/12`; `[D2]`, `[S2]` hạn đề xuất `10/12`) nối tiếp Giai đoạn 1 (`PR #15–#20` đã merge). *Kiểm chứng ngày `08/12/2026` trên commit `5d3da15`: `python -m pytest -q` đạt `88 passed in 60.88s` (`Python 3.10.11`).*
+- [ ] **08–12/12:** Ghép toàn văn `Báo cáo Đồ án CS315.docx` (bản ghép `09/12`, khóa PDF `12/12`; sao lưu trước khi ghép, không chạy đè script dựng khung; cập nhật TOC trong Word, xóa bảng phân công nội bộ và rà 13 thẻ `[TODO]`) và chốt `Báo cáo Tuần 7.docx`.
 - [ ] **09/12 - 12/12:** Hoàn thiện toàn bộ 28 slide trong `Slide bảo vệ Đồ án CS315.pptx` (gỡ bỏ banner `[TODO]`) và quay/dựng Video Demo 3 phút đủ 4 cảnh.
 - [ ] **13/12 - 14/12:** Tổng duyệt chạy giờ cả 5 thành viên (`22 - 25 phút`), rà soát 4 câu hỏi phản biện và kiểm tra đường dẫn repo GitHub sạch trước ngày bảo vệ `15/12/2026`.

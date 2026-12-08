@@ -6,7 +6,7 @@
   - `Báo cáo Tuần 4.docx` (`[H5]`): Báo cáo tiến độ Tuần 4 tổng hợp kết quả đo kiểm ban đầu của 5 phần việc
   - `Báo cáo Tuần 5.docx` (`[H2]`): Báo cáo tiến độ Tuần 5 tổng hợp kết quả chỉnh sửa đồ thị (`E_38`, cờ `flood_prone`), phân tích SHAP (PR #8), Feature Selection và Traffic KG
   - `Báo cáo Tuần 6.docx` (`[H2]`): Báo cáo tiến độ Tuần 6 tổng hợp kết quả Feature Selection (PR #9), Dynamic Dijkstra (PR #10), bản đồ nhiệt lan truyền Folium kèm ảnh 6 khung hình (PR #11), prototype AI Agent (PR #12), 36/36 unit test và kế hoạch xử lý phần `[T1]`/`[T2]`/`[K2]` ở Tuần 7
-  - `Báo cáo Tuần 7.docx` (`[H2]` Tuần 7): Báo cáo tiến độ Tuần 7 (đã cập nhật PR #15–#20: xong `[T1]`/`[T2]`/`[H1]`/`[D1]`/`[S1]`, 90% `[K1]`, `87 passed`; chờ `[T3]`/`[K2]`/`[D2]`/`[S2]` vào `07–08/12`)
+  - `Báo cáo Tuần 7.docx` (`[H2]` Tuần 7): Báo cáo tiến độ Tuần 7 (cập nhật ảnh chụp `08/12/2026` tại commit `5d3da15`: xong `[T1]`/`[T2]`/`[H1]`/`[D1]`/`[S1]`, 90% `[K1]`, `88 passed`; chờ `[T3]`/`[K2]`/`[D2]`/`[S2]` theo mốc dự phòng `09–10/12`)
   - `Báo cáo Đồ án CS315.docx` (`[H1]`/`[H2]` Tuần 7): bản thảo Báo cáo đồ án chuẩn UIT (khổ A4, lề `3.5/2.0/2.5/2.5 cm`, La Mã phần mở đầu và Ả Rập từ Chương 1, đã ghép xong Chương 1, Chương 2, phần XAI/GIS nền Chương 4, Dynamic Dijkstra Chương 5 và Phụ lục cập nhật; còn `13` `[TODO]` cho `[T3]`/`[K2]`/`[D2]`/`[S2]`/`[H2]`)
   - `d1_d2_chuong4_xai_gis.md` (`[D1]` Tuần 7) & `s1_chuong1_chuong5_kich_ban_demo.md` (`[S1]` Tuần 7): bản thảo Chương 1, 4, 5 kèm `Bảng 5.2` độ nhạy và kịch bản 4 câu hỏi Demo Tuần 8
   - `Hướng dẫn viết báo cáo.md` (`[H1]` Tuần 7): bảng phân công 6 chương cho 5 thành viên, quy chuẩn định dạng Word, ký hiệu toán học và trích dẫn IEEE
