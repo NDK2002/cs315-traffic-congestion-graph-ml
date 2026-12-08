@@ -29,6 +29,60 @@
 | **Hoàng Cao Sơn** | Hoàn tất `[S2]`, kiểm tra notebook/Agent offline, cập nhật Bảng 5.3, slide 23–26 và kịch bản demo. | Notebook, kết quả kiểm thử và kịch bản có thể chạy với file xác suất đã chốt; nêu rủi ro diễn đạt sai của LLM, không tuyên bố không thể hallucination. | Notebook/bảng `10/12`; demo ổn định `11/12`. |
 | **Cả nhóm** | Review phần của nhau, thống nhất số liệu, luyện thuyết trình, trả lời phản biện và kiểm tra hồ sơ nộp. | Biên bản chốt kết quả, slide/PDF/video và xác nhận từng thành viên đã tổng duyệt. | Chốt nội dung `12/12`; tổng duyệt `13–14/12`. |
 
+### Kế hoạch chi tiết theo thành viên
+
+Các đầu việc và hạn dưới đây là **đề xuất**, không phải xác nhận đã hoàn thành. Mỗi người gửi Hôn đường dẫn sản phẩm, phiên bản/commit, nguồn số liệu và tình trạng còn vướng; nội dung cần chờ đầu vào thì báo sớm cho người cung cấp và cả nhóm.
+
+#### 1. Trần Hoàng Hôn (`26410046`) — điều phối và báo cáo
+
+| Mốc đề xuất | Việc thực hiện | Bàn giao và tiêu chí kiểm tra |
+|---|---|---|
+| **07–09/12** | Theo dõi `[T3]`, `[K2]`, `[D2]`, `[S2]`; nhận nội dung, hình, bảng và nguồn từ từng người. Đối chiếu TODO với tài liệu gốc, sao lưu trước khi ghép. | Bản báo cáo ghép và danh sách phần còn thiếu, ghi người phụ trách và hạn dự kiến; không tự suy diễn kết quả khi chưa có minh chứng. |
+| **10–12/12** | Cùng Trung và Khang đối chiếu bộ kết quả được duyệt; cập nhật Tóm tắt, Chương 6, số liệu, chú thích, trích dẫn và mục lục. Nhận bản review từ Duy và Sơn cho hình/Agent. | Word và PDF dự kiến: bảng/hình có nguồn, số liệu thống nhất; kiểm tra trực quan bố cục, trang, mục lục và các TODO còn lại. |
+| **13–15/12** | Rà slide 1–5 và nội dung kết luận 27–28 với Sơn; điều phối tổng duyệt, kiểm tra hồ sơ và xác nhận yêu cầu nộp/bảo vệ với giảng viên. | Danh sách hồ sơ và bản dự phòng; ghi nhận kết quả tổng duyệt, các điểm chưa hoàn tất và người xử lý. |
+
+**Phối hợp:** chỉ khóa bản cuối sau khi nhận xác nhận của người phụ trách nội dung; nếu đầu vào trễ, giữ rõ mục chưa hoàn thành thay vì đưa số liệu không có nguồn.
+
+#### 2. Phạm Thành Trung (`26410141`) — dữ liệu, mô hình và Chương 3
+
+| Mốc đề xuất | Việc thực hiện | Bàn giao và tiêu chí kiểm tra |
+|---|---|---|
+| **07–09/12** | Hoàn thiện hoặc xác nhận tình trạng `[T3]`: mô tả đầu vào, baseline, ST-GNN/Ensemble, xử lý mất cân bằng và sơ đồ chia dữ liệu/purging. | Bản thảo Chương 3 và Hình 3.1; phân biệt 5-fold chronological CV của Hàng Xanh với future holdout của METR-LA. |
+| **09–10/12** | Cùng Khang và Hôn chốt tập kết quả, cấu hình, ngưỡng và nguồn minh chứng; cung cấp Duy/Sơn file xác suất và thông tin dataset, node, horizon, thời gian tương ứng. | Danh mục commit, dữ liệu/checksum, manifest, checkpoint và đường dẫn đầu ra được nhóm chọn; xác nhận file đầu vào cho từng demo. Không chọn lại ngưỡng trên test. |
+| **11–15/12** | Hỗ trợ kiểm tra lệnh tái lập và test trên phiên bản nhóm chốt; cập nhật slide 11–16, luyện giải thích kiến trúc và chống rò rỉ. | Ghi nhận môi trường, lệnh và kết quả kiểm tra thực tế; báo các bước chưa chạy được. Chuẩn bị trả lời về chia thời gian, purge, mất cân bằng và giới hạn kết quả. |
+
+**Phối hợp:** cung cấp đầu vào đã chốt cho `[K2]`, `[D2]`, `[S2]` và xác nhận số liệu trước khi Hôn đưa vào báo cáo.
+
+#### 3. Nguyễn Duy Khang (`26410055`) — đặc trưng và benchmark
+
+| Mốc đề xuất | Việc thực hiện | Bàn giao và tiêu chí kiểm tra |
+|---|---|---|
+| **07–09/12** | Hoàn thiện hoặc xác nhận `[K2]`; đối chiếu kết quả đặc trưng và nhánh PCA với đầu vào và kết quả mô hình do Trung cung cấp. | Bảng benchmark và bản thảo phân tích Chương 4, kèm nguồn từng dòng, dataset, horizon, model và giao thức; không thêm model chưa có kết quả tương ứng. |
+| **09–10/12** | Cùng Trung kiểm tra Recall/F1 lớp 2, Macro-F1, AP và độ trễ khi có; rà lại cách trình bày số chiều trong Chương 2. | Xác nhận các chỉ số khớp nguồn được duyệt; phân biệt `selected_compact` với PCA và không so trực tiếp kết quả khác giao thức. Gửi bảng và giải thích cho Hôn/Duy. |
+| **11–15/12** | Hoàn thiện slide 6–10, phối hợp Duy kiểm tra slide benchmark; luyện phần trình bày và câu hỏi về feature selection, PCA và chống rò rỉ. | Slide và ghi chú thuyết trình khớp báo cáo; nêu rõ chỉ số hoặc đối chứng chưa có thay vì để trống không giải thích. |
+
+**Phối hợp:** cần bộ kết quả từ Trung trước khi chốt bảng; Hôn dùng bảng và phân tích đã được Khang xác nhận.
+
+#### 4. Vũ Văn Duy (`26410031`) — SHAP, GIS và trực quan hóa
+
+| Mốc đề xuất | Việc thực hiện | Bàn giao và tiêu chí kiểm tra |
+|---|---|---|
+| **07–10/12** | Hoàn thiện hoặc xác nhận `[D2]`: phân tích SHAP trên dữ liệu đa mức mưa và cập nhật heatmap theo xác suất được Trung xác nhận. | Hình, chú thích và nội dung Chương 4 ghi rõ dataset, model, horizon, thời gian, nguồn xác suất và giới hạn. Không gọi SHAP của model cây là giải thích ST-GNN; chưa đủ bằng chứng thì không khẳng định ngưỡng mưa. |
+| **10–11/12** | Kiểm tra dữ liệu bản đồ và kịch bản hiển thị cùng Sơn; chuẩn bị cảnh GIS/heatmap cho video, bao gồm phương án dự phòng khi nền bản đồ không tải. | File/hình dùng được và ghi chú cách tái hiện; đối chiếu node, thời gian và horizon với đầu vào, nêu rõ nếu chỉ dùng ảnh dự phòng. |
+| **12–15/12** | Cập nhật slide 17–22 dựa trên benchmark Khang bàn giao; review hình trong báo cáo, luyện thuyết trình và giải thích giới hạn XAI/GIS. | Slide và báo cáo thống nhất nguồn/model; chuẩn bị trả lời ý nghĩa SHAP, dữ liệu mô phỏng và giới hạn của hình minh họa. |
+
+**Phối hợp:** cần nguồn xác suất từ Trung và bảng benchmark từ Khang; bàn giao hình/mô tả cho Hôn, phối hợp Sơn khi quay demo.
+
+#### 5. Hoàng Cao Sơn (`25730061`) — Knowledge Graph, Agent và demo
+
+| Mốc đề xuất | Việc thực hiện | Bàn giao và tiêu chí kiểm tra |
+|---|---|---|
+| **07–10/12** | Hoàn thiện hoặc xác nhận `[S2]`: kiểm tra notebook/Agent với file xác suất đã chốt, cập nhật ví dụ định tuyến và Bảng 5.3. | Notebook, bảng/ảnh và kết quả kiểm thử ghi rõ đầu vào, node, thời gian và horizon; báo trường hợp không chạy được hoặc chưa kiểm chứng. |
+| **10–11/12** | Phối hợp Duy kiểm tra chuỗi GIS → heatmap → Agent; chuẩn bị kịch bản và quay thử video 3 phút, có phương án Agent mock offline. | Kịch bản và video nháp thể hiện đúng đầu vào, kết quả thực tế và giới hạn; không khẳng định Agent không thể hallucination hoặc chứng minh hiệu quả ngoài phạm vi thử nghiệm. |
+| **12–15/12** | Cập nhật slide 23–26, phối hợp Hôn rà slide 27–28; chuẩn bị phát video, luyện demo và câu trả lời về KG, định tuyến, rủi ro Agent. | Slide, video và bản dự phòng đã kiểm tra; thống nhất người trình bày/kết luận trong buổi tổng duyệt. |
+
+**Phối hợp:** cần file xác suất và thông tin giao thức từ Trung; gửi Hôn nội dung Chương 5 và trạng thái demo, phối hợp Duy thống nhất cảnh và thời điểm.
+
 ## IV. Lịch thực hiện đề xuất
 
 | Thời gian | Công việc và điểm kiểm tra |
