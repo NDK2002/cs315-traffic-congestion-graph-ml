@@ -635,10 +635,11 @@ def build_report() -> docx.Document:
         "Bảng 2.3. Giá trị χ² trung bình 5 fold của các biến phân loại sau mã hóa (ngưỡng 5,99)",
         "Bảng 2.4. Kết quả chọn lọc đặc trưng và giảm chiều trên 5-fold TimeSeriesSplit",
         "Bảng 3.1. Tổng hợp kiến trúc và siêu tham số các mô hình thử nghiệm",
-        "Bảng 4.1. So sánh hiệu năng Baseline ML và ST-GNN trên 2 nhánh dữ liệu",
-        "Bảng 4.2. Tỷ trọng đóng góp trung bình |SHAP| theo nhóm biến cho lớp 2 (LightGBM)",
-        "Bảng 4.3. So sánh F1 lớp 2 giữa LightGBM và cách đoán giữ nguyên tình trạng hiện tại (dữ liệu mô phỏng Hàng Xanh)",
-        "Bảng 4.4. Đối chiếu kết quả chọn lọc đặc trưng (Chương 2) và SHAP lớp 2 cho biến ngập, biến triều",
+        "Bảng 4.1. Kết quả lớp 2 (kẹt nặng) của Baseline ML và mô hình đồ thị trên ba nhánh đánh giá",
+        "Bảng 4.2. Ma trận nhầm lẫn của LightGBM và Ensemble tại t+60' trên tập kiểm tra METR-LA 32 cảm biến",
+        "Bảng 4.3. Tỷ trọng đóng góp trung bình |SHAP| theo nhóm biến cho lớp 2 (LightGBM)",
+        "Bảng 4.4. So sánh F1 lớp 2 giữa LightGBM và cách đoán giữ nguyên tình trạng hiện tại (dữ liệu mô phỏng Hàng Xanh)",
+        "Bảng 4.5. Đối chiếu kết quả chọn lọc đặc trưng (Chương 2) và SHAP lớp 2 cho biến ngập, biến triều",
         "Bảng 5.1. Danh mục loại nút và quan hệ trong Traffic Knowledge Graph 24 nút",
         "Bảng 5.2. Phân tích độ nhạy của Dynamic Dijkstra theo hệ số phạt ngập \u03b2 và phạt kẹt \u03b1",
         "Bảng 5.3. Tổng hợp 4 kịch bản kiểm chứng AI Agent Tool-calling",
@@ -1365,23 +1366,217 @@ def build_report() -> docx.Document:
     )
 
     doc.add_heading("4.2. So sánh hiệu năng Baseline ML và ST-GNN (Benchmark 2 nhánh)", level=2)
+
+    doc.add_heading("4.2.1. Giao thức đánh giá và cách đọc bảng kết quả", level=3)
+    add_rich_p(
+        doc,
+        [
+            "Bảng 4.1 được lập từ ",
+            ("code", "03_models_evaluation/results/benchmark_comparison_table.csv"),
+            ", do script ",
+            ("code", "build_benchmark_table.py"),
+            " tổng hợp từ kết quả đã đóng băng của [T2]. Script chỉ đọc và sắp xếp số liệu, không huấn luyện "
+            "lại, không chọn lại ngưỡng hay mô hình. Kết quả được chia thành ba nhánh đánh giá với giao thức khác nhau:",
+        ],
+    )
+    add_bullet(
+        doc,
+        "- Hàng Xanh (dữ liệu mô phỏng, 20 nút): ",
+        "5-fold chronological CV (TimeSeriesSplit theo mốc thời gian, purge 1/2/4 mốc theo chân trời "
+        "15'/30'/60'); số liệu là trung bình 5 fold.",
+    )
+    add_bullet(
+        doc,
+        "- METR-LA 32 cảm biến (dữ liệu đo thật, 84 ngày): ",
+        "future holdout - ngày nguồn 1-56 để huấn luyện, 57-70 để validation, 71-84 để kiểm tra; chấm một lần.",
+    )
+    add_bullet(
+        doc,
+        "- METR-LA 207 cảm biến (thử nghiệm mở rộng, 119 ngày): ",
+        "ngày nguồn 1-70 để huấn luyện, 71-84 để validation, 85-119 là tập kiểm tra mới. Ngày 71-84 đã được "
+        "xem ở thử nghiệm 32 cảm biến nên được coi là dữ liệu phát triển.",
+    )
+    add_p(
+        doc,
+        "Các chỉ số đều tính cho lớp 2 (kẹt nặng): Recall, F1, Macro-F1 trên cả ba lớp và PR-AUC (Average "
+        "Precision một-với-phần-còn-lại). Mục tiêu đặt ra ở đề cương là đồng thời Recall ≥ 85% và F1 ≥ 80%. "
+        "Trên METR-LA, ngưỡng quyết định lớp 2 và trọng số Ensemble được chọn trên validation rồi đóng băng trước "
+        "khi chấm tập kiểm tra. Mỗi nhánh đều có mốc đối chứng Naive Persistence (lấy trạng thái hiện tại làm "
+        "dự báo). Vì ba nhánh khác dữ liệu và giao thức, các mô hình chỉ được so với nhau trong cùng nhánh và cùng "
+        "chân trời; không so trực tiếp số liệu giữa các nhánh. XGBoost chưa có kết quả chạy theo cùng giao thức "
+        "nên không có mặt trong bảng.",
+    )
     add_styled_table(
         doc,
-        caption="Bảng 4.1. Kết quả đối chứng Baseline ML và ST-GNN trên lớp 2 (cập nhật đầy đủ sau [T2], [K2])",
+        caption="Bảng 4.1. Kết quả lớp 2 (kẹt nặng) của Baseline ML và mô hình đồ thị trên ba nhánh đánh giá (đơn vị %, lần lượt t+15'/t+30'/t+60')",
         rows_data=[
-            ("Nhánh dữ liệu", "Mô hình", "Recall lớp 2 (15'/30'/60')", "F1 lớp 2 (15'/30'/60')", "PR-AUC (15'/30'/60')"),
-            ("Hàng Xanh (mock v1)", "LightGBM", "86.6% / 89.5% / 87.5%", "88.4% / 92.9% / 90.8%", "0.973 / 0.998 / 0.993"),
-            ("Hàng Xanh (mock v1)", "Random Forest", "84.8% / 85.0% / 96.4%", "87.2% / 85.0% / 98.0%", "0.993 / 0.999 / 1.000"),
-            ("Hàng Xanh (đa mức mưa)", "XGBoost / Ensemble", "[Chờ T2]", "[Chờ T2]", "[Chờ T2]"),
-            ("Hàng Xanh (đa mức mưa)", "ST-GNN / GAT", "[Chờ T2]", "[Chờ T2]", "[Chờ T2]"),
-            ("METR-LA (15')", "Baseline (LGBM/RF)", "[Chờ T2/K2]", "[Chờ T2/K2]", "[Chờ T2/K2]"),
-            ("METR-LA (15')", "ST-GNN / GAT", "[Chờ T2/K2]", "[Chờ T2/K2]", "[Chờ T2/K2]"),
+            ("Nhánh", "Mô hình", "Recall lớp 2", "F1 lớp 2", "Macro-F1", "PR-AUC"),
+            ("Hàng Xanh (mô phỏng, 5-fold CV)", "Naive Persistence", "93,5/88,2/77,3", "93,2/87,6/76,3", "90,7/85,6/76,0", "87,2/77,4/59,4"),
+            ("", "Random Forest", "95,4/94,0/90,2", "93,1/90,6/82,0", "90,8/88,4/81,6", "98,8/97,2/91,4"),
+            ("", "LightGBM", "95,2/91,6/80,0", "93,4/89,9/80,2", "91,2/88,4/81,7", "98,2/96,2/88,7"),
+            ("", "ST-GNN", "97,1/92,9/85,9", "90,8/88,8/81,1", "87,6/84,9/77,3", "98,4/96,8/89,8"),
+            ("", "Ensemble (ST-GNN + LightGBM)", "97,5/93,4/87,1", "92,7/89,5/82,0", "90,1/87,5/80,1", "98,7/97,1/90,1"),
+            ("METR-LA 32 cảm biến (holdout ngày 71-84)", "Naive Persistence", "73,6/64,0/52,1", "73,6/64,1/52,2", "83,2/77,5/70,5", "55,5/42,8/29,5"),
+            ("", "Random Forest", "81,0/72,0/66,3", "75,6/68,5/63,3", "83,8/79,4/76,2", "82,7/75,1/67,9"),
+            ("", "LightGBM", "80,2/72,1/66,6", "75,7/68,6/63,0", "83,6/79,0/75,1", "83,3/75,7/67,7"),
+            ("", "ST-GNN", "81,2/73,3/67,8", "75,7/69,3/63,4", "84,0/80,2/76,8", "82,4/75,3/68,6"),
+            ("", "Ensemble (ST-GNN + LightGBM/RF)", "81,5/73,2/68,1", "76,2/68,9/63,9", "84,2/79,9/76,9", "83,7/77,0/70,1"),
+            ("METR-LA 207 cảm biến (test ngày 85-119)", "Naive Persistence", "74,3/64,3/50,3", "74,3/64,3/50,4", "82,8/76,5/67,8", "55,9/42,4/26,8"),
+            ("", "LightGBM", "79,1/70,2/58,3", "75,3/67,1/56,4", "81,4/75,5/68,7", "82,4/71,1/57,8"),
+            ("", "Graph TCN + loss tốc độ + ngữ cảnh ngày/tuần", "80,7/73,1/64,0", "76,1/69,3/61,5", "83,9/79,7/75,4", "84,0/75,4/65,5"),
+            ("", "Ensemble (75% đồ thị + 25% LightGBM)", "80,6/73,0/63,9", "76,3/69,5/61,2", "83,8/79,6/75,1", "84,2/75,7/65,8"),
         ],
-        col_widths_cm=[3.4, 2.9, 3.1, 3.0, 2.9],
+        col_widths_cm=[2.3, 2.8, 2.6, 2.6, 2.6, 2.6],
         left_cols={0, 1},
-        font_size=10.0,
+        font_size=9.0,
     )
-    add_todo(doc, "Khang ([K2])", "Điền đầy đủ số liệu từ benchmark_comparison_table.csv, thêm ma trận nhầm lẫn, độ trễ suy luận (ms) và phân tích ưu thế của mô hình đồ thị + thời tiết so với Baseline đơn lẻ (khoảng 3-4 trang).")
+    add_p(
+        doc,
+        "Nguồn: benchmark_comparison_table.csv (các dòng in_table_4_1 = True). Các dòng ablation (mô hình gốc "
+        "dùng ngưỡng cũ, Local TCN, Graph TCN...) vẫn nằm trong CSV và được dùng ở phần phân tích bên dưới.",
+        italic=True,
+        size=11,
+    )
+
+    doc.add_heading("4.2.2. Kết quả trên dữ liệu mô phỏng Hàng Xanh", level=3)
+    add_p(
+        doc,
+        "Random Forest, ST-GNN và Ensemble đều đạt đồng thời Recall ≥ 85% và F1 ≥ 80% ở cả ba chân trời; "
+        "LightGBM không đạt ở t+60' do Recall chỉ 80,0%. Tuy vậy, ST-GNN không phải mô hình có F1 cao nhất: "
+        "xếp hạng F1 của ST-GNN trong năm mô hình lần lượt là 5/4/3, thấp hơn mô hình cây tốt nhất (LightGBM ở "
+        "t+15', Random Forest ở t+30' và t+60') khoảng 2,6/1,8/0,9 điểm phần trăm. ST-GNN có Recall cao hơn "
+        "(97,1% so với 95,2% của LightGBM ở t+15') nhưng Precision thấp hơn (86,0% so với 91,7%), nghĩa là bắt "
+        "được nhiều ca kẹt nặng hơn nhưng báo động nhầm cũng nhiều hơn. Các chênh lệch F1 này nhỏ hơn hoặc xấp "
+        "xỉ độ lệch chuẩn giữa các fold của ST-GNN (5,3/6,0/7,0 điểm), nên chưa đủ cơ sở để khẳng định mô hình "
+        "nào tốt hơn trên dữ liệu mô phỏng.",
+    )
+    add_p(
+        doc,
+        "Naive Persistence đã đạt F1 93,2% ở t+15', cho thấy trạng thái giao thông mô phỏng thay đổi chậm ở "
+        "chân trời ngắn. Lợi thế của mô hình học tăng theo chân trời: mô hình tốt nhất hơn Persistence khoảng "
+        "0,2/3,0/5,7 điểm F1, còn PR-AUC cách biệt 11-32 điểm. Một cách giải thích hợp lý là dữ liệu Hàng Xanh "
+        "được sinh theo quy tắc từ mưa, triều, nút dễ ngập và độ trễ lan truyền cố định, trong khi bộ đặc trưng "
+        "đã chọn ở Chương 2 có sẵn các biến tổng hợp từ nút thượng nguồn; mô hình cây khai thác trực tiếp các biến "
+        "này nên thông điệp đồ thị bổ sung ít thông tin mới. Kết quả trên Hàng Xanh vì vậy chủ yếu kiểm chứng "
+        "pipeline, không chứng minh hiệu năng trên giao thông thật. Số liệu ở Bảng 4.4 (Mục 4.3.4) dùng bản mô "
+        "phỏng v1 có tập kiểm tra chỉ một cơn mưa, nên không so trực tiếp với Bảng 4.1.",
+    )
+
+    doc.add_heading("4.2.3. Kết quả trên METR-LA 32 cảm biến", level=3)
+    add_p(
+        doc,
+        "Trên dữ liệu đo thật, không mô hình nào đạt đồng thời hai mục tiêu ở bất kỳ chân trời nào. F1 cao nhất "
+        "thuộc về Ensemble ở t+15' (76,2%) và t+60' (63,9%), ST-GNN ở t+30' (69,3%). So với mô hình cây tốt "
+        "nhất cùng chân trời, Ensemble hơn 0,48/0,35/0,63 điểm F1 và ST-GNN hơn 0,03/0,70/0,15 điểm. Đây là kết quả "
+        "của một tập kiểm tra và một seed, nên mức chênh dưới 1 điểm F1 chưa đủ để kết luận mô hình đồ thị tốt "
+        "hơn. Tín hiệu rõ hơn nằm ở PR-AUC: Ensemble hơn LightGBM 0,4/1,3/2,4 điểm, tức xếp hạng xác suất kẹt "
+        "nặng tốt hơn ở chân trời dài. So với Persistence, Ensemble tăng 2,5/4,8/11,8 điểm F1; mô hình học có "
+        "giá trị nhất khi cần dự báo xa.",
+    )
+    add_p(
+        doc,
+        "Hai dòng ablation trong CSV giúp tách tác động của ngưỡng và kiến trúc. Mô hình ST-GNN gốc với ngưỡng "
+        "cũ ưu tiên Recall đạt Recall 87,4/87,9/89,1% nhưng F1 chỉ 73,3/58,8/47,9% do báo động nhầm quá nhiều. "
+        "Chỉ đổi ngưỡng (chọn trên validation) đã nâng F1 của chính mô hình đó lên 76,0/68,6/63,1%. Như vậy phần "
+        "lớn mức tăng F1 đến từ việc chọn điểm vận hành, đổi lại Recall giảm; đóng góp thêm của kiến trúc mới "
+        "là nhỏ, và ở t+15' ST-GNN mới (75,7%) còn thấp hơn mô hình gốc chỉ đổi ngưỡng. Kết quả này cũng cho thấy "
+        "trên METR-LA, hai mục tiêu Recall 85% và F1 80% mâu thuẫn nhau với các mô hình đã thử: đạt Recall 85% thì "
+        "F1 giảm mạnh. Lưu ý METR-LA không có dữ liệu mưa và triều; các mô hình chỉ dùng 11 biến suy ra từ tốc "
+        "độ, thời gian và đồ thị.",
+    )
+
+    doc.add_heading("4.2.4. Thử nghiệm mở rộng trên METR-LA 207 cảm biến", level=3)
+    add_p(
+        doc,
+        "Với toàn mạng 207 cảm biến và tập kiểm tra mới (ngày 85-119, khoảng 622 nghìn nhãn và 17.123 mẫu lớp 2 "
+        "mỗi chân trời), validation chọn cấu hình Graph TCN có loss phụ dự báo tốc độ và ngữ cảnh cùng giờ ngày "
+        "trước/tuần trước; Ensemble trộn 75% mô hình này với 25% LightGBM. Ensemble hơn LightGBM 1,0/2,4/4,9 "
+        "điểm F1 và 1,9/4,6/8,0 điểm PR-AUC; khoảng cách tăng dần theo chân trời. Đây là bằng chứng rõ nhất "
+        "trong đồ án cho lợi ích của mô hình đồ thị trên dữ liệu thật, phù hợp với trực giác rằng ùn tắc cần "
+        "thời gian để lan qua mạng đường nên thông tin từ nút lân cận hữu ích hơn khi dự báo xa.",
+    )
+    add_p(
+        doc,
+        "Các ablation cùng tập kiểm tra cho thấy: thêm thông điệp đồ thị vào mô hình Local TCN tăng F1 0,9/0,8/1,3 "
+        "điểm; thêm loss dự báo tốc độ gần như không đổi (-0,2/0,0/-0,1 điểm); thêm ngữ cảnh ngày/tuần tăng "
+        "0,2/0,6/1,9 điểm, nhiều nhất ở t+60'. Mô hình vẫn chưa đạt hai mục tiêu Recall/F1. Đây là kết quả một "
+        "seed trên một giai đoạn kiểm tra và không được so trực tiếp với nhánh 32 cảm biến để nhận phần cải thiện.",
+    )
+
+    doc.add_heading("4.2.5. Phân tích ma trận nhầm lẫn", level=3)
+    add_p(
+        doc,
+        "Bảng 4.2 trình bày ma trận nhầm lẫn của LightGBM và Ensemble ở t+60' trên tập kiểm tra METR-LA 32 cảm "
+        "biến - chân trời có chênh lệch lớn nhất giữa hai mô hình. Mỗi hàng là nhãn thật, mỗi cột là nhãn dự báo.",
+    )
+    add_styled_table(
+        doc,
+        caption="Bảng 4.2. Ma trận nhầm lẫn của LightGBM và Ensemble tại t+60' trên tập kiểm tra METR-LA 32 cảm biến (số mẫu)",
+        rows_data=[
+            ("Nhãn thật", "LightGBM: 0", "LightGBM: 1", "LightGBM: 2", "Ensemble: 0", "Ensemble: 1", "Ensemble: 2"),
+            ("0 - Thông thoáng", "29.568", "3.039", "314", "30.434", "2.239", "248"),
+            ("1 - Ùn ứ", "747", "5.465", "596", "793", "5.350", "665"),
+            ("2 - Kẹt nặng", "193", "487", "1.353", "216", "433", "1.384"),
+        ],
+        col_widths_cm=[3.1, 2.05, 2.05, 2.05, 2.05, 2.05, 2.05],
+        left_cols={0},
+        font_size=10.0,
+        keep_together=True,
+    )
+    add_p(
+        doc,
+        "Phần lớn lỗi xảy ra giữa hai mức liền kề. Trong 649 ca kẹt nặng mà Ensemble bỏ sót, 433 ca (66,7%) được "
+        "dự báo là \"ùn ứ\" chứ không phải \"thông thoáng\"; trong 913 cảnh báo kẹt nặng sai, 665 ca (72,8%) thực "
+        "tế đang ùn ứ. Điều này phù hợp với cách gán nhãn bằng ngưỡng cứng speed_ratio = 0,3: các mẫu nằm sát "
+        "ngưỡng rất khó phân biệt. So với LightGBM, Ensemble nhận đúng thêm 31 ca kẹt nặng với số cảnh báo sai gần "
+        "như không đổi (913 so với 910), đồng thời giảm 800 ca nhầm \"thông thoáng\" thành \"ùn ứ\" (từ 3.039 "
+        "xuống 2.239, giảm 26%). Đó là lý do Macro-F1 của Ensemble cao hơn rõ (76,9% so với 75,1%) dù F1 lớp 2 "
+        "chỉ chênh 0,9 điểm.",
+    )
+
+    doc.add_heading("4.2.6. Độ trễ suy luận", level=3)
+    add_p(
+        doc,
+        "Độ trễ được đo bằng thời gian dự báo toàn bộ tập kiểm tra theo lô trên CPU (Python 3.11, PyTorch 2.15 "
+        "bản CPU), chia cho số mốc thời gian; mỗi mốc gồm toàn bộ các nút của đồ thị, đặc trưng đã được tính sẵn, "
+        "và độ trễ của Ensemble là tổng các mô hình thành phần. Trên Hàng Xanh (20 nút), Random Forest mất "
+        "0,10-0,11 ms/mốc, LightGBM 0,12-0,14 ms, ST-GNN 0,07-0,10 ms và Ensemble 0,19-0,23 ms. Trên METR-LA 32 "
+        "cảm biến, Random Forest mất 0,11-0,12 ms, LightGBM 0,26-0,30 ms, ST-GNN 0,75-1,19 ms (cấu hình có lịch "
+        "sử 24 mốc) và Ensemble 1,12-1,61 ms. Lượt chạy 207 cảm biến không ghi lại độ trễ.",
+    )
+    add_p(
+        doc,
+        "Mọi mức trên đều nhỏ hơn hàng trăm nghìn lần so với bước dữ liệu 15 phút (900.000 ms), nên độ trễ suy luận không phải điểm "
+        "nghẽn khi triển khai cảnh báo theo chu kỳ 15 phút. Ensemble trên METR-LA tốn khoảng 4-6 lần LightGBM, "
+        "đổi lại PR-AUC và Macro-F1 tốt hơn. Số đo là trung bình theo lô trên một máy, chưa gồm thời gian đọc dữ "
+        "liệu và tính đặc trưng, nên chỉ dùng để so sánh tương đối giữa các mô hình.",
+    )
+
+    doc.add_heading("4.2.7. Tổng hợp nhận xét benchmark", level=3)
+    add_bullet(
+        doc,
+        "- Dữ liệu mô phỏng Hàng Xanh: ",
+        "ST-GNN và Ensemble đạt mục tiêu Recall/F1 ở cả ba chân trời nhưng không vượt mô hình cây; chênh lệch nằm "
+        "trong độ dao động giữa các fold.",
+    )
+    add_bullet(
+        doc,
+        "- METR-LA 32 cảm biến: ",
+        "chưa mô hình nào đạt đồng thời Recall 85% và F1 80%; mô hình đồ thị và Ensemble chỉ hơn cây dưới 1 điểm "
+        "F1, phần lớn cải thiện so với mô hình gốc đến từ việc chọn ngưỡng.",
+    )
+    add_bullet(
+        doc,
+        "- METR-LA 207 cảm biến: ",
+        "mô hình đồ thị hơn LightGBM 1,0-4,9 điểm F1 và 1,9-8,0 điểm PR-AUC, lợi thế tăng theo chân trời; thông "
+        "điệp đồ thị và ngữ cảnh ngày/tuần đều có đóng góp đo được.",
+    )
+    add_bullet(
+        doc,
+        "- Lỗi và chi phí: ",
+        "lỗi tập trung ở ranh giới \"ùn ứ\"/\"kẹt nặng\"; độ trễ suy luận dưới 2 ms mỗi mốc, không ảnh hưởng "
+        "việc cảnh báo theo chu kỳ 15 phút.",
+    )
 
     doc.add_heading("4.3. Giải thích mô hình bằng SHAP (TreeExplainer)", level=2)
 
@@ -1424,7 +1619,7 @@ def build_report() -> docx.Document:
             ("code", "30"),
             "/",
             ("code", "32"),
-            " cột ở Chương 2) thành 7 nhóm; khi trình bày ở Bảng 4.2, hai nhóm nhỏ Thời gian và Thời tiết khác được "
+            " cột ở Chương 2) thành 7 nhóm; khi trình bày ở Bảng 4.3, hai nhóm nhỏ Thời gian và Thời tiết khác được "
             "gộp chung thành một hàng nên bảng hiển thị 6 hàng. Với mỗi dòng, nhóm cộng SHAP của các biến trong cùng "
             "nhóm, rồi lấy trung bình trị tuyệt đối trên toàn bộ các dòng:",
         ],
@@ -1443,7 +1638,7 @@ def build_report() -> docx.Document:
     )
     add_styled_table(
         doc,
-        caption="Bảng 4.2. Tỷ trọng đóng góp trung bình |SHAP| theo nhóm biến cho lớp 2 (LightGBM)",
+        caption="Bảng 4.3. Tỷ trọng đóng góp trung bình |SHAP| theo nhóm biến cho lớp 2 (LightGBM)",
         rows_data=[
             ("Nhóm đặc trưng", "t+15'", "t+30'", "t+60'"),
             ("Giao thông hiện tại và quá khứ", "65.8%", "63.8%", "72.4%"),
@@ -1558,11 +1753,11 @@ def build_report() -> docx.Document:
     add_p(
         doc,
         "Nhóm so sánh mô hình với một cách đoán đơn giản: \"đang kẹt thì lát nữa vẫn kẹt\", tức lấy luôn tình "
-        "trạng hiện tại làm dự báo (Bảng 4.3).",
+        "trạng hiện tại làm dự báo (Bảng 4.4).",
     )
     add_styled_table(
         doc,
-        caption="Bảng 4.3. So sánh F1 lớp 2 giữa LightGBM và cách đoán giữ nguyên tình trạng hiện tại (dữ liệu mô phỏng Hàng Xanh)",
+        caption="Bảng 4.4. So sánh F1 lớp 2 giữa LightGBM và cách đoán giữ nguyên tình trạng hiện tại (dữ liệu mô phỏng Hàng Xanh)",
         rows_data=[
             ("Chân trời", "LightGBM", "Giữ nguyên tình trạng hiện tại"),
             ("t+15'", "1,00", "0,88"),
@@ -1582,7 +1777,7 @@ def build_report() -> docx.Document:
     doc.add_heading("4.3.5. Đối chiếu với kết quả chọn lọc đặc trưng ở Chương 2", level=3)
     add_styled_table(
         doc,
-        caption="Bảng 4.4. Đối chiếu kết quả chọn lọc đặc trưng (Chương 2) và SHAP lớp 2 cho biến ngập, biến triều",
+        caption="Bảng 4.5. Đối chiếu kết quả chọn lọc đặc trưng (Chương 2) và SHAP lớp 2 cho biến ngập, biến triều",
         rows_data=[
             ("Đặc trưng", "Chọn lọc đặc trưng (Chương 2)", "SHAP lớp 2 (LightGBM)"),
             ("flood_prone_1", "χ² ≈ 76 > 5,99 (75,84 / 76,31 / 77,04), giữ lại", "0,0% (khi chạy --add-flood-prone)"),
@@ -1627,7 +1822,7 @@ def build_report() -> docx.Document:
         doc,
         "Duy ([D2])",
         "Chạy lại 03_models_evaluation/shap_analysis.py trên dữ liệu đa mức mưa 01_data_sample/mock_hang_xanh_multi_rain.csv "
-        "(40.160 dòng) và đọc SHAP Dependence Plot để tìm mức mưa bắt đầu gây kẹt nặng, đồng thời cập nhật Bảng 4.2 - Bảng 4.4.",
+        "(40.160 dòng) và đọc SHAP Dependence Plot để tìm mức mưa bắt đầu gây kẹt nặng, đồng thời cập nhật Bảng 4.3 - Bảng 4.5.",
     )
 
     doc.add_heading("4.4. Trực quan hóa bản đồ nhiệt lan truyền GIS (Folium)", level=2)
@@ -1694,7 +1889,10 @@ def build_report() -> docx.Document:
     doc.add_heading("4.5. Thảo luận hạn chế thực nghiệm", level=2)
     add_bullet(doc, "- Phân biệt dữ liệu mô phỏng và dữ liệu thật: ", "Các kết quả SHAP và bản đồ nhiệt trên cụm Hàng Xanh phụ thuộc vào quy tắc sinh dữ liệu mô phỏng, trong khi tập METR-LA phản ánh chuỗi đo thực tế nhưng không có yếu tố mưa ngập.")
     add_bullet(doc, "- Độ trễ lan truyền và định nghĩa vùng ngập: ", "Trên bản mock Tuần 4-6, 11 nút chuyển kẹt nặng đồng loạt sau 1 giờ mưa và có sai lệch với 6 nút flood_prone của [H1]; phần này được khắc phục ở bản dữ liệu nâng cấp [T1] Tuần 7.")
-    add_todo(doc, "Duy + Khang", "Cập nhật lại mục hạn chế này sau khi chạy xong trên dữ liệu đa mức mưa [T1] và ST-GNN [T2].")
+    add_bullet(doc, "- Benchmark một lượt chạy: ", "Kết quả METR-LA 32 và 207 cảm biến đều là một seed trên một giai đoạn kiểm tra; các chênh lệch dưới 1 điểm F1 chưa đủ để xếp hạng mô hình. Cần thêm nhiều seed hoặc nhiều giai đoạn kiểm tra độc lập để đánh giá độ ổn định.")
+    add_bullet(doc, "- Mục tiêu Recall/F1 chưa đạt trên dữ liệu thật: ", "Trên METR-LA, chưa mô hình nào đạt đồng thời Recall 85% và F1 80%; hai mục tiêu này mâu thuẫn với nhau ở các mô hình đã thử, và phần lớn cải thiện F1 so với mô hình gốc đến từ việc chọn ngưỡng trên validation.")
+    add_bullet(doc, "- Thiếu đối chứng và đo lường: ", "XGBoost chưa có kết quả theo cùng giao thức; độ trễ suy luận chỉ đo theo lô trên CPU cho nhánh Hàng Xanh và METR-LA 32 cảm biến, chưa đo ở lượt 207 cảm biến; xác suất đầu ra chưa được hiệu chuẩn.")
+    add_todo(doc, "Duy ([D2])", "Cập nhật lại phần hạn chế SHAP/GIS sau khi chạy xong trên dữ liệu đa mức mưa [T1] và ST-GNN [T2].")
 
     # =========================================================================
     # CHƯƠNG 5
