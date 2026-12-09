@@ -5,7 +5,7 @@ Bản thảo thay đoạn `[TODO - Khang ([K2])]` trong `Báo cáo Đồ án CS3
 | Vị trí trong file Word | Nội dung |
 | :--- | :--- |
 | Mục 4.2 | Viết lại toàn bộ thành 4.2.1-4.2.7: giao thức, Bảng 4.1 (3 nhánh), Hàng Xanh, METR-LA 32, METR-LA 207, ma trận nhầm lẫn (Bảng 4.2 mới), độ trễ suy luận, tổng hợp. Gỡ `[TODO - Khang ([K2])]`. |
-| Danh mục bảng, Mục 4.3 | **Đánh số lại** bảng của Duy vì chèn Bảng 4.2: SHAP theo nhóm 4.2 → **4.3**, so với Persistence 4.3 → **4.4**, đối chiếu FS/SHAP 4.4 → **4.5** (đã sửa caption, danh mục và các câu tham chiếu trong script). `d1_d2_chuong4_xai_gis.md` vẫn ghi số cũ. |
+| Danh mục bảng, Mục 4.3 | **Đánh số lại** bảng của Duy vì chèn Bảng 4.2: SHAP theo nhóm 4.2 → **4.3**, so với Persistence 4.3 → **4.4**, đối chiếu FS/SHAP 4.4 → **4.5** (đã sửa caption, danh mục, các câu tham chiếu trong script và trong `d1_d2_chuong4_xai_gis.md`). |
 | Mục 4.5 | Thêm 3 gạch đầu dòng hạn chế benchmark; TODO còn lại đổi thành `[TODO - Duy ([D2])]` cho phần SHAP/GIS. |
 
 **Chưa chạy lại `generate_final_report_template.py` lên file Word thật**, để Hôn chủ động ghép và tránh ghi đè bản đã biên tập. Đã dựng thử ra thư mục tạm: script chạy được, Chương 4 hiển thị đủ 2 bảng.

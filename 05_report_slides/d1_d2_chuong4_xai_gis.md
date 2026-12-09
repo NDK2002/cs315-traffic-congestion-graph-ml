@@ -4,7 +4,7 @@ Bản thảo cho các đoạn `[TODO - Duy]` trong `Báo cáo Đồ án CS315.do
 
 | Vị trí trong file Word | Nội dung thay thế |
 | :--- | :--- |
-| Mục 4.3, phần `[D1]` (sau Hình 4.2) | Đã ghép Mục 4.3.1 đến 4.3.5 (kèm Bảng 4.3, Bảng 4.4). Mục 4.3.6 giữ `[TODO - Duy ([D2])]` |
+| Mục 4.3, phần `[D1]` (sau Hình 4.2) | Đã ghép Mục 4.3.1 đến 4.3.5 (kèm Bảng 4.4, Bảng 4.5 sau khi `[K2]` chèn Bảng 4.2 ma trận nhầm lẫn). Mục 4.3.6 giữ `[TODO - Duy ([D2])]` |
 | Mục 4.4, phần `[D1]`/`[D2]` | Đã ghép Mục 4.4.1, 4.4.2 và bản mô tả mock v1 ở 4.4.3. Hình 4.3 và diễn giải sóng ST-GNN giữ `[TODO - Duy ([D2])]` |
 | Mục 4.5, đoạn `[TODO - Duy + Khang]` | Chưa thay, chờ cập nhật lại sau `[D2]`, `[K2]` |
 
@@ -20,7 +20,7 @@ Dự báo = Giá trị nền + Σ (đóng góp của từng đặc trưng)    (4
 
 Đóng góp dương làm tăng khả năng dự báo kẹt nặng, đóng góp âm làm giảm.
 
-Ba biến mưa (`rain_mm_h`, `rain_cum_3h_mm`, `rain_level`) có liên quan chặt với nhau. Nếu xét riêng từng biến thì phần đóng góp của mưa bị chia nhỏ ra ba biến, dễ hiểu nhầm là mưa không quan trọng. Vì vậy nhóm gom `31` đặc trưng từ cấu hình mặc định của `mock_ml_pipeline.py` (còn giữ `speed_delta1`, `is_weekend_1` và chưa thêm `flood_prone`, khác nhẹ với tập `30`/`32` cột ở Chương 2) thành `7` nhóm; khi trình bày ở **Bảng 4.2**, hai nhóm nhỏ *"Thời gian"* và *"Thời tiết khác"* được gộp chung thành một hàng nên bảng hiển thị `6` hàng. Với mỗi dòng, nhóm cộng SHAP của các biến trong cùng nhóm, rồi lấy trung bình trị tuyệt đối trên toàn bộ các dòng:
+Ba biến mưa (`rain_mm_h`, `rain_cum_3h_mm`, `rain_level`) có liên quan chặt với nhau. Nếu xét riêng từng biến thì phần đóng góp của mưa bị chia nhỏ ra ba biến, dễ hiểu nhầm là mưa không quan trọng. Vì vậy nhóm gom `31` đặc trưng từ cấu hình mặc định của `mock_ml_pipeline.py` (còn giữ `speed_delta1`, `is_weekend_1` và chưa thêm `flood_prone`, khác nhẹ với tập `30`/`32` cột ở Chương 2) thành `7` nhóm; khi trình bày ở **Bảng 4.3**, hai nhóm nhỏ *"Thời gian"* và *"Thời tiết khác"* được gộp chung thành một hàng nên bảng hiển thị `6` hàng. Với mỗi dòng, nhóm cộng SHAP của các biến trong cùng nhóm, rồi lấy trung bình trị tuyệt đối trên toàn bộ các dòng:
 
 Đóng góp của nhóm = trung bình | tổng SHAP các biến trong nhóm |    (4.2)
 
@@ -44,7 +44,7 @@ Cùng lúc đó, nút HX_13 (Bạch Đằng) có `speed_ratio` = 0,72, xe vẫn 
 
 Nhóm so sánh mô hình với một cách đoán đơn giản: "đang kẹt thì lát nữa vẫn kẹt", tức lấy luôn tình trạng hiện tại làm dự báo.
 
-**Bảng 4.3. F1 lớp 2 của LightGBM và cách đoán giữ nguyên tình trạng hiện tại (dữ liệu mô phỏng Hàng Xanh)**
+**Bảng 4.4. F1 lớp 2 của LightGBM và cách đoán giữ nguyên tình trạng hiện tại (dữ liệu mô phỏng Hàng Xanh)**
 
 | Chân trời | LightGBM | Giữ nguyên tình trạng hiện tại |
 | :---: | :---: | :---: |
@@ -56,7 +56,7 @@ Dự báo càng xa thì mô hình càng hơn cách đoán đơn giản, nhờ d�
 
 ## 4.3.5. Đối chiếu với kết quả chọn lọc đặc trưng ở Chương 2
 
-**Bảng 4.4. Kết quả chọn lọc đặc trưng và SHAP của biến ngập, biến triều**
+**Bảng 4.5. Kết quả chọn lọc đặc trưng và SHAP của biến ngập, biến triều**
 
 | Đặc trưng | Chọn lọc đặc trưng (Chương 2) | SHAP lớp 2 (LightGBM) |
 | :--- | :--- | :--- |

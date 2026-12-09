@@ -31,14 +31,14 @@ Trong bản nháp Đề cương đầu kỳ, 4 mục tài liệu tham khảo m�
 ### [Ref-3] Tác nhân kép mưa lớn và triều cường gây ngập tại TP.HCM (2023)
 - Tác giả: Francisco Rodrigues do Amaral, Nicolas Gratiot, Thierry Pellarin, & Trần Anh Tú (`Tran Anh Tu`)
 - Tên bài báo: *Assessing typhoon-induced compound flood drivers: a case study in Ho Chi Minh City, Vietnam*
-- Nơi xuất bản: *Natural Hazards and Earth System Sciences (NHESS)*, Vol. 23, pp. 3379-3398, 2023
+- Nơi xuất bản: *Natural Hazards and Earth System Sciences (NHESS)*, Vol. 23, pp. 3379-3405, 2023
 - DOI: `10.5194/nhess-23-3379-2023`
 - Nội dung chính: phân tích định lượng hiện tượng ngập kép (*compound flooding*) tại TP.HCM do tương tác giữa mưa lớn và mực nước triều sông Sài Gòn - Đồng Nai; làm cơ sở đưa cả hai biến lượng mưa (`Open-Meteo`) và mực triều (trạm Phú An) vào mô hình.
 
 ### [Ref-4] Kết hợp Đồ thị tri thức (Knowledge Graph) và GNN cho giao thông (2023)
 - Tác giả: Shun Wang, Yong Zhang, Yongli Hu, & Baocai Yin
 - Tên bài báo: *Knowledge fusion enhanced graph neural network for traffic flow prediction* (`KFGNN`)
-- Nơi xuất bản: *Physica A: Statistical Mechanics and its Applications* (Elsevier), Article 128842, 2023
+- Nơi xuất bản: *Physica A: Statistical Mechanics and its Applications* (Elsevier), Vol. 623, Article 128842, 2023
 - DOI: `10.1016/j.physa.2023.128842`
 - Nội dung chính: bổ sung tầng hợp nhất tri thức (*Knowledge Fusion*) biểu diễn ngữ cảnh ngoại sinh (cấu trúc đường, điểm nghẽn, yếu tố môi trường) dưới dạng đồ thị tri thức hỗ trợ GNN dự báo tốt hơn tại các điểm nghẽn cục bộ.
 

@@ -193,7 +193,8 @@ def build_table(raw: pd.DataFrame, fullgraph_weight: float | None = None) -> pd.
     ).reset_index(drop=True)
 
     out = df[OUTPUT_COLUMNS].copy()
-    out[METRICS + STD_METRICS] = out[METRICS + STD_METRICS].round(4)
+    # Giữ 6 chữ số thập phân khớp file nguồn để tránh lệch 0,1 điểm % do làm tròn 2 lần khi nhân 100.
+    out[METRICS + STD_METRICS] = out[METRICS + STD_METRICS].round(6)
     delta_cols = [c for c in OUTPUT_COLUMNS if c.startswith("delta_")]
     out[delta_cols] = out[delta_cols].round(2)
     out["inference_ms_per_graph"] = out["inference_ms_per_graph"].round(3)

@@ -56,7 +56,7 @@
 | Tuần 4 | 11/11 - 17/11 | Trích xuất đồ thị Hàng Xanh, dựng bản đồ kiểm tra GIS, mock ML pipeline, khảo sát 4 bài báo có DOI, khung Traffic KG và Báo cáo Tuần 4. | Cả nhóm | 100% (PR #1-#7) |
 | Tuần 5 | 18/11 - 24/11 | Sửa lỗi đồ thị (`E_38`, `oneway` Nguyễn Gia Trí) và gắn cờ `flood_prone`; chạy phân tích SHAP; chuẩn bị 2 nhánh dữ liệu và Báo cáo Tuần 5. | Cả nhóm | 80% |
 | Tuần 6 | 25/11 - 01/12 | Hoàn thành Feature Selection (`selected_features.json`, PR #9), Dynamic Dijkstra (PR #10), bản đồ nhiệt lan truyền `Folium` (PR #11), prototype AI Agent (PR #12); đang hoàn thiện dữ liệu đa mức mưa, `METR-LA` và ST-GNN. | Cả nhóm | 65% (PR #8-#12) |
-| Tuần 7 | 02/12 - 08/12 | Hoàn thiện ST-GNN và bảng đối chứng benchmark; cập nhật bản đồ nhiệt và AI Agent dùng xác suất ST-GNN; viết toàn văn Báo cáo đồ án. | Cả nhóm | 55% (Đã merge PR #15-#20: xong `[T1]`, `[T2]`, `[H1]`, `[D1]`, `[S1]`, cơ bản xong `[K1]`; còn `[T3]`, `[K2]`, `[D2]`, `[S2]`, `[H2]`) |
+| Tuần 7 | 02/12 - 08/12 | Hoàn thiện ST-GNN và bảng đối chứng benchmark; cập nhật bản đồ nhiệt và AI Agent dùng xác suất ST-GNN; viết toàn văn Báo cáo đồ án. | Cả nhóm | 75% (Đã merge PR #15-#22: xong `[T1]`, `[T2]`, `[H1]`, `[K2]`, `[D1]`, `[S1]`, `[S2]`, cơ bản xong `[K1]`; còn `[T3]`, `[D2]`, `[H2]`) |
 | Tuần 8 | 09/12 - 15/12 | Làm slide thuyết trình, quay video demo và báo cáo nghiệm thu với ThS. Đặng Việt Dũng. | Cả nhóm | 0% |
 
 ## Công nghệ sử dụng
@@ -65,7 +65,7 @@
 (32 cảm biến/84 ngày), Hàng Xanh đa mức mưa đúng 6 nút ngập có độ trễ lan, notebook ST-GNN/Ensemble
 đã chạy Hàng Xanh 5-fold CV và METR-LA với train/validation/test tương lai riêng, có hai file đầu ra theo email.
 Xem [dữ liệu T1](01_data_sample/README.md) và [mô hình T2](03_models_evaluation/README.md).
-Cài môi trường mô hình bằng `pip install -r requirements-stgnn.txt`. Toàn repo **87 test pass**.
+Cài môi trường mô hình bằng `pip install -r requirements-stgnn.txt`. Toàn repo **92 test pass** (`pytest -q`).
 Hàng Xanh đạt mục tiêu Recall/F1 trung bình cả 3 horizon; METR-LA tập con chưa đạt đồng thời Recall 85%/F1 80%.
 Bảng đối chứng trên cùng test tách tác động của đổi ngưỡng và kiến trúc; giữ đầy đủ các giới hạn trong CSV/notebook.
 

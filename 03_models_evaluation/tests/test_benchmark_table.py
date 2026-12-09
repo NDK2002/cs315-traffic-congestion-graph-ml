@@ -83,7 +83,13 @@ def test_real_results_roundtrip_matches_committed_csv():
     row = src[(src.dataset == "metr_la") & (src.model == "Ensemble") & (src.horizon == "y_t15")].iloc[0]
     out = table[(table.data_branch == "metr_la_32") & (table.model == "Ensemble") & (table.horizon == "y_t15")].iloc[0]
     assert out["f1_class2"] == pytest.approx(row["f1_class2"], abs=5e-5)
-    assert "metr_la_207" in headline_markdown(table)
+    md = headline_markdown(table)
+    assert "metr_la_207" in md
+    # Đảm bảo bảng rút gọn không bị lệch 0,1 điểm % do làm tròn 2 lần so với số gốc.
+    assert "95.4 / 94.0 / 90.2" in md
+    assert "93.1 / 90.6 / 82.0" in md
+    assert "66.6" in md
+    assert "76.3 / 69.5 / 61.2" in md
 
     committed = RESULTS_DIR / "benchmark_comparison_table.csv"
     if committed.exists():

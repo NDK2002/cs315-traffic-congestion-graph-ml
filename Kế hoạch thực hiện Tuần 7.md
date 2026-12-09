@@ -151,11 +151,12 @@ flowchart TD
 - [x] **1. Dữ liệu và mô hình ST-GNN (`[T1]`, `[T2]`, đã merge PR #15 lên `main`, `87 test pass`):**
   - [x] Có tập `METR-LA` 15 phút và dữ liệu Hàng Xanh đa mức mưa dùng thống nhất 6 nút `flood_prone` có độ trễ lan truyền.
   - [x] Notebook `03_models_evaluation/02_Model_Training.ipynb` chạy hoàn chỉnh, xuất `p_class2_stgnn.csv` đúng 7 cột và `stgnn_vs_baseline_metrics.csv`.
-- [ ] **2. Đối chứng Benchmark (`[K1]`, `[K2]`):**
-  - [ ] Có bảng `benchmark_comparison_table.csv` so sánh Baseline ML với ST-GNN trên cả `METR-LA` và Hàng Xanh.
+- [x] **2. Đối chứng Benchmark (`[K1]`, `[K2]` — đã merge PR #22):**
+  - [x] Có bảng `benchmark_comparison_table.csv` so sánh Baseline ML với ST-GNN trên cả `METR-LA` và Hàng Xanh.
 - [ ] **3. Cập nhật SHAP, Bản đồ nhiệt và AI Agent (`[D2]`, `[S2]`):**
   - [ ] Biểu đồ SHAP Dependence Plot chỉ rõ phản ứng theo nhiều mức mưa trên dữ liệu mới.
-  - [ ] Bản đồ nhiệt `Folium` (`hang_xanh_traffic_propagation_heatmap.html`) và `03_Traffic_KG_Agent_Demo.ipynb` chạy trên xác suất ST-GNN (`p_class2_stgnn.csv`).
+  - [ ] Bản đồ nhiệt `Folium` (`hang_xanh_traffic_propagation_heatmap.html`) cập nhật theo xác suất ST-GNN (`p_class2_stgnn.csv`).
+  - [x] `03_Traffic_KG_Agent_Demo.ipynb` chạy trên xác suất ST-GNN (`p_class2_stgnn.csv`) (đã merge PR #21).
 - [ ] **4. Toàn văn Báo cáo đồ án và đồng bộ GitHub (`[H1]`, `[H2]` & Cả nhóm):**
   - [ ] Toàn bộ PR Tuần 7 được merge lên `main`, tất cả unit tests pass (`pytest`).
   - [ ] Hoàn thành bản thảo đầy đủ `05_report_slides/Báo cáo Đồ án CS315.docx` (40 - 50 trang) và `05_report_slides/Báo cáo Tuần 7.docx`.
