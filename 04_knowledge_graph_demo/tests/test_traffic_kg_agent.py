@@ -279,6 +279,43 @@ class TestTrafficKGAgent(unittest.TestCase):
             self.assertEqual(res_err["tool_calls"][0]["arguments"]["origin"], "HX_03")
             self.assertIn("không có", res_err["answer"])
 
+    def test_agent_stgnn_four_demo_scenarios(self) -> None:
+        repo_root = Path(__file__).resolve().parents[2]
+        stgnn_csv = repo_root / "03_models_evaluation" / "results" / "p_class2_stgnn.csv"
+        multi_rain_csv = repo_root / "01_data_sample" / "mock_hang_xanh_multi_rain.csv"
+        if not stgnn_csv.exists() or not multi_rain_csv.exists():
+            self.skipTest("p_class2_stgnn.csv hoặc mock_hang_xanh_multi_rain.csv chưa có trên máy")
+
+        stgnn_agent = TrafficKGAgent(proba_csv=stgnn_csv, weather_csv=multi_rain_csv, mode="mock")
+
+        # 1) Troi tanh rao: giu nguyen duong ngan nhat
+        r1 = stgnn_agent.ask("Đi từ HX_05 đến HX_04 lúc 2026-11-08 18:45:00 trời tạnh ráo thì đi đường nào?")
+        out1 = r1["tool_calls"][0]["output"]
+        self.assertEqual(out1["optimal_route"]["nodes"], out1["baseline_shortest_route"]["nodes"])
+        self.assertEqual(out1["optimal_route"]["nodes"], ["HX_05", "HX_01", "HX_04"])
+
+        # 2) Mua lon 50 mm/h theo ST-GNN: ne nut ket nang HX_01 qua Cau vuot HX_02
+        r2 = stgnn_agent.ask("Mưa lớn lúc 2026-11-12 07:45:00, đi từ HX_03 đến HX_15 (t+15 phút) nên đi đường nào?")
+        out2 = r2["tool_calls"][0]["output"]
+        self.assertNotIn("HX_01", out2["optimal_route"]["nodes"])
+        self.assertIn("HX_02", out2["optimal_route"]["nodes"])
+        self.assertEqual(out2["avoided_congested_nodes"], ["HX_01 (Điện Biên Phủ)"])
+
+        # 3) Gia dinh mua 42 mm/h + trieu 1.55 m: ne doan ngap Dinh Bo Linh E_13
+        r3 = stgnn_agent.ask(
+            "Giả định mưa cực lớn 42 mm/h và triều cường 1.55 m lúc 2026-11-08 18:45:00, "
+            "đi từ HX_06 đến HX_16 nên đi đường nào?"
+        )
+        out3 = r3["tool_calls"][0]["output"]
+        self.assertEqual(out3["optimal_route"]["nodes"], ["HX_06", "HX_04", "HX_01", "HX_03", "HX_16"])
+        self.assertTrue(any("E_13" in item for item in out3["avoided_flood_zones"]))
+
+        # 4) Tra cuu ngu canh nut giao: phan biet HX_01 (khong ngap) vs HX_04 (ngap Dinh Bo Linh)
+        r4_1 = stgnn_agent.ask("Kiểm tra tình trạng nút HX_01 lúc 2026-11-12 07:45:00 giúp tôi.")
+        r4_4 = stgnn_agent.ask("Kiểm tra tình trạng nút HX_04 lúc 2026-11-12 07:45:00 giúp tôi.")
+        self.assertEqual(r4_1["tool_calls"][0]["output"]["active_flood_warnings"], [])
+        self.assertTrue(len(r4_4["tool_calls"][0]["output"]["active_flood_warnings"]) >= 1)
+
 
 if __name__ == "__main__":
     unittest.main()

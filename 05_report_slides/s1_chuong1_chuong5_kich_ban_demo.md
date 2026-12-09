@@ -142,6 +142,30 @@ Kịch bản dưới đây dùng trực tiếp cho **Cảnh 3 (1:45 - 2:35)** tr
 | **3** | **Mưa cực lớn + triều cường (Né đoạn ngập Đinh Bộ Lĩnh `E_13`)** | *"Lúc 2026-11-06 23:45:00 giả sử có mưa 42 mm/h kết hợp triều cường 1.55 m, từ Bạch Đằng (HX_06) đi Điện Biên Phủ (HX_16) có lộ trình nào né ngập Đinh Bộ Lĩnh không?"* | `get_route_recommendation` (`origin=HX_06`, `destination=HX_16`, `rain_mm_h=42.0`, `tide_level_m=1.55`, `target_time=2026-11-06 23:45:00`) | Chuyển từ đường ngắn nhất tĩnh `HX_06 -> HX_04 -> HX_03 -> HX_16` (`1020.1 m`, xuyên ngập `E_13`) sang `HX_06 -> HX_04 -> HX_01 -> HX_03 -> HX_16` (`1415.8 m`, `+395.7 m`), né hoàn toàn đoạn ngập Đinh Bộ Lĩnh (`E_13`). | Cho thấy AI Agent hiểu câu hỏi giả định (*what-if*), ghi đè tham số mưa/triều và giải thích rõ đánh đổi quãng đường để an toàn. |
 | **4** | **Tra cứu ngữ cảnh nút giao (Chống hallucination)** | *"Kiểm tra giúp tôi tình trạng kẹt xe và nguy cơ ngập tại nút Đinh Bộ Lĩnh - Bạch Đằng (HX_04) trong 15 phút tới."* | `inspect_intersection_status` (`node_code=HX_04`, `horizon=y_t15`) | Trả về chính xác mốc `2026-11-07 04:45:00`, mưa `36.0 mm/h`, triều `1.26 m`, mức ùn tắc **Kẹt xe nghiêm trọng** ($P(y=2) = 99.99\%$), cảnh báo **Điểm ngập Đinh Bộ Lĩnh**, kèm `3` nhánh đường ra (`E_12`, `E_13`, `E_14`). | Chứng minh mọi con số đều truy xuất tất định từ Traffic KG + file CSV dự báo, **LLM không tự bịa số liệu**. |
 
+---
+
+## PHẦN 4. CẬP NHẬT `[S2]` VỚI XÁC SUẤT ST-GNN (BẢNG 5.3, SLIDE 26 & GIỚI HẠN AI AGENT)
+
+- **Ngày kiểm chứng:** `09/12/2026` (trên nhánh `feat/week7-son-s2-stgnn-agent`, tạo từ `main` commit `403bee0`).
+- **Nguồn đầu vào đã chốt:**
+  - Xác suất dự báo ST-GNN: `03_models_evaluation/results/p_class2_stgnn.csv` (99.900 dòng, 3 chân trời `y_t15`/`y_t30`/`y_t60`, 5-fold chronological CV trên bộ dữ liệu mô phỏng đa mức mưa Hàng Xanh).
+  - Mực triều Phú An đồng bộ theo mốc quan sát: `01_data_sample/mock_hang_xanh_multi_rain.csv`.
+  - Notebook đã chạy lại toàn bộ 8 cell code (chế độ `mock` offline): `04_knowledge_graph_demo/03_Traffic_KG_Agent_Demo.ipynb`.
+  - Kiểm thử tự động: `python -m pytest 04_knowledge_graph_demo/tests -v` đạt **`19/19 passed`** (`0.60s`, Python `3.12.10`), bổ sung bài test tích hợp `test_agent_stgnn_four_demo_scenarios`.
+
+### 4.1. Bảng 5.3 cập nhật cho Chương 5 (`Báo cáo Đồ án CS315.docx`) và Slide 26
+
+| Kịch bản (`03_Traffic_KG_Agent_Demo.ipynb`, `y_t15`) | Điều kiện môi trường (ST-GNN + `multi_rain`) | Lộ trình / Kết quả Agent (`p_class2_stgnn.csv`) | Nhận xét & Ý nghĩa kiểm chứng |
+| :--- | :--- | :--- | :--- |
+| **1. Trời tạnh ráo (`HX_05 -> HX_04`)** | Mưa `0.0 mm/h`, triều `0.07 m` (`2026-11-08 18:45:00`, 0 nút kẹt nặng) | Giữ nguyên `HX_05 -> HX_01 -> HX_04` (`791.3 m`, trọng số động `882.1`) | Không đổi tuyến vô lý khi đường thông thoáng |
+| **2. Mưa lớn theo ST-GNN (`HX_03 -> HX_15`)** | Mưa `50.0 mm/h`, triều `-0.37 m` (`2026-11-12 07:45:00`, `HX_01` $P=92.36\%$, `HX_02` $P=5.51\%$) | Đổi sang `HX_03 -> HX_02 -> HX_08 -> HX_07 -> HX_10 -> HX_15` (`1630.1 m`, trọng số động `4696.5`) | Né nút kẹt nặng `HX_01` qua Cầu vượt Hàng Xanh (`+39.9 m`) |
+| **3. Mưa cực lớn + triều (`HX_06 -> HX_16`)** | Ghi đè mưa `42.0 mm/h`, triều `1.55 m` trên nền `2026-11-08 18:45:00` | Đổi sang `HX_06 -> HX_04 -> HX_01 -> HX_03 -> HX_16` (`1415.8 m`, trọng số động `1964.9`) | Né đoạn ngập Đinh Bộ Lĩnh `E_13` (`+395.7 m`) |
+| **4. Tra cứu nút giao (`HX_01` vs `HX_04`)** | Mưa `50.0 mm/h`, triều `-0.37 m` (`2026-11-12 07:45:00`) | `HX_01`: kẹt nặng ($P=92.36\%$), không ngập; `HX_04`: kẹt nặng ($P=99.91\%$) + cảnh báo ngập Đinh Bộ Lĩnh | Phân biệt đúng cờ `flood_prone` giữa 2 nút |
+
+### 4.2. Ghi chú giới hạn và rủi ro LLM (bổ sung cuối Mục 5.4 & Slide 25)
+
+Dù toàn bộ khoảng cách hình học, xác suất $P(y=2)$ và cờ ngập `flood_prone` đều được truy xuất tất định từ Traffic Knowledge Graph 24 nút và tệp `p_class2_stgnn.csv`, nhóm không khẳng định AI Agent miễn nhiễm tuyệt đối với hiện tượng hallucination. Khi vận hành ở chế độ LLM thật (`mode="openai"`), tầng ngôn ngữ tự nhiên vẫn có rủi ro hiểu nhầm tham số đầu vào từ câu hỏi (như nhầm tên đường, mốc giờ hoặc mức mưa giả định) hoặc diễn đạt sai lệch/làm tròn khi tóm tắt JSON trả về từ công cụ. Vì vậy, hệ thống duy trì song song chế độ `mock` offline tất định và khuyến nghị đối chiếu trực tiếp JSON đầu ra công cụ khi kiểm chứng. Ngoài ra, kết quả kiểm chứng trên cụm Hàng Xanh dựa trên tập dữ liệu mô phỏng đa mức mưa (`5-fold chronological CV`), chưa phản ánh dữ liệu cảm biến lưu lượng thời gian thực ngoài thực địa.
+
 > **Lưu ý chuyển đổi `[S2]` khi nối sang `p_class2_stgnn.csv` (làm mới `Bảng 5.3` trong báo cáo Word):**
 > - Mốc đối chứng `2026-11-06 23:45:00` chỉ tồn tại trong `p_class2_lightgbm.csv`. Khi `[S2]` chuyển `03_Traffic_KG_Agent_Demo.ipynb` sang `03_models_evaluation/results/p_class2_stgnn.csv` (khớp `01_data_sample/mock_hang_xanh_multi_rain.csv` trong dải `2026-11-08 15:00:00` .. `2026-11-25 23:00:00`), cần đổi `target_time` ở **Câu 1** và **Câu 3** sang `2026-11-08 23:45:00` (đã kiểm chứng trên `TrafficKGAgent(mode="mock")`: mưa `0.0 mm/h`, `severe_node_count = 0`; Câu 1 giữ nguyên `HX_05 -> HX_01 -> HX_04` dài `791.3 m`, Câu 3 đổi sang tuyến né ngập `1415.8 m`).
 > - Với **Câu 2**, mốc cao điểm tự chọn mặc định của `p_class2_stgnn.csv` (`2026-11-16 17:00:00`, mưa `50.0 mm/h`) có tới `13` nút kẹt nặng bao gồm cả nhánh vòng, nên thuật toán giữ đường ngắn nhất qua `HX_01`. Do đó `[S2]` cần chỉ định một `target_time` trong `p_class2_stgnn.csv` nơi `HX_01` có $P(y=2)$ cao trong khi tuyến Cầu vượt `HX_02 -> HX_08 -> HX_07` còn thông thoáng.
