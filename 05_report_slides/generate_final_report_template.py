@@ -1984,19 +1984,27 @@ def build_report() -> docx.Document:
     doc.add_heading("5.4. Kết quả kiểm chứng 4 kịch bản demo", level=2)
     add_styled_table(
         doc,
-        caption="Bảng 5.3. Tổng hợp 4 kịch bản kiểm chứng trong 03_Traffic_KG_Agent_Demo.ipynb",
+        caption="Bảng 5.3. Tổng hợp 4 kịch bản kiểm chứng trong 03_Traffic_KG_Agent_Demo.ipynb (ST-GNN, y_t15)",
         rows_data=[
-            ("Kịch bản", "Điều kiện môi trường", "Lộ trình / Kết quả Agent", "Nhận xét"),
-            ("1. Trời tạnh ráo (HX_05 -> HX_04)", "Mưa 0.0 mm/h, triều 0.24m (23:45)", "Giữ nguyên HX_05 -> HX_01 -> HX_04 (791.3m)", "Không đổi tuyến khi đường thông thoáng"),
-            ("2. Mưa lớn theo ML (HX_03 -> HX_15)", "Mưa 36.0 mm/h, triều 1.26m (04:45), HX_01 P=99.99%", "Đổi sang HX_03 -> HX_02 -> HX_08 -> HX_07 -> HX_10 -> HX_15 (1630.1m)", "Né nút kẹt nặng HX_01 qua Cầu vượt (+39.9m)"),
-            ("3. Mưa cực lớn + triều (HX_06 -> HX_16)", "Ghi đè mưa 42.0 mm/h, triều 1.55m", "Đổi sang HX_06 -> HX_04 -> HX_01 -> HX_03 -> HX_16 (1415.8m)", "Né đoạn ngập Đinh Bộ Lĩnh E_13 (+395.7m)"),
-            ("4. Tra cứu nút giao (HX_01, HX_04)", "Mưa 36.0 mm/h, triều 1.26m (04:45)", "HX_01: kẹt nặng, không ngập; HX_04: kẹt nặng + cảnh báo ngập ĐBL", "Phân biệt đúng cờ flood_prone giữa 2 nút"),
+            ("Kịch bản", "Điều kiện môi trường", "Lộ trình / Kết quả Agent (p_class2_stgnn.csv)", "Nhận xét"),
+            ("1. Trời tạnh ráo (HX_05 -> HX_04)", "Mưa 0.0 mm/h, triều 0.07m (2026-11-08 18:45)", "Giữ nguyên HX_05 -> HX_01 -> HX_04 (791.3m, w=882.1)", "Không đổi tuyến khi đường thông thoáng"),
+            ("2. Mưa lớn theo ST-GNN (HX_03 -> HX_15)", "Mưa 50.0 mm/h, triều -0.37m (2026-11-12 07:45), HX_01 P=92.36%, HX_02 P=5.51%", "Đổi sang HX_03 -> HX_02 -> HX_08 -> HX_07 -> HX_10 -> HX_15 (1630.1m, w=4696.5)", "Né nút kẹt nặng HX_01 qua Cầu vượt (+39.9m)"),
+            ("3. Mưa cực lớn + triều (HX_06 -> HX_16)", "Ghi đè mưa 42.0 mm/h, triều 1.55m (nền 2026-11-08 18:45)", "Đổi sang HX_06 -> HX_04 -> HX_01 -> HX_03 -> HX_16 (1415.8m, w=1964.9)", "Né đoạn ngập Đinh Bộ Lĩnh E_13 (+395.7m)"),
+            ("4. Tra cứu nút giao (HX_01, HX_04)", "Mưa 50.0 mm/h, triều -0.37m (2026-11-12 07:45)", "HX_01: kẹt nặng (P=92.36%), không ngập; HX_04: kẹt nặng (P=99.91%) + cảnh báo ngập ĐBL", "Phân biệt đúng cờ flood_prone giữa 2 nút"),
         ],
         col_widths_cm=[3.5, 3.6, 4.4, 3.8],
         left_cols={0, 1, 2, 3},
         font_size=10.0,
     )
-    add_todo(doc, "Sơn ([S2])", "Cập nhật Bảng 5.3 sau khi chuyển proba_csv sang p_class2_stgnn.csv và chèn ảnh chụp kết quả notebook + kết quả 18/18 unit test của phân hệ KG/Agent.")
+    add_p(
+        doc,
+        "Kiểm chứng tái lập ngày 09/12/2026 trên p_class2_stgnn.csv (đồng bộ mực triều từ mock_hang_xanh_multi_rain.csv) "
+        "cho thấy toàn bộ 8 cell trong 03_Traffic_KG_Agent_Demo.ipynb và 19/19 bài kiểm thử tự động trong "
+        "04_knowledge_graph_demo/tests đều đạt. Tuy nhiên, nhóm lưu ý hai giới hạn: (i) dữ liệu Hàng Xanh là bộ mô phỏng "
+        "đa mức mưa theo 5-fold chronological CV; và (ii) dù số liệu định tuyến được truy xuất tất định từ Traffic KG và "
+        "CSV, chế độ LLM thật vẫn có rủi ro hiểu nhầm tham số đầu vào hoặc diễn đạt lệch khi tóm tắt JSON, nên cần giữ "
+        "cơ chế đối chiếu JSON và chế độ mock offline dự phòng.",
+    )
 
     # =========================================================================
     # CHƯƠNG 6
