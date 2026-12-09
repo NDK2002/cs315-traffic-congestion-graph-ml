@@ -1499,7 +1499,7 @@ def build_report() -> docx.Document:
         doc,
         "Các ablation cùng tập kiểm tra cho thấy: thêm thông điệp đồ thị vào mô hình Local TCN tăng F1 0,9/0,8/1,3 "
         "điểm; thêm loss dự báo tốc độ gần như không đổi (-0,2/0,0/-0,1 điểm); thêm ngữ cảnh ngày/tuần tăng "
-        "0,2/0,6/1,9 điểm, nhiều nhất ở t+60'. Mô hình vẫn chưa đạt hai mục tiêu Recall/F1. Đây là kết quả một "
+        "0,2/0,6/1,8 điểm, nhiều nhất ở t+60'. Mô hình vẫn chưa đạt hai mục tiêu Recall/F1. Đây là kết quả một "
         "seed trên một giai đoạn kiểm tra và không được so trực tiếp với nhánh 32 cảm biến để nhận phần cải thiện.",
     )
 
