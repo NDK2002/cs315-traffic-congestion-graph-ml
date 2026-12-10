@@ -3,13 +3,23 @@
 - Học phần: `CS315.G12.LT.TTNT` (Máy học nâng cao), Nhóm 14.
 - Mốc bảo vệ dự kiến theo tài liệu nhóm: **15/12/2026**; cần xác nhận giờ, hình thức nộp và yêu cầu thực tế với giảng viên.
 - Tài liệu nền: [Kế hoạch Tuần 7](<./Kế hoạch thực hiện Tuần 7.md>), [hướng dẫn viết báo cáo](<./05_report_slides/Hướng dẫn viết báo cáo.md>), [dàn ý slide và video](<./05_report_slides/Dàn ý slide bảo vệ Tuần 8.md>) và [README mô hình](./03_models_evaluation/README.md).
-- **Trạng thái kế hoạch:** đề xuất lập ngày 06/12/2026, chờ nhóm thống nhất. Các hạn dưới đây là mốc nội bộ đề xuất, không khẳng định thành viên đã cam kết hoặc đầu việc đã hoàn thành.
+- **Trạng thái kế hoạch (cập nhật tối `10/12/2026`):** Đang triển khai Tuần 8 (ước tính **45%** khối lượng Tuần 8; Tuần 7 đạt **85%**). Các đầu việc `[K2]` (PR #22) và `[S2]` (PR #21) đã hoàn tất và ghép vào báo cáo/slide; hiện còn 2 đầu việc tồn từ Tuần 7 là `[T3]` (quá mốc dự phòng `09/12`) và `[D2]` (mốc dự phòng `10/12`). Các mốc chưa hoàn thành dưới đây vẫn là hạn nội bộ điều phối, không khẳng định đã xong khi chưa có minh chứng trên repo.
 
-## I. Điểm xuất phát và mục tiêu
+## I. Điểm xuất phát và mục tiêu (ảnh chụp `10/12/2026`)
 
-- Đã có dữ liệu, kết quả ST-GNN/Ensemble, bản thảo báo cáo, khung 28 slide, KG/Agent và test.
-- Chưa có minh chứng trong repo cho việc hoàn tất `[T3]` Chương 3, `[K2]` benchmark, `[D2]` SHAP/heatmap đa mức mưa và `[S2]` Agent với xác suất ST-GNN. Mục tiêu gốc là bàn giao trước 07/12 và ghép báo cáo 08/12.
-- **Mục tiêu Tuần 8:** hoàn thiện và rà soát báo cáo/PDF, 28 slide, video demo 3 phút, repo chạy lại được và phần trả lời phản biện; không điều chỉnh cách chia/ngưỡng theo tập test để làm đẹp kết quả.
+- **Đã hoàn tất và có minh chứng trên repo (`6991de7` + cập nhật `[H2]` `10/12/2026`):** dữ liệu `[T1]`, kết quả ST-GNN/Ensemble `[T2]` (`32` & `207` nút), Chương 1 (`[S1]`), Chương 2 đã chốt mục giảm 40% chiều (`[K1]`), Chương 4 phần Benchmark 3 nhánh (`[K2]`, PR #22) + nền XAI/GIS (`[D1]`), Chương 5 + AI Agent kiểm chứng trên `p_class2_stgnn.csv` (`[S2]`, PR #21), Tóm tắt/Abstract/Chương 6/Phụ lục (`[H2]`), `9` trích dẫn IEEE/DOI đã xác minh, **`18/28` slide hoàn thiện** (`Slide 1–10`, `17–18` kèm `benchmark_horizon_comparison.png`, `23–28`) và **`92/92` unit test pass** (`python -m pytest -q`).
+- **Phần còn tồn cần xử lý gấp (`11/12`):** chưa có minh chứng trên repo cho `[T3]` (Chương 3 — `5` `[TODO]`, Hình 3.1, Bảng 3.1, Slide `11–16`) và `[D2]` (chạy lại SHAP trên `mock_hang_xanh_multi_rain.csv` + bản đồ nhiệt với `p_class2_stgnn.csv` — `3` `[TODO]` Chương 4, Slide `19–22`).
+- **Mục tiêu Tuần 8 còn lại (`11–15/12`):** tiếp nhận `[T3]` & `[D2]`, xử lý dứt điểm `8` `[TODO]` cuối của báo cáo, cập nhật Mục lục Word & xuất PDF, hoàn thiện `10` slide còn lại, quay Video Demo 3 phút (4 cảnh), tổng duyệt cả 5 người (`13–14/12`) và xác nhận lịch/hình thức nộp với ThS. Đặng Việt Dũng; không điều chỉnh cách chia/ngưỡng theo tập test để làm đẹp kết quả.
+
+### Cập nhật tiến độ tổng thể Tuần 8 đến tối `10/12/2026`
+
+| Hạng mục Tuần 8 | Phụ trách chính | Trạng thái đến `10/12/2026` | Phần còn lại & mốc ưu tiên |
+| :--- | :--- | :--- | :--- |
+| **Báo cáo đồ án (`Báo cáo Đồ án CS315.docx`)** | Hôn (`[H2]`) + Trung (`[T3]`) + Duy (`[D2]`) | **~85%:** đã ghép Tóm tắt/Abstract, Ch.1, Ch.2, Ch.4 (`[K2]`+`[D1]`), Ch.5 (`[S1]`/`[S2]`), Ch.6, Phụ lục; rà 9 DOI & `XGBoost`. Còn **`8` `[TODO]`** (`5` của `[T3]`, `3` của `[D2]`). | Ghép `[T3]` + `[D2]` (`11/12`), xóa bảng phân công nội bộ, cập nhật Mục lục Word & kiểm tra PDF (`12/12`). |
+| **Slide bảo vệ (`Slide bảo vệ Đồ án CS315.pptx`)** | Cả 5 thành viên | **18/28 slide xong (~64%):** hoàn thiện Slide `1–10`, `17–18` (kèm `benchmark_horizon_comparison.png`), `23–28` (không còn `[TODO]`). | Hoàn thiện Slide `11–16` (`[T3]`, 6 slide) và Slide `19–22` (`[D2]`, 4 slide) trong `11–12/12`. |
+| **Video Demo 3 phút (4 cảnh)** | Sơn + Duy + Hôn | **0% (chưa quay):** đã xong Cảnh 1 (GIS), Cảnh 3 (`[S2]` Agent ST-GNN), Cảnh 4 (`92 passed`); đang chờ Cảnh 2 (bản đồ nhiệt ST-GNN từ `[D2]`). | Chạy thử chuỗi 4 cảnh & quay bản nháp (`11/12`), dựng bản hoàn chỉnh & dự phòng (`12/12`). |
+| **Kiểm thử & tái lập mã nguồn** | Hôn + Cả nhóm | **Xanh trên commit hiện tại:** `python -m pytest -q` đạt **`92 passed`** (`10/12/2026`). `03_Traffic_KG_Agent_Demo.ipynb` đã kiểm chứng lại trên `p_class2_stgnn.csv`. | Chạy lại `pytest` và đối chiếu 3 notebook trên commit khóa cuối sau khi merge `[T3]` & `[D2]` (`12–14/12`). |
+| **Tổng duyệt & xác nhận GVHD** | Hôn + Cả 5 thành viên | **Chưa thực hiện:** đã có kịch bản 4 câu hỏi phản biện và mẫu liên hệ GVHD. | Xác nhận lịch/hình thức nộp với ThS. Đặng Việt Dũng (`11/12`); tổng duyệt 5 người `22–25 phút` + `3 phút` video (`13–14/12`). |
 
 ## II. Phụ thuộc và nguyên tắc chốt kết quả
 
@@ -97,11 +107,11 @@ Các đầu việc và hạn dưới đây là **đề xuất**, không phải x
 
 ## V. Checklist nghiệm thu trước khi nộp
 
-- [ ] Báo cáo Word/PDF thống nhất số liệu đã duyệt; cập nhật mục lục, hình/bảng, trích dẫn và DOI; đọc trực quan bản PDF và kiểm tra mọi TODO.
-- [ ] Báo cáo trung thực hạn chế: Hàng Xanh mô phỏng; METR-LA không có mưa/triều; ST-GNN METR-LA chưa đồng thời đạt Recall `0,85` và F1 `0,80` ở ba horizon theo kết quả bàn giao.
-- [ ] Slide 11–12 phân biệt 32/207 cảm biến và CV/holdout; slide 17–26 khớp model, dataset và kết quả cuối. Không đưa XGBoost hoặc bất kỳ model nào vào bảng nếu không có kết quả cùng giao thức.
-- [ ] Video có 4 cảnh theo dàn ý: GIS, heatmap, Agent và minh chứng test; các cảnh dùng đầu vào đúng và không khẳng định tác dụng/độ chính xác ngoài phạm vi đã kiểm chứng.
-- [ ] Chạy lại test trên commit và môi trường chốt, ghi ngày, lệnh, số test và kết quả; chạy/kiểm tra ba notebook theo khả năng và báo rõ phần chưa kiểm chứng. Test đạt không đảm bảo hệ thống không lỗi.
+- [ ] Báo cáo Word/PDF thống nhất số liệu đã duyệt; cập nhật mục lục, hình/bảng, trích dẫn và DOI *(đã rà 9 DOI & điền Tóm tắt/Ch.6 ngày `08–10/12`; còn `8` `[TODO]` của `[T3]`/`[D2]`, cập nhật TOC và xuất PDF)*.
+- [x] Báo cáo và Slide 17–18, 27–28 đã nêu trung thực hạn chế: Hàng Xanh mô phỏng; METR-LA không có mưa/triều; ST-GNN METR-LA chưa đồng thời đạt Recall `0,85` và F1 `0,80` ở ba horizon; `XGBoost` chưa có lượt chạy cùng giao thức *(tiếp tục kiểm tra khớp sau khi ghép `[T3]` và `[D2]`)*.
+- [ ] Slide 11–12 phân biệt 32/207 cảm biến và CV/holdout (`[T3]`); slide 19–22 khớp model, dataset và kết quả cuối (`[D2]`) *(Slide 1–10, 17–18, 23–28 đã khớp và bỏ `XGBoost` khỏi bảng đối chứng)*.
+- [ ] Video có 4 cảnh theo dàn ý: GIS, heatmap ST-GNN, Agent và minh chứng test; các cảnh dùng đầu vào đúng và không khẳng định tác dụng/độ chính xác ngoài phạm vi đã kiểm chứng.
+- [ ] Chạy lại test trên commit và môi trường chốt cuối cùng, ghi ngày, lệnh, số test và kết quả *(mốc `10/12/2026` trên `6991de7` đạt `92 passed`)*; kiểm tra lại đủ ba notebook và báo rõ phần chưa kiểm chứng. Test đạt không đảm bảo hệ thống không lỗi.
 - [ ] Kiểm tra dữ liệu, checkpoint, tài liệu và lệnh tái lập; review thay đổi local trước khi commit; không đưa khóa API hoặc dữ liệu riêng tư lên repo.
 - [ ] Chuẩn bị câu trả lời về dữ liệu mô phỏng, chống rò rỉ, giới hạn METR-LA, PCA/SHAP và khả năng Agent diễn đạt sai.
 

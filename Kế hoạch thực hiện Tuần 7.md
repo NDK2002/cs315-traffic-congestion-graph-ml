@@ -10,26 +10,27 @@
   4. Viết và ghép hoàn chỉnh bản thảo toàn văn **Báo cáo đồ án** (`05_report_slides/Báo cáo Đồ án CS315.docx`, khoảng 40 - 50 trang) để Tuần 8 tập trung làm slide, quay video demo và tổng duyệt bảo vệ.
   5. Chốt toàn bộ mã nguồn sạch trên nhánh `main` GitHub (đủ unit test và chạy lại khớp trên cả 3 notebook).
 
-## Cập nhật tiến độ đến tối 06/12/2026
+## Cập nhật tiến độ đến tối 10/12/2026
 
-> Đây là ảnh chụp theo các sản phẩm đã có trong repo, không phải báo cáo kết thúc Tuần 7. Chưa thấy sản phẩm trong repo không có nghĩa thành viên chưa làm ở nơi khác. Các tỷ lệ trong bảng 04/12 bên dưới là số liệu lịch sử, không suy ra tỷ lệ hoàn thành toàn đồ án.
+> Ảnh chụp theo các sản phẩm có minh chứng trên nhánh `main` (commit [`6991de7`](https://github.com/mrkiss-it/cs315-traffic-congestion-graph-ml/commit/6991de72235c0002b7b8fcaced9776d040e1761f), đã merge PR `#15`, `#17–#22`) kèm bản cập nhật `[H2]` cục bộ ngày `10/12/2026` (Báo cáo đồ án, Báo cáo Tuần 7, Slide thuyết trình, biểu đồ benchmark). Các tỷ lệ trong Mục II (`04/12/2026`) là ảnh chụp lịch sử để đối chiếu.
 
-| Mã | Phụ trách | Trạng thái có minh chứng đến 06/12 | Việc tiếp theo và mốc theo kế hoạch |
+| Mã | Phụ trách | Trạng thái có minh chứng đến 10/12 | Việc tiếp theo và mốc theo kế hoạch |
 |---|---|---|---|
-| `[T1]` | Trung | Đã có METR-LA 32 cảm biến/84 ngày và Hàng Xanh đa mức mưa 40.160 dòng. | Duy trì nguồn dữ liệu và metadata bàn giao. |
-| `[T2]` | Trung | Có model, kết quả và xác suất ST-GNN trong repo. | Cùng nhóm chốt bộ metric, manifest và trọng số dùng cho báo cáo. |
-| `[H1]` | Hôn | Có khung báo cáo, hướng dẫn viết và khung 28 slide. | Duy trì bản sao tài liệu trước khi ghép. |
-| `[K1]` | Khang | Chương 2, từ điển đặc trưng và kết quả chọn lọc đã có; PCA và `selected_compact` là hai kết quả khác nhau. | Chốt cách trình bày mục tiêu giảm chiều với nhóm. |
-| `[D1]`, `[S1]` | Duy, Sơn | Đã có bản thảo XAI/GIS, KG/định tuyến và kịch bản demo nền. | Bàn giao nội dung cập nhật của `[D2]` và `[S2]` bên dưới. |
-| `[T3]` | Trung | Chưa thấy minh chứng hoàn tất Chương 3 trong bản báo cáo hiện có. | Hoàn thiện phương pháp, Hình 3.1 và cấu hình; hạn kế hoạch `07/12`. |
-| `[K2]` | Khang | Có CSV metric tổng hợp; chưa thấy `benchmark_comparison_table.csv` theo kế hoạch. | Hoàn thiện bảng và phân tích Chương 4 theo từng giao thức; hạn `07/12`. |
-| `[D2]` | Duy | SHAP và heatmap lưu sẵn chủ yếu dùng mock nền/LightGBM; chưa thấy minh chứng hoàn tất cập nhật. | Phân tích bộ đa mức mưa và tạo heatmap từ ST-GNN; bàn giao hình và giới hạn trước `07/12`. |
-| `[S2]` | Sơn | Có Agent và notebook nền; chưa thấy minh chứng hoàn tất notebook với xác suất ST-GNN. | Chạy notebook, kiểm tra kịch bản và cập nhật Bảng 5.3 trước `07/12`. |
-| `[H2]` | Hôn | Commit [`afb35e9`](https://github.com/mrkiss-it/cs315-traffic-congestion-graph-ml/commit/afb35e9d2a0bc5db21c58766b192f70984d6e179) đã cập nhật Tóm tắt/Chương 6. Đây là bản thảo; các TODO số liệu và nội dung thành viên còn giữ lại. | Nhận và ghép `[T3]`/`[K2]`/`[D2]`/`[S2]`, rà soát, chốt báo cáo/PDF và báo cáo tuần trước `08/12`. |
+| `[T1]` | Trung | **Hoàn thành (100%, PR #15):** có METR-LA 32 cảm biến/84 ngày (+ mở rộng 207 cảm biến) và Hàng Xanh đa mức mưa `40.160` dòng, đúng 6 nút ngập. | Duy trì nguồn dữ liệu và metadata bàn giao. |
+| `[T2]` | Trung | **Hoàn thành (100%, PR #15):** có model, checkpoint, `stgnn_vs_baseline_metrics.csv`, `p_class2_stgnn.csv` và kết quả mở rộng `fullgraph`/`rolling`. | Phối hợp `[T3]` đối chiếu cấu hình/siêu tham số đưa vào Chương 3 và Slide `11–16`. |
+| `[H1]` | Hôn | **Hoàn thành (100%):** khung báo cáo 6 chương chuẩn UIT, hướng dẫn viết, Hình 2.1 và khung 28 slide. | Duy trì bản sao lưu (`_backup_2026-12-10.local/`) trước mỗi lần ghép cuối. |
+| `[K1]` | Khang | **Hoàn thành (100%, PR #18, #20 + chốt `[H2]` 10/12):** Chương 2 (8 trang), Hình 2.2, `feature_dictionary.md`, Slide `6–10` và đã chốt mục giảm 40% chiều (`selected_compact` `15,6%` song song `PCA` `40,6%`). | Rà soát lần cuối trước tổng duyệt `13–14/12`. |
+| `[K2]` | Khang | **Hoàn thành (100%, PR #22 + `6991de7`):** `benchmark_comparison_table.csv` (3 nhánh tách giao thức), `Bảng 4.1–4.2`, Mục `4.2.1–4.2.7`, `benchmark_horizon_comparison.png` và đã cập nhật Slide `17–18`. | Phối hợp Duy kiểm tra chéo phần benchmark và câu hỏi phản biện Tuần 8. |
+| `[D1]` | Duy | **Hoàn thành (100%, PR #19):** bản thảo `d1_d2_chuong4_xai_gis.md`, mục `4.3.1–4.3.5`, `4.4.1–4.4.3`, `Bảng 4.3–4.5` (đã đánh số lại khớp `[K2]`). | Hoàn tất nốt phần cập nhật dữ liệu mới `[D2]` bên dưới. |
+| `[S1]` | Sơn | **Hoàn thành (100%, PR #17):** Chương 1 (`1.1`, `1.3.1–1.3.5`), Chương 5 (`5.2`, Thuật toán 5.1, `Bảng 5.2`, `Hình 5.1`), kịch bản demo 4 câu hỏi và Slide `23–24`. | Đã đồng bộ sửa trang `[3]` (`pp. 3379-3405`) và `vol. 623` `[4]` ở `6991de7`. |
+| `[S2]` | Sơn | **Hoàn thành (100%, PR #21 + `6991de7`):** `03_Traffic_KG_Agent_Demo.ipynb` chạy kiểm chứng trên `p_class2_stgnn.csv` + `mock_hang_xanh_multi_rain.csv`, cập nhật `Bảng 5.3` và Slide `25–26`. | Phối hợp Duy quay Video Demo 3 phút (Cảnh 3 & Cảnh 4) ngày `11–12/12`. |
+| `[T3]` | Trung | **Chưa bàn giao (quá mốc dự phòng `09/12`):** còn `5` thẻ `[TODO - Trung ([T3])]` ở Chương 3 (`3.1–3.5`, Hình 3.1, Bảng 3.1) và Slide `11–16`. | Bàn giao gấp bản thảo Chương 3 + Hình 3.1 + siêu tham số Slide `11–16` ngày `11/12` để ghép báo cáo. |
+| `[D2]` | Duy | **Chưa bàn giao (mốc dự phòng `10/12`):** còn `3` thẻ `[TODO - Duy ([D2])]` ở Chương 4 (`4.3.6` ngưỡng mưa, `4.4.3` Hình 4.3 ST-GNN, `4.5` hạn chế) và Slide `19–22`. | Chạy `shap_analysis.py` trên `mock_hang_xanh_multi_rain.csv` và `build_propagation_heatmap.py --proba ...p_class2_stgnn.csv`, bàn giao hình & Slide `19–22` ngày `11/12`. |
+| `[H2]` | Hôn | **Đạt ~80% (đã xong mọi phần đủ đầu vào):** đã merge PR `#15`, `#17–#22`; điền Tóm tắt/Abstract, Chương 6, Slide `17–18` & `27–28`; rà 9 trích dẫn IEEE/DOI và thống nhất `XGBoost`; cập nhật `Báo cáo Tuần 7.docx` (`10/12`). Còn `8` thẻ `[TODO]` chờ `[T3]` & `[D2]`. | Nhận và ghép `[T3]`/`[D2]`, xóa `8` `[TODO]` cuối, cập nhật Mục lục Word, xuất PDF (`12/12`) và điều phối tổng duyệt (`13–14/12`). |
 
-**Repo:** kiểm tra GitHub lúc cập nhật: `main` ở commit `afb35e9`, không có PR đang mở, issue [#14](https://github.com/mrkiss-it/cs315-traffic-congestion-graph-ml/issues/14) còn mở. Chạy kiểm thử theo môi trường và commit được nhóm xác nhận trước khi chốt bàn giao.
+**Repo & kiểm thử (`10/12/2026`):** `main` tại commit `6991de7` (kèm bản cập nhật `[H2]` cục bộ ngày `10/12`); kiểm chứng trực tiếp `python -m pytest -q` đạt **`92 passed`** (tăng từ `87` ngày `04/12` và `88` ngày `08/12` nhờ bổ sung test cho `build_benchmark_table.py` và `[S2]` ST-GNN Agent).
 
-**Ưu tiên 07–08/12:** chốt nguồn metric và giao thức; hoàn tất bốn đầu việc còn chờ; sau đó ghép báo cáo, rà soát TODO, mục lục, trích dẫn và kiểm tra PDF. Lịch chuẩn bị bảo vệ đề xuất nằm ở [Kế hoạch thực hiện Tuần 8](<./Kế hoạch thực hiện Tuần 8.md>).
+**Ưu tiên `11–12/12`:** hoàn tất gấp 2 đầu việc tồn duy nhất (`[T3]` và `[D2]`), ghép dứt điểm `8` `[TODO]` cuối của Báo cáo đồ án, điền nốt `10` slide còn lại (`11–16`, `19–22`), quay Video Demo 3 phút và xuất bản PDF trước đợt tổng duyệt `13–14/12`. Chi tiết theo dõi tại [Kế hoạch thực hiện Tuần 8](<./Kế hoạch thực hiện Tuần 8.md>).
 
 ## I. Sơ đồ phụ thuộc đầu việc
 
@@ -44,11 +45,11 @@ flowchart TD
         S1["[S1] Sơn: Viết Chương 1 và Chương 5 (KG/Agent) + kịch bản demo - Đã xong (PR #17)"]
     end
 
-    subgraph STAGE2["Giai đoạn 2: Cập nhật Benchmark, SHAP, Heatmap và Agent theo ST-GNN (05/12 - 07/12)"]
-        K2["[K2] Khang: Bảng Benchmark METR-LA vs Hàng Xanh và viết kết quả Chương 4 (05/12 - 07/12)"]
-        D2["[D2] Duy: Chạy lại SHAP đa mức mưa và bản đồ nhiệt với p_class2_stgnn.csv (05/12 - 07/12)"]
-        S2["[S2] Sơn: Chạy lại 03_Traffic_KG_Agent_Demo.ipynb với p_class2_stgnn.csv (05/12 - 07/12)"]
-        T3["[T3] Trung: Viết Chương 3 báo cáo (Baseline ML và ST-GNN) (05/12 - 07/12)"]
+    subgraph STAGE2["Giai đoạn 2: Cập nhật Benchmark, SHAP, Heatmap và Agent theo ST-GNN (05/12 - 10/12)"]
+        K2["[K2] Khang: Bảng Benchmark METR-LA vs Hàng Xanh và viết kết quả Chương 4 - Đã xong (PR #22)"]
+        D2["[D2] Duy: Chạy lại SHAP đa mức mưa và bản đồ nhiệt với p_class2_stgnn.csv (Chờ bàn giao)"]
+        S2["[S2] Sơn: Chạy lại 03_Traffic_KG_Agent_Demo.ipynb với p_class2_stgnn.csv - Đã xong (PR #21)"]
+        T3["[T3] Trung: Viết Chương 3 báo cáo (Baseline ML và ST-GNN) (Chờ bàn giao)"]
     end
 
     subgraph STAGE3["Giai đoạn 3: Ghép toàn văn Báo cáo, kiểm thử và chốt Tuần 7 (07/12 - 08/12)"]
@@ -80,6 +81,8 @@ flowchart TD
     style K1 fill:#d4edda,stroke:#28a745,stroke-width:2px
     style D1 fill:#d4edda,stroke:#28a745,stroke-width:2px
     style S1 fill:#d4edda,stroke:#28a745,stroke-width:2px
+    style K2 fill:#d4edda,stroke:#28a745,stroke-width:2px
+    style S2 fill:#d4edda,stroke:#28a745,stroke-width:2px
 ```
 
 ## II. Bảng tiến độ lịch sử Tuần 7 (ảnh chụp `04/12/2026`)
@@ -122,8 +125,8 @@ flowchart TD
 
 | Mã CV & Hạn | Nội dung công việc | Đầu vào | Lưu ý kỹ thuật | Sản phẩm bàn giao |
 | :--- | :--- | :--- | :--- | :--- |
-| `[K1]`<br>02/12 - 05/12<br>(Đã merge PR #18, #20) | Viết Chương 2 báo cáo và chạy lại Feature Selection nếu `[T1]` cập nhật dữ liệu mới | Khung báo cáo `[H1]`, `01_Feature_Selection.ipynb`, dữ liệu mới `[T1]` | Kiểm tra lại $\chi^2 > 5.99$ và tỷ lệ giảm chiều khi có dữ liệu đa mức mưa; không bỏ biến mưa/triều. | Bản thảo Chương 2, Slide 6/9/10, `Hình 2.2` và `feature_dictionary.md`. |
-| `[K2]`<br>05/12 - 07/12 | Lập bảng đối chứng Benchmark 2 nhánh và viết phần phân tích thực nghiệm Chương 4 | `stgnn_vs_baseline_metrics.csv` (`[T2]`), `mock_cv_summary.csv` | So sánh `Recall` lớp 2, `F1` lớp 2, `Macro-F1`, `PR-AUC` và độ trễ suy luận giữa Baseline ML và ST-GNN trên cả `METR-LA` và Hàng Xanh; nêu rõ khác biệt giữa dữ liệu thật và dữ liệu mô phỏng. | `03_models_evaluation/results/benchmark_comparison_table.csv` và phần phân tích Benchmark trong Chương 4. |
+| `[K1]`<br>02/12 - 05/12<br>(Đã xong - PR #18, #20) | Viết Chương 2 báo cáo và chạy lại Feature Selection nếu `[T1]` cập nhật dữ liệu mới | Khung báo cáo `[H1]`, `01_Feature_Selection.ipynb`, dữ liệu mới `[T1]` | Đã xong 100%: Chương 2 (8 trang), `Hình 2.2`, `feature_dictionary.md`, Slide `6–10` và đã chốt cách diễn đạt mục giảm 40% chiều (`selected_compact` `15,6%` song song `PCA` `40,6%`). | Bản thảo Chương 2, Slide `6–10`, `Hình 2.2` và `feature_dictionary.md`. |
+| `[K2]`<br>05/12 - 09/12<br>(Đã xong - PR #22) | Lập bảng đối chứng Benchmark 2 nhánh và viết phần phân tích thực nghiệm Chương 4 | `stgnn_vs_baseline_metrics.csv` (`[T2]`), `fullgraph/test_metrics.csv` | Đã xong 100% (PR #22 + `6991de7`): tách riêng 3 nhánh giao thức (Hàng Xanh 5-fold CV, METR-LA 32 nút holdout, METR-LA 207 nút), `Bảng 4.1–4.2`, Mục `4.2.1–4.2.7`, `benchmark_horizon_comparison.png` và Slide `17–18`. | `03_models_evaluation/results/benchmark_comparison_table.csv`, `05_report_slides/k2_chuong4_benchmark.md` và phần Benchmark trong Chương 4. |
 
 ### 3. Vũ Văn Duy (`26410031`) - Cập nhật SHAP, Bản đồ nhiệt ST-GNN và Chương 4
 
@@ -137,7 +140,7 @@ flowchart TD
 | Mã CV & Hạn | Nội dung công việc | Đầu vào | Lưu ý kỹ thuật | Sản phẩm bàn giao |
 | :--- | :--- | :--- | :--- | :--- |
 | `[S1]`<br>02/12 - 05/12<br>(Đã xong - PR #17) | Viết Chương 1 (khảo sát tài liệu) và Chương 5 (Traffic KG & AI Agent); soạn kịch bản demo | Khung báo cáo `[H1]`, `literature_survey_notes.md`, `traffic_kg_schema.md`, `traffic_kg_agent.py` | Dùng đúng 4 bài báo có DOI ở `literature_survey_notes.md`; soạn sẵn 3-4 câu hỏi tiếng Việt tự nhiên (tên đường thật + kịch bản mưa ngập) cho video demo Tuần 8. | `05_report_slides/s1_chuong1_chuong5_kich_ban_demo.md`, `Hình 5.1`, Chương 1 & 5 trong `Báo cáo Đồ án CS315.docx`. |
-| `[S2]`<br>05/12 - 07/12 | Chạy lại `03_Traffic_KG_Agent_Demo.ipynb` với xác suất ST-GNN và cập nhật kết quả Chương 5 | `p_class2_stgnn.csv` (`[T2]`), `traffic_kg_agent.py` | Khởi tạo `TrafficKGAgent(proba_csv="03_models_evaluation/results/p_class2_stgnn.csv")`, chạy lại toàn bộ cell và chạy `pytest 04_knowledge_graph_demo/tests -v`. | Bản cập nhật `03_Traffic_KG_Agent_Demo.ipynb` và ảnh/bảng kết quả cho Chương 5. |
+| `[S2]`<br>05/12 - 09/12<br>(Đã xong - PR #21) | Chạy lại `03_Traffic_KG_Agent_Demo.ipynb` với xác suất ST-GNN và cập nhật kết quả Chương 5 | `p_class2_stgnn.csv` (`[T2]`), `mock_hang_xanh_multi_rain.csv`, `traffic_kg_agent.py` | Đã xong 100% (PR #21 + `6991de7`): chạy 4 kịch bản với `p_class2_stgnn.csv` và đồng bộ triều từ `mock_hang_xanh_multi_rain.csv`, cập nhật `Bảng 5.3`, Slide `25–26` và test pass. | Bản cập nhật `03_Traffic_KG_Agent_Demo.ipynb`, `Bảng 5.3` Chương 5 và Slide `25–26`. |
 
 ### 5. Trần Hoàng Hôn (`26410046`) - Khung Báo cáo, điều phối và chốt Tuần 7
 
@@ -157,7 +160,7 @@ flowchart TD
   - [ ] Biểu đồ SHAP Dependence Plot chỉ rõ phản ứng theo nhiều mức mưa trên dữ liệu mới.
   - [ ] Bản đồ nhiệt `Folium` (`hang_xanh_traffic_propagation_heatmap.html`) cập nhật theo xác suất ST-GNN (`p_class2_stgnn.csv`).
   - [x] `03_Traffic_KG_Agent_Demo.ipynb` chạy trên xác suất ST-GNN (`p_class2_stgnn.csv`) (đã merge PR #21).
-- [ ] **4. Toàn văn Báo cáo đồ án và đồng bộ GitHub (`[H1]`, `[H2]` & Cả nhóm):**
-  - [ ] Toàn bộ PR Tuần 7 được merge lên `main`, tất cả unit tests pass (`pytest`).
-  - [ ] Hoàn thành bản thảo đầy đủ `05_report_slides/Báo cáo Đồ án CS315.docx` (40 - 50 trang) và `05_report_slides/Báo cáo Tuần 7.docx`.
-  - [ ] Chốt dàn ý slide (25 - 30 slide) và kịch bản quay demo để triển khai ngay ngày đầu Tuần 8 (`09/12/2026`).
+- [ ] **4. Toàn văn Báo cáo đồ án và đồng bộ GitHub (`[H1]`, `[H2]` & Cả nhóm — đạt 85% đến `10/12/2026`):**
+  - [ ] Toàn bộ PR Tuần 7 được merge lên `main`, tất cả unit tests pass (`pytest` hiện đạt `92 passed` sau PR `#15`, `#17–#22`; còn chờ PR `[T3]` và `[D2]`).
+  - [ ] Hoàn thành bản thảo đầy đủ `05_report_slides/Báo cáo Đồ án CS315.docx` (đã ghép Tóm tắt/Abstract, Ch.1, Ch.2, Ch.4 `[K2]`+`[D1]`, Ch.5 `[S1]`/`[S2]`, Ch.6, Phụ lục; còn `8` `[TODO]` cho `[T3]` và `[D2]`) và cập nhật cuối `05_report_slides/Báo cáo Tuần 7.docx` (đã có ảnh chụp `10/12/2026`).
+  - [x] Chốt dàn ý slide (`05_report_slides/Dàn ý slide bảo vệ Tuần 8.md`, 28 slide), kịch bản quay demo 4 cảnh và hoàn thiện `18/28` slide trong `Slide bảo vệ Đồ án CS315.pptx`.

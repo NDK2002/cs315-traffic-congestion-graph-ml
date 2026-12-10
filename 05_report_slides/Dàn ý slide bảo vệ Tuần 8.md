@@ -140,9 +140,9 @@ Lời dẫn chi tiết đã được nhúng trực tiếp vào phần **Speaker 
 
 ---
 
-## VI. Checklist tổng duyệt & ghép hồ sơ (`[H2]` — `07/12 - 15/12/2026`)
+## VI. Checklist tổng duyệt & ghép hồ sơ (`[H2]` — cập nhật `10/12/2026`)
 
-- [ ] **07–10/12 (mốc dự phòng Tuần 8):** Hoàn thành Giai đoạn 2 (`[T3]`, `[K2]` hạn đề xuất `09/12`; `[D2]`, `[S2]` hạn đề xuất `10/12`) nối tiếp Giai đoạn 1 (`PR #15–#20` đã merge). *Kiểm chứng ngày `08/12/2026` trên commit `5d3da15`: `python -m pytest -q` đạt `88 passed in 60.88s` (`Python 3.10.11`).*
-- [ ] **08–12/12:** Ghép toàn văn `Báo cáo Đồ án CS315.docx` (bản ghép `09/12`, khóa PDF `12/12`; sao lưu trước khi ghép, không chạy đè script dựng khung; cập nhật TOC trong Word, xóa bảng phân công nội bộ và rà 13 thẻ `[TODO]`) và chốt `Báo cáo Tuần 7.docx`.
-- [ ] **09/12 - 12/12:** Hoàn thiện toàn bộ 28 slide trong `Slide bảo vệ Đồ án CS315.pptx` (gỡ bỏ banner `[TODO]`) và quay/dựng Video Demo 3 phút đủ 4 cảnh.
-- [ ] **13/12 - 14/12:** Tổng duyệt chạy giờ cả 5 thành viên (`22 - 25 phút`), rà soát 4 câu hỏi phản biện và kiểm tra đường dẫn repo GitHub sạch trước ngày bảo vệ `15/12/2026`.
+- [ ] **07–11/12 (hoàn tất Giai đoạn 2):** Đã merge `[K2]` (`PR #22`) và `[S2]` (`PR #21`) nối tiếp Giai đoạn 1 (`PR #15`, `#17–#20`), rà soát và tích hợp tại commit `6991de7` + cập nhật `[H2]` ngày `10/12/2026`. Còn chờ `[T3]` (quá mốc dự phòng `09/12`) và `[D2]` (mốc dự phòng `10/12`). *Kiểm chứng ngày `10/12/2026`: `python -m pytest -q` đạt **`92 passed`**.*
+- [ ] **08–12/12 (ghép báo cáo & PDF):** Đã sao lưu (`_backup_2026-12-10.local/`), ghép Tóm tắt/Abstract, Ch.1, Ch.2 (chốt mục giảm 40% chiều), Ch.4 (`[K2]`+`[D1]`), Ch.5 (`[S1]`/`[S2]`), Ch.6, Phụ lục, rà 9 trích dẫn IEEE/DOI và `XGBoost`, cập nhật `Báo cáo Tuần 7.docx` (`10/12`). Còn xử lý `8` thẻ `[TODO]` cuối (`5` `[T3]` + `3` `[D2]`), xóa bảng phân công nội bộ, cập nhật Mục lục trong Word và xuất PDF (`12/12`).
+- [ ] **09/12 - 12/12 (28 slide & Video Demo):** Đã hoàn thiện **`18/28` slide** (`Slide 1–10`, `Slide 17–18` kèm `benchmark_horizon_comparison.png`, `Slide 23–28`) không còn `[TODO]`; còn `10` slide (`Slide 11–16` `[T3]`, `Slide 19–22` `[D2]`) và quay/dựng Video Demo 3 phút đủ 4 cảnh (Cảnh 2 chờ heatmap ST-GNN từ `[D2]`).
+- [ ] **13/12 - 14/12 (tổng duyệt & khóa hồ sơ):** Tổng duyệt chạy giờ cả 5 thành viên (`22 - 25 phút` + `3 phút` video), rà soát 4 câu hỏi phản biện, xác nhận yêu cầu nộp với ThS. Đặng Việt Dũng và kiểm tra đường dẫn repo GitHub sạch trước mốc bảo vệ dự kiến `15/12/2026`.
