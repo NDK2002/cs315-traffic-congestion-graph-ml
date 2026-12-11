@@ -1,5 +1,7 @@
 # Kế hoạch thực hiện đồ án Tuần 7 (02/12 - 08/12/2026)
 
+> **Cập nhật `[T3]` ngày `11/12/2026` (chờ review/merge):** Đã hoàn thiện và ghép Chương 3, Hình 3.1, Bảng 3.1; cập nhật Slide `11–16` và ghi chú trình bày. Bản riêng: `05_report_slides/T3_Chuong_3_Phuong_phap.docx`; nguồn/cấu hình: `05_report_slides/t3_thiet_lap_thuc_nghiem.json`; nhánh `feat/week8-trung-chapter3-slides`. Các trạng thái `0%`/chưa bàn giao trong ảnh chụp trước đó bên dưới được giữ để theo dõi lịch sử.
+
 - Học phần: `CS315.G12.LT.TTNT` (Máy học nâng cao), Nhóm 14
 - Thời gian: Thứ Tư `02/12/2026` đến Thứ Ba `08/12/2026` (Tuần áp chót trước bảo vệ `15/12/2026`)
 - Tài liệu tham chiếu: [Đề cương chi tiết Đồ án Máy học nâng cao.md](./Đề%20cương%20chi%20tiết%20Đồ%20án%20Máy%20học%20nâng%20cao.md) | [Kế hoạch thực hiện Tuần 6.md](./Kế%20hoạch%20thực%20hiện%20Tuần%206.md) | [Báo cáo Tuần 6.docx](./05_report_slides/Báo%20cáo%20Tuần%206.docx) | [Issue #13](https://github.com/mrkiss-it/cs315-traffic-congestion-graph-ml/issues/13)

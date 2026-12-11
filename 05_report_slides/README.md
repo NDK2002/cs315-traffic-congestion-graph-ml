@@ -1,5 +1,14 @@
 # 05_report_slides: Tài liệu khảo sát, báo cáo tuần và slide
 
+## Bàn giao [T3] của Phạm Thành Trung, ngày 11/12/2026
+
+- Đã ghép đầy đủ Chương 3 (`3.1–3.5`, 8 công thức Word Equation, Hình 3.1 và Bảng 3.1) vào `Báo cáo Đồ án CS315.docx`. Bản riêng để review: [T3_Chuong_3_Phuong_phap.docx](./T3_Chuong_3_Phuong_phap.docx).
+- Đã cập nhật Slide `11–16` trong `Slide bảo vệ Đồ án CS315.pptx`, có speaker notes tổng khoảng 5 phút. Phần trình bày phân biệt Hàng Xanh 5-fold CV, METR-LA 32 nút holdout, fullgraph 207 nút và rolling hồi cứu.
+- Cấu hình và nguồn: [t3_thiet_lap_thuc_nghiem.json](./t3_thiet_lap_thuc_nghiem.json) ghi thống kê ba lớp theo horizon, các điểm hoạt động đã đóng băng và SHA-256 của mã/manifest/metric sử dụng. Bảng cấu hình ghi đúng đầu vào `selected_compact` khả dụng, weighted CE và kiến trúc thực chạy; XGBoost và Focal Loss chưa được chạy trong benchmark này.
+- Hai ảnh 300 DPI: [Hình 3.1](./hinh_3_1_chia_du_lieu_purging.png) và [kiến trúc cho Slide 15](./t3_kien_truc_stgnn.png). Không thay dữ liệu, mô hình hoặc kết quả [T2].
+- Ghép lại **riêng T3**: `python 05_report_slides/update_t3_deliverables.py`. Script kiểm tra bảo toàn XML ngoài Chương 3 và ngoài Slide `11–16`, lưu bản sao trước khi ghép ở `.git/t3-review/`. Không dùng script dựng toàn bộ khung để ghi đè tài liệu đã biên tập.
+- Còn cần review/merge, cập nhật Mục lục Word và xuất PDF theo quy trình [H2]; luyện trình bày và tổng duyệt cùng nhóm. Các trạng thái ngày `10/12` bên dưới là ảnh chụp trước bàn giao T3 này.
+
 - Phụ trách: Hoàng Cao Sơn (`[S1]`), Trần Hoàng Hôn (`[H4]`, `[H5]`) và cả nhóm
 - Các file trong thư mục:
   - `literature_survey_notes.md` (`[S1]`): tổng hợp 4 bài báo liên quan giai đoạn 2022-2024 có tác giả, năm xuất bản và DOI, kèm bảng so sánh hạn chế hiện có
