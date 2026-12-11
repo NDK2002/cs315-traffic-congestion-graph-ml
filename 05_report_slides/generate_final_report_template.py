@@ -1309,48 +1309,9 @@ def build_report() -> docx.Document:
     # =========================================================================
     add_chapter(doc, "CHƯƠNG 3. PHƯƠNG PHÁP VÀ KIẾN TRÚC MÔ HÌNH DỰ BÁO")
 
-    doc.add_heading("3.1. Phát biểu bài toán dự báo lan truyền ùn tắc", level=2)
-    add_p(
-        doc,
-        "Cho đồ thị mạng đường có hướng G = (V, E) với ma trận kề A và chuỗi đặc trưng X trong cửa sổ quá khứ "
-        "tại các bước 15 phút. Bài toán đặt ra là dự báo phân phối xác suất 3 mức ùn tắc (đặc biệt xác suất "
-        "kẹt nặng P(y = 2)) tại từng nút v thuộc V ở ba mốc tương lai t + 15', t + 30' và t + 60'.",
-    )
-    add_todo(doc, "Trung ([T3])", "Trình bày công thức toán học đầy đủ của đầu vào, đầu ra và hàm mục tiêu (khoảng 1 trang).")
-
-    doc.add_heading("3.2. Chiến lược chia dữ liệu TimeSeriesSplit có khoảng đệm (Purging)", level=2)
-    add_p(
-        doc,
-        "Để tránh rò rỉ dữ liệu theo cả chiều không gian lẫn thời gian, dữ liệu được gom theo mốc timestamp duy "
-        "nhất trước khi chia 5-fold TimeSeriesSplit (không có cùng một thời điểm xuất hiện ở cả tập train và "
-        "validation). Giữa phần cuối tập train và đầu tập validation, nhóm bỏ khoảng đệm (gap) đúng bằng số bước "
-        "dự báo (1, 2 và 4 bước tương ứng với y_t15, y_t30 và y_t60) để nhãn cuối tập train không trùng vào vùng đánh giá.",
-    )
-    add_todo(doc, "Trung ([T3])", "Chèn Hình 3.1 minh họa 5-fold TimeSeriesSplit có purging và so sánh với K-Fold ngẫu nhiên.")
-
-    doc.add_heading("3.3. Xử lý mất cân bằng lớp và bộ chỉ số đánh giá", level=2)
-    add_todo(doc, "Trung ([T3])", "Mô tả tỷ lệ lớp 0/1/2 trên METR-LA và Hàng Xanh; giải thích cách dùng class_weight='balanced', Focal Loss, tinh chỉnh ngưỡng phân loại và ý nghĩa của Recall lớp 2, F1 lớp 2, Macro-F1, PR-AUC.")
-
-    doc.add_heading("3.4. Các mô hình cơ sở (Baseline ML)", level=2)
-    add_todo(doc, "Trung ([T3])", "Trình bày nguyên lý và cấu hình Random Forest, LightGBM [6] và XGBoost dùng làm Baseline trên cả 2 nhánh dữ liệu.")
-
-    doc.add_heading("3.5. Kiến trúc mô hình đồ thị không gian - thời gian (ST-GNN / GAT)", level=2)
-    add_todo(doc, "Trung ([T3])", "Trình bày kiến trúc ST-GNN / GAT kết hợp ma trận kề A và tensor X (T, N, F) từ selected_compact, quy trình huấn luyện trong 02_Model_Training.ipynb và điền Bảng 3.1 (bảng siêu tham số).")
-
-    add_styled_table(
-        doc,
-        caption="Bảng 3.1. Tổng hợp cấu hình và siêu tham số các mô hình thử nghiệm (cập nhật sau [T2])",
-        rows_data=[
-            ("Mô hình", "Đầu vào", "Xử lý mất cân bằng", "Siêu tham số chính"),
-            ("Random Forest", "selected (30 cột)", "class_weight='balanced'", "[Điền cấu hình cuối từ 02_Model_Training.ipynb]"),
-            ("LightGBM [6]", "selected (30 cột)", "class_weight='balanced'", "[Điền n_estimators, num_leaves, learning_rate...]"),
-            ("XGBoost", "selected (30 cột)", "sample_weight / scale", "[Điền max_depth, learning_rate, subsample...]"),
-            ("ST-GNN / GAT", "selected_compact (27 cột) + A", "Weighted CE / Focal Loss", "[Điền số layer, hidden_dim, lr, epochs, batch_size]"),
-        ],
-        col_widths_cm=[3.2, 3.6, 3.5, 5.0],
-        left_cols={0, 1, 2, 3},
-        font_size=10.5,
-    )
+    import sys
+    from t3_chuong3 import render_chapter
+    render_chapter(doc, sys.modules[__name__])
 
     # =========================================================================
     # CHƯƠNG 4

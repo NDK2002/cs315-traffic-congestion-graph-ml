@@ -1,0 +1,309 @@
+{
+  "source_commit": "5d60d762dcdbcad54cc58fd3704cbef49fb45d3d",
+  "note": "Không huấn luyện hoặc lựa chọn lại model/ngưỡng; thống kê mô tả trên CSV, weight chỉ tính trên fit.",
+  "class_distribution": [
+    {
+      "dataset": "hang_xanh",
+      "horizon": "y_t15",
+      "n_rows": 40160,
+      "n_observed": 40160,
+      "n_missing": 0,
+      "counts": {
+        "0": 34966,
+        "1": 3526,
+        "2": 1668
+      }
+    },
+    {
+      "dataset": "hang_xanh",
+      "horizon": "y_t30",
+      "n_rows": 40160,
+      "n_observed": 40160,
+      "n_missing": 0,
+      "counts": {
+        "0": 34966,
+        "1": 3526,
+        "2": 1668
+      }
+    },
+    {
+      "dataset": "hang_xanh",
+      "horizon": "y_t60",
+      "n_rows": 40160,
+      "n_observed": 40160,
+      "n_missing": 0,
+      "counts": {
+        "0": 34966,
+        "1": 3526,
+        "2": 1668
+      }
+    },
+    {
+      "dataset": "metr_la",
+      "horizon": "y_t15",
+      "n_rows": 257792,
+      "n_observed": 241654,
+      "n_missing": 16138,
+      "counts": {
+        "0": 189399,
+        "1": 40092,
+        "2": 12163
+      }
+    },
+    {
+      "dataset": "metr_la",
+      "horizon": "y_t30",
+      "n_rows": 257792,
+      "n_observed": 241654,
+      "n_missing": 16138,
+      "counts": {
+        "0": 189397,
+        "1": 40093,
+        "2": 12164
+      }
+    },
+    {
+      "dataset": "metr_la",
+      "horizon": "y_t60",
+      "n_rows": 257792,
+      "n_observed": 241654,
+      "n_missing": 16138,
+      "counts": {
+        "0": 189395,
+        "1": 40095,
+        "2": 12164
+      }
+    }
+  ],
+  "metr_la_operating_points": [
+    {
+      "horizon": "y_t15",
+      "model": "STGNN",
+      "threshold": 0.611017,
+      "threshold_policy": "both_targets",
+      "graph_weight": null,
+      "rf_share": null,
+      "validation_recall": 0.79062,
+      "validation_f1": 0.742917,
+      "validation_end": "2012-05-10 14:00:00",
+      "test_start": "2012-05-10 15:15:00"
+    },
+    {
+      "horizon": "y_t15",
+      "model": "STGNN_initial",
+      "threshold": 0.475,
+      "threshold_policy": "recall_first_legacy",
+      "graph_weight": null,
+      "rf_share": null,
+      "validation_recall": 0.858738,
+      "validation_f1": 0.707777,
+      "validation_end": "2012-05-10 14:00:00",
+      "test_start": "2012-05-10 15:15:00"
+    },
+    {
+      "horizon": "y_t15",
+      "model": "STGNN_initial_rethresholded",
+      "threshold": 0.665694,
+      "threshold_policy": "both_targets",
+      "graph_weight": null,
+      "rf_share": null,
+      "validation_recall": 0.778894,
+      "validation_f1": 0.733631,
+      "validation_end": "2012-05-10 14:00:00",
+      "test_start": "2012-05-10 15:15:00"
+    },
+    {
+      "horizon": "y_t15",
+      "model": "LightGBM",
+      "threshold": 0.653182,
+      "threshold_policy": "both_targets",
+      "graph_weight": null,
+      "rf_share": null,
+      "validation_recall": 0.786711,
+      "validation_f1": 0.738663,
+      "validation_end": "2012-05-10 14:00:00",
+      "test_start": "2012-05-10 15:15:00"
+    },
+    {
+      "horizon": "y_t15",
+      "model": "RandomForest",
+      "threshold": 0.512668,
+      "threshold_policy": "both_targets",
+      "graph_weight": null,
+      "rf_share": null,
+      "validation_recall": 0.789503,
+      "validation_f1": 0.733593,
+      "validation_end": "2012-05-10 14:00:00",
+      "test_start": "2012-05-10 15:15:00"
+    },
+    {
+      "horizon": "y_t15",
+      "model": "Ensemble",
+      "threshold": 0.600203,
+      "threshold_policy": "both_targets",
+      "graph_weight": 0.75,
+      "rf_share": 0.5,
+      "validation_recall": 0.795645,
+      "validation_f1": 0.749014,
+      "validation_end": "2012-05-10 14:00:00",
+      "test_start": "2012-05-10 15:15:00"
+    },
+    {
+      "horizon": "y_t30",
+      "model": "STGNN",
+      "threshold": 0.565166,
+      "threshold_policy": "both_targets",
+      "graph_weight": null,
+      "rf_share": null,
+      "validation_recall": 0.729202,
+      "validation_f1": 0.681806,
+      "validation_end": "2012-05-10 14:00:00",
+      "test_start": "2012-05-10 15:15:00"
+    },
+    {
+      "horizon": "y_t30",
+      "model": "STGNN_initial",
+      "threshold": 0.325,
+      "threshold_policy": "recall_first_legacy",
+      "graph_weight": null,
+      "rf_share": null,
+      "validation_recall": 0.850363,
+      "validation_f1": 0.528544,
+      "validation_end": "2012-05-10 14:00:00",
+      "test_start": "2012-05-10 15:15:00"
+    },
+    {
+      "horizon": "y_t30",
+      "model": "STGNN_initial_rethresholded",
+      "threshold": 0.65492,
+      "threshold_policy": "both_targets",
+      "graph_weight": null,
+      "rf_share": null,
+      "validation_recall": 0.713568,
+      "validation_f1": 0.66132,
+      "validation_end": "2012-05-10 14:00:00",
+      "test_start": "2012-05-10 15:15:00"
+    },
+    {
+      "horizon": "y_t30",
+      "model": "LightGBM",
+      "threshold": 0.670389,
+      "threshold_policy": "both_targets",
+      "graph_weight": null,
+      "rf_share": null,
+      "validation_recall": 0.709101,
+      "validation_f1": 0.666317,
+      "validation_end": "2012-05-10 14:00:00",
+      "test_start": "2012-05-10 15:15:00"
+    },
+    {
+      "horizon": "y_t30",
+      "model": "RandomForest",
+      "threshold": 0.533221,
+      "threshold_policy": "both_targets",
+      "graph_weight": null,
+      "rf_share": null,
+      "validation_recall": 0.711334,
+      "validation_f1": 0.67035,
+      "validation_end": "2012-05-10 14:00:00",
+      "test_start": "2012-05-10 15:15:00"
+    },
+    {
+      "horizon": "y_t30",
+      "model": "Ensemble",
+      "threshold": 0.571859,
+      "threshold_policy": "both_targets",
+      "graph_weight": 0.5,
+      "rf_share": 0.5,
+      "validation_recall": 0.731435,
+      "validation_f1": 0.686403,
+      "validation_end": "2012-05-10 14:00:00",
+      "test_start": "2012-05-10 15:15:00"
+    },
+    {
+      "horizon": "y_t60",
+      "model": "STGNN",
+      "threshold": 0.459631,
+      "threshold_policy": "both_targets",
+      "graph_weight": null,
+      "rf_share": null,
+      "validation_recall": 0.653825,
+      "validation_f1": 0.61085,
+      "validation_end": "2012-05-10 14:00:00",
+      "test_start": "2012-05-10 15:15:00"
+    },
+    {
+      "horizon": "y_t60",
+      "model": "STGNN_initial",
+      "threshold": 0.25,
+      "threshold_policy": "recall_first_legacy",
+      "graph_weight": null,
+      "rf_share": null,
+      "validation_recall": 0.857063,
+      "validation_f1": 0.428532,
+      "validation_end": "2012-05-10 14:00:00",
+      "test_start": "2012-05-10 15:15:00"
+    },
+    {
+      "horizon": "y_t60",
+      "model": "STGNN_initial_rethresholded",
+      "threshold": 0.680986,
+      "threshold_policy": "both_targets",
+      "graph_weight": null,
+      "rf_share": null,
+      "validation_recall": 0.625349,
+      "validation_f1": 0.584094,
+      "validation_end": "2012-05-10 14:00:00",
+      "test_start": "2012-05-10 15:15:00"
+    },
+    {
+      "horizon": "y_t60",
+      "model": "LightGBM",
+      "threshold": 0.670614,
+      "threshold_policy": "both_targets",
+      "graph_weight": null,
+      "rf_share": null,
+      "validation_recall": 0.623674,
+      "validation_f1": 0.58543,
+      "validation_end": "2012-05-10 14:00:00",
+      "test_start": "2012-05-10 15:15:00"
+    },
+    {
+      "horizon": "y_t60",
+      "model": "RandomForest",
+      "threshold": 0.541328,
+      "threshold_policy": "both_targets",
+      "graph_weight": null,
+      "rf_share": null,
+      "validation_recall": 0.629257,
+      "validation_f1": 0.588051,
+      "validation_end": "2012-05-10 14:00:00",
+      "test_start": "2012-05-10 15:15:00"
+    },
+    {
+      "horizon": "y_t60",
+      "model": "Ensemble",
+      "threshold": 0.509534,
+      "threshold_policy": "both_targets",
+      "graph_weight": 0.5,
+      "rf_share": 0.5,
+      "validation_recall": 0.661083,
+      "validation_f1": 0.61379,
+      "validation_end": "2012-05-10 14:00:00",
+      "test_start": "2012-05-10 15:15:00"
+    }
+  ],
+  "source_sha256": {
+    "03_models_evaluation/train_stgnn.py": "4fa2cb5c3775ccbacb63f4ce968694a5e3c35ad34a6509b21f5e7f16a970e85d",
+    "03_models_evaluation/tune_metr_la.py": "c844776ff4343b4f06d23c6b127f2ed3a411ff85e64b5d030e0ef313b9c2e425",
+    "03_models_evaluation/evaluate_metr_la.py": "e789216a43cbbcbd3f92f2ae8b35457ae3bd1c002fea0baa851964c0ce74e379",
+    "03_models_evaluation/results/stgnn_run_manifest.json": "e521d9a3c5ed88738b6ba617fa8a188adb12c78d357af013cb8a3b3011410b6e",
+    "03_models_evaluation/results/metr_la_selected_config.json": "92c12e41cf0f23cbad4b5dd9bbd0f42a848f615c895a81cc3b0cd3a5564cc2a7",
+    "03_models_evaluation/results/stgnn_split_audit.csv": "55b22b50d3db264dccaee3893bbf7ffa2aa69e238285a3b484949cffe277b9db",
+    "03_models_evaluation/results/metr_la_frozen_operating_points.csv": "3ce2d43661414db5ea04ead09630a0a1ade98b64cafb14c7405af5fb75ff122f",
+    "03_models_evaluation/results/stgnn_vs_baseline_metrics.csv": "f3c9cd6c8829244040e812db78b8080cc0672c221d52e557b8d9e65d49baf6ea",
+    "03_models_evaluation/results/fullgraph/protocol.json": "bf35a36445d69a6bbd832ebcdba3a86c1aa38956144940cebfc92dfe101ce6b3",
+    "03_models_evaluation/results/rolling/protocol.json": "3264e948cadc5fece3a60b6f9df2e0bbf8be104144bce44d0ce04daa47117bf8",
+    "02_feature_selection/results/selected_features.json": "a32d81f0eb97c67af6147110a04de8bae9f911f73e7113b6c915cad91ceab181"
+  }
+}
