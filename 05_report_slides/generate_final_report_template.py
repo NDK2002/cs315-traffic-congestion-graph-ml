@@ -197,6 +197,8 @@ def add_omml_equation(doc: docx.Document, eq_xml: str, eq_num: str) -> None:
 def enable_update_fields_on_open(doc: docx.Document) -> None:
     """Bật cờ tự cập nhật Mục lục (TOC) và số trang khi mở file bằng Microsoft Word."""
     settings = doc.settings.element
+    for existing in settings.findall(qn("w:updateFields")):
+        settings.remove(existing)
     update_fields = OxmlElement("w:updateFields")
     update_fields.set(qn("w:val"), "true")
     settings.append(update_fields)
@@ -634,7 +636,7 @@ def build_report() -> docx.Document:
         "Bảng 2.2. Năm nhóm đặc trưng thô dùng chung cho hai nhánh dữ liệu",
         "Bảng 2.3. Giá trị χ² trung bình 5 fold của các biến phân loại sau mã hóa (ngưỡng 5,99)",
         "Bảng 2.4. Kết quả chọn lọc đặc trưng và giảm chiều trên 5-fold TimeSeriesSplit",
-        "Bảng 3.1. Tổng hợp kiến trúc và siêu tham số các mô hình thử nghiệm",
+        "Bảng 3.1. Cấu hình thực chạy của hai benchmark chính [T2]",
         "Bảng 4.1. Kết quả lớp 2 (kẹt nặng) của Baseline ML và mô hình đồ thị trên ba nhánh đánh giá",
         "Bảng 4.2. Ma trận nhầm lẫn của LightGBM và Ensemble tại t+60' trên tập kiểm tra METR-LA 32 cảm biến",
         "Bảng 4.3. Tỷ trọng đóng góp trung bình |SHAP| theo nhóm biến cho lớp 2 (LightGBM)",
@@ -653,7 +655,7 @@ def build_report() -> docx.Document:
     for item in [
         "Hình 2.1. Đồ thị mạng đường có hướng cụm Ngã tư Hàng Xanh (20 nút, 38 cạnh, 6 nút và 5 cạnh dễ ngập)",
         "Hình 2.2. Xếp hạng đặc trưng theo Mutual Information (a) và phương sai tích lũy của nhánh PCA (b)",
-        "Hình 3.1. Sơ đồ chia TimeSeriesSplit có khoảng đệm (Purging) cho t+15', t+30', t+60'",
+        "Hình 3.1. Chia Hàng Xanh theo 5 fold thời gian có purging và benchmark METR-LA 32 cảm biến theo future holdout",
         "Hình 4.1. Biểu đồ SHAP Summary cho lớp 2 (LightGBM, t+15')",
         "Hình 4.2. Biểu đồ SHAP Force tại nút dễ ngập HX_04 lúc mưa lớn (t+15')",
         "Hình 4.3. Diễn biến xác suất kẹt nặng P(lớp 2) qua 6 mốc thời gian quanh cơn mưa lớn",
@@ -784,7 +786,7 @@ def build_report() -> docx.Document:
 
     doc.add_heading("1.2. Mục tiêu và phạm vi nghiên cứu", level=2)
     add_bullet(doc, "- Mục tiêu 1 (Đồ thị và dữ liệu): ", "Trích xuất mạng đường cụm Hàng Xanh từ OpenStreetMap (20 nút, 38 cạnh có hướng kèm cờ flood_prone) và kết hợp thời tiết Open-Meteo, lịch triều Phú An; đối chứng thuật toán trên tập cảm biến thật METR-LA.")
-    add_bullet(doc, "- Mục tiêu 2 (Chọn lọc đặc trưng): ", "Xây dựng pipeline lọc đặc trưng giữ tên biến gốc (VarianceThreshold, Chi2 > 5.99, loại đa cộng tuyến |r| >= 0.9 nhưng bảo toàn biến mưa/triều) tách riêng với nhánh PCA đối chứng.")
+    add_bullet(doc, "- Mục tiêu 2 (Chọn lọc đặc trưng): ", "Xây dựng pipeline lọc đặc trưng giữ tên biến gốc (VarianceThreshold, Chi2 > 5,99, loại đa cộng tuyến |r| >= 0,9 nhưng bảo toàn biến mưa/triều) tách riêng với nhánh PCA đối chứng.")
     add_bullet(doc, "- Mục tiêu 3 (Dự báo lan truyền): ", "Huấn luyện Baseline ML (Random Forest, LightGBM, XGBoost) và ST-GNN dự báo 3 mức ùn tắc sau 15, 30, 60 phút, hướng tới Recall >= 85% và F1-Score >= 80% cho lớp kẹt nặng.")
     add_bullet(doc, "- Mục tiêu 4 (Giải thích và cảnh báo lộ trình): ", "Định lượng đóng góp biến mưa/triều bằng SHAP TreeExplainer, dựng bản đồ nhiệt Folium và triển khai Traffic KG 24 nút gắn Dynamic Dijkstra cùng prototype AI Agent.")
 
@@ -2284,9 +2286,9 @@ def build_report() -> docx.Document:
             ("Thư mục / Tệp", "Nội dung chính và vai trò trong hệ thống"),
             ("01_data_sample/", "Đồ thị OSMnx (20 nút, 38 cạnh), Open-Meteo, lịch triều Phú An, METR-LA (prepare_metr_la*.py), mock_hang_xanh_multi_rain.csv (40.160 dòng), bản đồ GIS & bản đồ nhiệt Folium"),
             ("02_feature_selection/", "Từ điển đặc trưng (feature_dictionary.md), pipeline lọc chống rò rỉ (Variance/Pearson/Chi2/PCA), plot_feature_selection_figure.py và 01_Feature_Selection.ipynb"),
-            ("03_models_evaluation/", "TimeSeriesSplit có purging, Baseline ML / ST-GNN (train_stgnn.py, run_week7.py, fullgraph_metr_la.py), phân tích SHAP, xuất P(y=2) và bộ kiểm thử pytest"),
+            ("03_models_evaluation/", "TimeSeriesSplit có purging, Baseline ML / ST-GNN (train_stgnn.py, run_week7.py, fullgraph_metr_la.py, rolling_metr_la.py), build_benchmark_table.py, phân tích SHAP, xuất P(y=2) và bộ kiểm thử pytest"),
             ("04_knowledge_graph_demo/", "Traffic KG 24 nút (NetworkX), Dynamic Dijkstra, plot_dynamic_dijkstra_figure.py (Hình 5.1), AI Agent và 03_Traffic_KG_Agent_Demo.ipynb"),
-            ("05_report_slides/", "Ghi chú khảo sát [1]-[4], bản thảo d1_d2 / s1, Báo cáo tuần 4-7, Báo cáo đồ án Word, dàn ý & Slide bảo vệ Đồ án CS315.pptx"),
+            ("05_report_slides/", "Ghi chú khảo sát [1]-[4], bản thảo d1_d2 / k2 / s1 / T3_Chuong_3, Báo cáo tuần 4-7, Báo cáo đồ án Word, dàn ý & Slide bảo vệ Đồ án CS315.pptx"),
             ("pytest.ini, requirements*.txt", "Cấu hình pytest cho 4 phân hệ kiểm thử, requirements.txt (cơ bản) và requirements-stgnn.txt (bổ sung PyTorch cho ST-GNN)"),
         ],
         col_widths_cm=[4.8, 10.5],

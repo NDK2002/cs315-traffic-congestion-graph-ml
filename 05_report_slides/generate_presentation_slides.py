@@ -996,7 +996,7 @@ def build_slides() -> Presentation:
     # =========================================================================
 
     import sys
-    from update_t3_deliverables import render_slide
+    from t3_chuong3 import render_slide
     for number in range(11, 17):
         render_slide(new_blank_slide(prs), number, sys.modules[__name__])
 

@@ -19,18 +19,39 @@ FIG_SPLIT = ROOT / "hinh_3_1_chia_du_lieu_purging.png"
 FIG_ARCH = ROOT / "t3_kien_truc_stgnn.png"
 
 
+def fmt_int(value: int) -> str:
+    """Định dạng số nguyên theo chuẩn tiếng Việt (dấu chấm phân cách hàng nghìn)."""
+    return f"{int(value):,}".replace(",", ".")
+
+
+def fmt_pct(value: float, digits: int = 2) -> str:
+    """Định dạng phần trăm theo chuẩn tiếng Việt (dấu phẩy thập phân)."""
+    return f"{value:.{digits}f}%".replace(".", ",")
+
+
 def hyperparameters():
     """Một bảng cho hai giao thức chính; không trộn với fullgraph/rolling."""
     return [
         ("Mô hình / nhánh", "Đầu vào", "Cấu hình thực chạy"),
+        ("Persistence / cả hai", "speed_ratio tại t", "Giữ nguyên lớp hiện tại cho cả ba horizon; không fit"),
         ("RF / Hàng Xanh", "27 biến tại t", "120 cây; depth 14; leaf ≥ 3; balanced"),
         ("LightGBM / Hàng Xanh", "27 biến tại t", "180 cây; lr 0,05; 15 lá; child ≥ 30; balanced"),
-        ("ST-GNN / Hàng Xanh", "8 × 20 × 27; A", "hidden 32; GRU 1 lớp; batch 64; AdamW lr 0,003; wd 0,0001; ≤ 50 epoch; patience 8"),
+        ("ST-GNN / Hàng Xanh", "8 × 20 × 27; A", "Directed GraphConv + GRU 1 lớp (hidden 32); weighted CE (w_c); batch 64; AdamW lr 0,003; wd 0,0001; ≤ 50 epoch; patience 8"),
+        ("Ensemble / Hàng Xanh", "P_STGNN + P_LGBM", "Trộn xác suất α ∈ {0,25; 0,50; 0,75} chọn trên inner validation mỗi fold"),
         ("RF / METR-LA 32", "11 biến tại t", "160 cây; depth 16; leaf ≥ 3; balanced"),
         ("LightGBM / METR-LA 32", "11 biến tại t", "240 cây; lr 0,04; 15 lá; child ≥ 40; L2 = 1; balanced"),
-        ("ST-GNN / METR-LA 32", "24 × 32 × 11; A", "hidden 48; embedding nút 8; batch 64; AdamW lr 0,0015; wd 0,001; ≤ 70 epoch; patience 12"),
-        ("Persistence / cả hai", "speed_ratio tại t", "Giữ nguyên lớp hiện tại cho cả ba horizon; không fit"),
+        ("ST-GNN / METR-LA 32", "24 × 32 × 11; A", "ResidualSTGNN: residual (15') / masked attention (30', 60'); hidden 48; embedding nút 8; sqrt weighted CE (w′_c); batch 64; AdamW lr 0,0015; wd 0,001; ≤ 70 epoch; patience 12"),
+        ("Ensemble / METR-LA 32", "P_STGNN + cây (LGBM/RF)", "α ∈ {0,25; 0,50; 0,75}, β ∈ {0; 0,5; 1}; đóng băng α = 0,75 (15') và 0,50 (30'/60'), β = 0,50"),
     ]
+
+
+_CODE_PATTERN = re.compile(
+    r"[A-Za-z0-9_./-]+\.(?:py|csv|json|ipynb|md)\b"
+    r"|\b(?:STGNN_initial(?:_rethresholded)?|Diffusion_seq2seq|TCN_(?:base|dense_long))\b"
+    r"|\b[a-z][a-z0-9]{1,}(?:_[a-z0-9]+)+\b"
+    r"|\by_t(?:15|30|60)\b"
+    r"|\bp_class2\b"
+)
 
 
 def render_chapter(doc, api):
@@ -38,38 +59,54 @@ def render_chapter(doc, api):
     def p(text):
         segments = []
         offset = 0
-        for match in re.finditer(r"[A-Za-z0-9_./-]+\.(?:py|csv|json|ipynb)\b|\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b", text):
+        for match in _CODE_PATTERN.finditer(text):
             segments.extend([text[offset:match.start()], ("code", match.group())])
             offset = match.end()
         segments.append(text[offset:])
         return api.add_rich_p(doc, segments)
     h = lambda text: doc.add_heading(text, level=3)
-    def equation(text, number):
-        r = lambda value: api._mr(value, sz=22)
-        sub = lambda base, index: api._msub(r(base), r(index))
+    def equation(number):
+        r = lambda value, roman=False: api._mr(value, sz=22, roman=roman)
+        sub = lambda base, index: api._msub(base, index)
+        sub_t = lambda base, index: api._msub(r(base), r(index))
         frac = lambda numerator, denominator: (
             f"<m:f><m:num>{numerator}</m:num><m:den>{denominator}</m:den></m:f>")
+        rad = lambda inner: (
+            f'<m:rad><m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/><m:e>{inner}</m:e></m:rad>')
+        nary_sum = lambda limit, body: (
+            '<m:nary><m:naryPr><m:chr m:val="∑"/><m:limLoc m:val="subSup"/>'
+            f'<m:supHide m:val="1"/></m:naryPr><m:sub>{limit}</m:sub><m:sup/><m:e>{body}</m:e></m:nary>')
+        yi = sub_t("y", "i")
+        w_yi = sub(r("w"), yi)
+        p_iyi = sub(r("p"), r("i,") + yi)
         formulas = {
-            1: sub("X", "t") + r(" = [") + sub("x", "t−L+1") + r(", …, ") + sub("x", "t") + r("];    ")
-               + sub("p", "v,t,h") + r(" = softmax(") + sub("f", "θ,h") + r("(") + sub("X", "t") + r(", A))"),
-            2: sub("ℒ", "CE") + r(" = −") + frac(sub("Σ", "i∈Ω") + sub("w", "yᵢ") + r(" log ") + sub("p", "i,yᵢ"),
-                sub("Σ", "i∈Ω") + sub("w", "yᵢ")),
-            3: r("max(") + sub("t", "fit") + r(") + h < min(") + sub("t", "val") + r(");    max(")
-               + sub("t", "val") + r(") + h < min(") + sub("t", "test") + r(")"),
-            4: sub("w", "c") + r(" = ") + frac(sub("n", "fit"), r("3 ") + sub("n", "fit,c")) + r(";    ")
-               + sub("w′", "c") + r(" = ") + frac(r("√") + sub("w", "c"), sub("mean", "k") + r("(√") + sub("w", "k") + r(")")),
-            5: sub("ŷ", "i") + r(" = 2 khi ") + sub("p", "i,2") + r(" ≥ τ;    còn lại: ")
-               + sub("ŷ", "i") + r(" = ") + sub("argmax", "c∈{0,1}") + r(" ") + sub("p", "i,c"),
-            6: sub("p", "ens") + r(" = α ") + sub("p", "graph") + r(" + (1−α)[(1−β) ")
-               + sub("p", "LGBM") + r(" + β ") + sub("p", "RF") + r("]"),
-            7: sub("Recall", "2") + r(" = ") + frac(r("TP"), r("TP+FN")) + r(";    ")
-               + sub("Precision", "2") + r(" = ") + frac(r("TP"), r("TP+FP")) + r(";    ")
-               + sub("F1", "2") + r(" = ") + frac(r("2TP"), r("2TP+FP+FN")),
-            8: ("<m:eqArr><m:e>" + sub("A", "out") + r(" = ") + api._msup(sub("D", "out"), r("−1")) + r(" A;    ")
-                + sub("A", "in") + r(" = ") + api._msup(sub("D", "in"), r("−1")) + r(" ") + api._msup(r("A"), r("T"))
-                + "</m:e><m:e>" + sub("Z", "s") + r(" = ReLU([") + sub("X", "s") + r(" ∥ ")
-                + sub("A", "in") + sub("X", "s") + r(" ∥ ") + sub("A", "out") + sub("X", "s")
-                + r("] ") + sub("W", "g") + r(" + ") + sub("b", "g") + r(")") + "</m:e></m:eqArr>"),
+            1: sub_t("X", "t") + r(" = [") + sub_t("x", "t−L+1") + r(", …, ") + sub_t("x", "t") + r("];    ")
+               + sub_t("p", "v,t,h") + r(" = ") + r("softmax", roman=True) + r("(")
+               + sub(r("[") + sub_t("f", "θ,h") + r("(") + sub_t("X", "t") + r(", A)]"), r("v"))
+               + r(") ∈ ") + api._msup(r("[0, 1]"), r("3")),
+            2: sub_t("ℒ", "CE") + r(" = −") + frac(
+                nary_sum(r("i∈Ω"), w_yi + r(" ") + r("log", roman=True) + r(" ") + p_iyi),
+                nary_sum(r("i∈Ω"), w_yi)),
+            3: r("max", roman=True) + r("(") + sub_t("t", "fit") + r(") + h < ")
+               + r("min", roman=True) + r("(") + sub_t("t", "val") + r(");    ")
+               + r("max", roman=True) + r("(") + sub_t("t", "val") + r(") + h < ")
+               + r("min", roman=True) + r("(") + sub_t("t", "test") + r(")"),
+            4: sub_t("w", "c") + r(" = ") + frac(sub_t("n", "fit"), r("3 ") + sub_t("n", "fit,c")) + r(";    ")
+               + sub_t("w′", "c") + r(" = ") + frac(rad(sub_t("w", "c")),
+                 sub(r("mean", roman=True), r("k")) + r("(") + rad(sub_t("w", "k")) + r(")")),
+            5: sub_t("ŷ", "i") + r(" = 2 ") + r("khi", roman=True) + r(" ") + sub_t("p", "i,2")
+               + r(" ≥ τ;    ") + r("còn lại:", roman=True) + r(" ")
+               + sub_t("ŷ", "i") + r(" = ") + sub(r("argmax", roman=True), r("c∈{0,1}")) + r(" ") + sub_t("p", "i,c"),
+            6: sub_t("p", "ens") + r(" = α ") + sub_t("p", "graph") + r(" + (1−α)[(1−β) ")
+               + sub_t("p", "LGBM") + r(" + β ") + sub_t("p", "RF") + r("]"),
+            7: sub(r("Recall", roman=True), r("2")) + r(" = ") + frac(r("TP"), r("TP+FN")) + r(";    ")
+               + sub(r("Precision", roman=True), r("2")) + r(" = ") + frac(r("TP"), r("TP+FP")) + r(";    ")
+               + sub(r("F1", roman=True), r("2")) + r(" = ") + frac(r("2TP"), r("2TP+FP+FN")),
+            8: ("<m:eqArr><m:e>" + sub_t("A", "out") + r(" = ") + api._msup(sub_t("D", "out"), r("−1")) + r(" A;    ")
+                + sub_t("A", "in") + r(" = ") + api._msup(sub_t("D", "in"), r("−1")) + r(" ") + api._msup(r("A"), r("T"))
+                + "</m:e><m:e>" + sub_t("Z", "s") + r(" = ") + r("ReLU", roman=True) + r("([") + sub_t("X", "s") + r(" ∥ ")
+                + sub_t("A", "in") + sub_t("X", "s") + r(" ∥ ") + sub_t("A", "out") + sub_t("X", "s")
+                + r("] ") + sub_t("W", "g") + r(" + ") + sub_t("b", "g") + r(")") + "</m:e></m:eqArr>"),
         }
         api.add_omml_equation(doc, formulas[number], f"(3.{number})")
 
@@ -80,7 +117,7 @@ def render_chapter(doc, api):
       "của mọi nút sau h ∈ {1, 2, 4} bước, tương ứng 15, 30 và 60 phút. Đầu vào được tổ chức thành tensor "
       "X_t ∈ ℝ^(L×N×F); một batch có kích thước B×L×N×F. Ma trận kề và thứ tự nút phải đồng nhất với tensor. "
       "Hàng Xanh có N = 20; benchmark METR-LA chính có N = 32. Mở rộng N = 207 là thí nghiệm riêng.")
-    equation("X_t = [x_(t−L+1), …, x_t];    p_(v,t,h) = softmax(f_(θ,h)(X_t, A)) ∈ [0,1]³", 1)
+    equation(1)
     p("Nhãn được xác định từ tỷ số vận tốc r = speed_kmh/free_flow_kmh tại thời điểm đích t+h: "
       "lớp 0 khi r ≥ 0,6; lớp 1 khi 0,3 ≤ r < 0,6; lớp 2 khi r < 0,3. Ngưỡng gán nhãn này cố định "
       "trong mọi thí nghiệm. Trên METR-LA, tốc độ tham chiếu cố định 65 mph được đổi sang km/h. "
@@ -96,7 +133,7 @@ def render_chapter(doc, api):
       "volume giả để bù biến thiếu. Cùng một nhánh dữ liệu, cây và ST-GNN dùng cùng tập cột khả dụng của "
       "selected_compact để so sánh; cây đọc vector tại t đã có các biến trễ, còn ST-GNN đọc cả cửa sổ L mốc. "
       "Bộ selected 30 cột thuộc pipeline nền/SHAP và không phải đầu vào của benchmark [T2] này.")
-    equation("ℒ_CE = −Σ_(i∈Ω) w_(y_i) log p_(i,y_i) / Σ_(i∈Ω) w_(y_i)", 2)
+    equation(2)
     p("Ω gồm các nhãn đo được trong batch, trải trên các nút và mốc huấn luyện. Hàm CrossEntropyLoss có "
       "trọng số dùng biểu thức (3.2); nhãn −1 được bỏ qua. Ba horizon của benchmark chính được huấn luyện "
       "bằng ba mô hình riêng. Đầu ra đầy đủ có ba xác suất; P(y=2) được trích để tích hợp bản đồ và Agent. "
@@ -109,7 +146,7 @@ def render_chapter(doc, api):
       "trên dãy timestamp duy nhất, sau đó lấy đồng thời toàn bộ nút của một mốc. Chia ngẫu nhiên từng dòng "
       "có thể đưa các nút cùng thời điểm hoặc các nhãn tương lai chồng nhau vào cả train và test. Thí nghiệm "
       "này đo dự báo tương lai trên đồ thị cố định; không phải đánh giá khả năng tổng quát sang các nút hoặc thành phố chưa thấy.")
-    equation("max(t_fit) + h < min(t_val);    max(t_val) + h < min(t_test)", 3)
+    equation(3)
     p("Khoảng đệm gồm h = 1, 2 hoặc 4 timestamp bị bỏ giữa hai phần, theo từng horizon. Ví dụ, với h = 4, "
       "anchor huấn luyện cuối phải có thời điểm đích sớm hơn anchor validation đầu. Cửa sổ đầu vào của "
       "validation/test được phép sử dụng quan sát quá khứ trước ranh giới vì đó là thông tin sẵn có khi dự báo. "
@@ -153,22 +190,41 @@ def render_chapter(doc, api):
     for dataset in ("hang_xanh", "metr_la"):
         rows = [r for r in stats["class_distribution"] if r["dataset"] == dataset]
         label = "Hàng Xanh mô phỏng" if dataset == "hang_xanh" else "METR-LA 32 cảm biến"
-        descriptions = []
-        for row in rows:
+        if len({(tuple(r["counts"].items()), r["n_missing"], r["n_observed"]) for r in rows}) == 1:
+            row = rows[0]
             counts = row["counts"]
-            descriptions.append(f"{row['horizon']}: " + "; ".join(
-                f"lớp {c} = {counts[str(c)]:,} ({100*counts[str(c)]/row['n_observed']:.2f}%)" for c in range(3))
-                + f"; thiếu nhãn = {row['n_missing']:,}")
-        p(label + ": " + ". ".join(descriptions) + ". Đây là thống kê toàn bộ CSV khả dụng theo "
+            horizons_label = ", ".join(r["horizon"] for r in rows)
+            summary_txt = (
+                f"{label} (cả ba chân trời {horizons_label} có phân bố giống nhau): "
+                + "; ".join(
+                    f"lớp {c} = {fmt_int(counts[str(c)])} ({fmt_pct(100 * counts[str(c)] / row['n_observed'])})"
+                    for c in range(3)
+                )
+                + f"; thiếu nhãn = {fmt_int(row['n_missing'])}."
+            )
+        else:
+            descriptions = []
+            for row in rows:
+                counts = row["counts"]
+                descriptions.append(
+                    f"{row['horizon']}: "
+                    + "; ".join(
+                        f"lớp {c} = {fmt_int(counts[str(c)])} ({fmt_pct(100 * counts[str(c)] / row['n_observed'])})"
+                        for c in range(3)
+                    )
+                    + f"; thiếu nhãn = {fmt_int(row['n_missing'])}"
+                )
+            summary_txt = label + ": " + ". ".join(descriptions) + "."
+        p(summary_txt + " Đây là thống kê toàn bộ CSV khả dụng theo "
           "horizon để mô tả dữ liệu, không dùng tính trọng số học. Các trọng số được tính lại chỉ từ fit của từng fold/kỳ.")
-    equation("w_c = n_fit / (3 n_(fit,c));    w′_c = √w_c / mean_k(√w_k)", 4)
+    equation(4)
     p("Mô hình Hàng Xanh dùng weighted cross entropy với w_c trong (3.4). Mô hình METR-LA được chọn dùng "
       "căn bậc hai trọng số rồi chuẩn hóa trung bình, nhằm giảm mức phạt quá mạnh của lớp hiếm. Các baseline "
       "RF và LightGBM dùng class_weight='balanced'. Focal Loss là hướng thay thế có thể thử, không được "
       "sử dụng trong lượt kết quả đã bàn giao. Không nhân bản mẫu trước khi chia thời gian và không tính "
       "class weight từ validation/test. Trọng số lớp tăng mức quan tâm đến lớp 2 nhưng có thể làm tăng cảnh báo sai.")
     h("3.3.2. Chọn ngưỡng và kết hợp xác suất trên validation")
-    equation("ŷ_i = 2 nếu p_(i,2) ≥ τ;    nếu không: ŷ_i = argmax_(c∈{0,1}) p_(i,c)", 5)
+    equation(5)
     p("Ngưỡng τ là điểm hoạt động trên xác suất, khác với ngưỡng gán nhãn speed_ratio. Trên Hàng Xanh, "
       "lưới τ từ 0,10 đến 0,80, bước 0,025 được chọn trên inner validation: ưu tiên những điểm Recall ≥ 0,85 "
       "và lấy F1 lớn nhất trong nhóm đó; nếu không có điểm phù hợp thì lấy F1 lớn nhất. METR-LA dùng các "
@@ -180,9 +236,11 @@ def render_chapter(doc, api):
       "β ∈ {0; 0,5; 1}; phần còn lại của cây là LightGBM. Tiêu chí validation của ensemble METR-LA là "
       "min(Recall/0,85, F1/0,80), sau đó F1. Xác suất là đầu ra mô hình chưa hiệu chuẩn; không diễn giải "
       "P(y=2)=0,8 như tần suất xảy ra 80% đã được kiểm chứng ngoài thực địa.")
-    equation("p_ens = α p_graph + (1−α)[(1−β) p_LGBM + β p_RF]", 6)
+    equation(6)
+    p("(Ký hiệu α và β trong (3.6) chỉ dùng cục bộ cho trọng số tổ hợp xác suất của Chương 3, "
+      "phân biệt với hệ số phạt kẹt và phạt ngập của Dynamic Dijkstra ở Chương 5.)")
     h("3.3.3. Chỉ số và cách tổng hợp")
-    equation("Recall₂ = TP/(TP+FN);    Precision₂ = TP/(TP+FP);    F1₂ = 2TP/(2TP+FP+FN)", 7)
+    equation(7)
     p("Với lớp 2 là dương tính, Recall đo tỷ lệ kẹt nặng được phát hiện; Precision đo độ tin cậy của cảnh báo; "
       "F1 cân bằng hai mặt. Macro-F1 là trung bình F1 của ba lớp 0/1/2. Cột pr_auc_class2 được tính bằng "
       "sklearn.average_precision_score theo one-vs-rest, tức Average Precision (AP), không phải diện tích "
@@ -214,13 +272,13 @@ def render_chapter(doc, api):
       "[T2] hay Bảng 3.1 như một mô hình đã chạy ở lượt này. Tương tự, SHAP của LightGBM nền cần ghi "
       "đúng phiên bản dữ liệu và model; không được coi đó là giải thích trực tiếp mạng ST-GNN.")
 
-    doc.add_heading("3.5. Kiến trúc mô hình đồ thị không gian - thời gian (ST-GNN / GAT)", level=2)
+    doc.add_heading("3.5. Kiến trúc mô hình đồ thị không gian - thời gian (ST-GNN)", level=2)
     h("3.5.1. Graph convolution có hướng và GRU trên Hàng Xanh")
     p("Lớp STGNN trong train_stgnn.py chuẩn hóa riêng cạnh vào và cạnh ra. Đường chéo A được đặt bằng 0; "
       "nút vẫn giữ thông tin của chính nó qua nhánh X. Hàng có tổng bằng 0 được chia cho giá trị chặn nhỏ "
       "để nút cô lập không tạo NaN. Tại mỗi mốc, mạng nối đặc trưng nút, trung bình có trọng số của nút "
       "nguồn và của nút đích, rồi chiếu tuyến tính và ReLU.")
-    equation("A_out = D_out⁻¹ A;    A_in = D_in⁻¹ Aᵀ;    Z_s = ReLU([X_s ∥ A_in X_s ∥ A_out X_s] W_g + b_g)", 8)
+    equation(8)
     p("Chuỗi Z của từng nút đi qua một GRU một lớp, hidden 32. Trạng thái cuối của GRU được nối với "
       "vector đặc trưng gốc đã chuẩn hóa tại t và đi qua Linear → ReLU → Linear để tạo ba logit. "
       "Các thuộc tính tĩnh nằm trong vector 27 cột ở mọi mốc, không có bộ mã hóa tĩnh riêng. Mạng có một "
@@ -242,10 +300,10 @@ def render_chapter(doc, api):
       "F1 cho attention khi chưa so sánh với đối chứng ngưỡng trên cùng cohort.")
     h("3.5.3. Cấu hình huấn luyện và các mở rộng có giao thức riêng")
     api.add_styled_table(doc, caption="Bảng 3.1. Cấu hình thực chạy của hai benchmark chính [T2]",
-        rows_data=hyperparameters(), col_widths_cm=[3.5, 3.0, 8.8], left_cols={0, 1, 2}, font_size=10)
+        rows_data=hyperparameters(), col_widths_cm=[3.6, 3.0, 8.7], left_cols={0, 1, 2}, font_size=10)
     table = doc.tables[-1]
     table.autofit = False
-    for column, width in zip(table.columns, (3.5, 3.0, 8.8)):
+    for column, width in zip(table.columns, (3.6, 3.0, 8.7)):
         column.width = Cm(width)
     table.rows[0]._tr.get_or_add_trPr().append(OxmlElement("w:tblHeader"))
     for row in table.rows:
@@ -286,3 +344,90 @@ def render_chapter(doc, api):
       "chứng minh độ chính xác ngoài thực địa. METR-LA chưa đồng thời đạt Recall 85% và F1 80%; giữ "
       "nguyên nhãn, tập test và kết quả. Việc mở rộng dữ liệu, nhiều seed và một tập đánh giá độc lập mới "
       "là hướng kiểm chứng tiếp theo. Chương 4 trình bày số liệu và so sánh trong từng giao thức.")
+
+
+def render_slide(slide, number, api):
+    """Chung cho file PPTX hiện tại và script tạo deck từ đầu (không phụ thuộc vòng)."""
+    sections = {
+        11: "Phần 3/5 • Phát biểu bài toán",
+        12: "Phần 3/5 • Kiểm định & Purging",
+        13: "Phần 3/5 • Mất cân bằng & Ngưỡng",
+        14: "Phần 3/5 • Baseline ML",
+        15: "Phần 3/5 • Kiến trúc ST-GNN",
+        16: "Phần 3/5 • Cấu hình & Tích hợp",
+    }
+    titles = {
+        11: "Bài toán dự báo đa chân trời trên đồ thị",
+        12: "Chia thời gian có purging: hai giao thức riêng",
+        13: "Mất cân bằng lớp và chọn ngưỡng trên validation",
+        14: "Baseline cùng dữ liệu, cùng kỳ đánh giá",
+        15: "Kiến trúc thực chạy: graph convolution và GRU",
+        16: "Cấu hình và đầu ra dùng để tích hợp",
+    }
+    api.add_chrome(slide, sections[number], titles[number], "Phạm Thành Trung (5.0')", number, api.NAVY)
+    def card(x, y, w, height, title, bullets, fs=15):
+        api.add_card(slide, x, y, w, height, title, bullets, accent=api.TEAL, font_size=fs)
+    note = ""
+    if number == 11:
+        card(.55, 1.3, 5.95, 4.75, "Đầu vào chỉ gồm thông tin đã biết", [
+            ("Tensor: ", "X có dạng B × L × N × F; ma trận kề A theo đúng node_id."),
+            ("Hàng Xanh mô phỏng: ", "20 nút; 27 biến K1; L=8 (2 giờ)."),
+            ("METR-LA benchmark: ", "32 cảm biến; 11 biến khả dụng; L=24 (6 giờ).")])
+        card(6.8, 1.3, 5.95, 4.75, "Đầu ra 15 / 30 / 60 phút", [
+            ("Ba lớp: ", "0: r ≥ 0,6; 1: 0,3 ≤ r < 0,6; 2: r < 0,3."),
+            ("Mỗi horizon: ", "Một model riêng trả p₀, p₁, p₂; trích P(y=2)."),
+            ("207 cảm biến: ", "Thử nghiệm mở rộng, có giao thức và kết quả riêng.")])
+        note = "45 giây. r là speed_ratio ở thời điểm đích. Không ghép thời tiết Hàng Xanh cho METR-LA; nhãn mất đo được mask. Cây T2 cũng dùng selected_compact khả dụng, khác pipeline nền selected 30 cột."
+    elif number == 12:
+        api.add_picture_fit(slide, FIG_SPLIT, .55, 1.23, 8.1, 5.55)
+        card(8.85, 1.3, 3.9, 4.85, "Chặn nhãn vượt ranh giới", [
+            ("Hàng Xanh: ", "5 outer fold; 20% cuối train làm inner validation."),
+            ("Gap: ", "1 / 2 / 4 timestamp cho 15 / 30 / 60 phút."),
+            ("METR-LA 32: ", "Fit 1–56, val 57–70, test 71–84."),
+            ("Mọi lựa chọn: ", "Scaler từ fit; epoch, τ, ensemble từ val.")], fs=12.5)
+        note = "60 giây. Hình dùng ranh giới thật trong split audit. max(t_fit)+h < min(t_val); tương tự val/test. Giữ toàn bộ nút cùng timestamp trong một phần. Validation/test được đọc lịch sử đã quan sát. K1 cố định trước lượt T2; không mô tả nested feature selection. Fullgraph 207 test 85–119 ở lượt đầu; rolling là hồi cứu đã thấy dữ liệu."
+    elif number == 13:
+        settings = json.loads((ROOT / "t3_thiet_lap_thuc_nghiem.json").read_text(encoding="utf-8"))
+        rows = [r for r in settings["class_distribution"] if r["horizon"] == "y_t15"]
+        percentages = [fmt_pct(100 * r["counts"]["2"] / r["n_observed"]) for r in rows]
+        card(.55, 1.3, 5.95, 4.95, "Loss và phân bố lớp", [
+            ("Lớp 2 ở y_t15: ", f"Hàng Xanh {percentages[0]}; METR-LA {percentages[1]} (toàn CSV nhãn hợp lệ)."),
+            ("Hàng Xanh: ", "Weighted cross entropy; w_c = n_fit / (3 n_fit,c)."),
+            ("METR-LA: ", "Căn bậc hai trọng số; chuẩn hóa trung bình."),
+            ("Nhãn mất đo: ", "Bỏ qua khi tính loss và metric.")], fs=14)
+        card(6.8, 1.3, 5.95, 4.95, "Ngưỡng τ và chỉ số", [
+            ("Quy tắc: ", "p₂ ≥ τ → lớp 2; còn lại argmax lớp 0/1."),
+            ("Chọn trên validation: ", "Hàng Xanh ưu tiên Recall; METR-LA cân bằng hai mục tiêu."),
+            ("Báo cáo: ", "Recall₂, Precision₂, F1₂, Macro-F1 và AP one-vs-rest."),
+            ("Mục tiêu: ", "Recall ≥ 85%, F1 ≥ 80%; không chọn τ trên test.")], fs=14)
+        note = "50 giây. Tỷ lệ trên slide mô tả toàn CSV, weight chỉ tính từ fit. Focal Loss chưa được dùng. AP là average_precision_score, không phải diện tích hình thang PR. METR-LA chưa đạt cả hai mục tiêu; Hàng Xanh đạt trên trung bình năm fold, chưa chứng minh ngoài thực địa. Xác suất chưa hiệu chuẩn."
+    elif number == 14:
+        api.add_table_styled(slide, .55, 1.3, 12.23, 3.0, [
+            ("Baseline", "Hàng Xanh", "METR-LA 32"),
+            ("Persistence", "Giữ lớp tại t; không fit", "Giữ lớp tại t; không fit"),
+            ("Random Forest", "120 cây; depth 14; leaf ≥ 3", "160 cây; depth 16; leaf ≥ 3"),
+            ("LightGBM", "180 cây; lr 0,05; 15 lá", "240 cây; lr 0,04; 15 lá; L2 = 1"),
+        ], [2.25, 4.8, 5.18], font_size=15, left_cols={0, 1, 2})
+        card(.55, 4.6, 12.23, 1.95, "Điều kiện so sánh", [
+            ("Cùng nhánh: ", "Cùng cột K1 khả dụng, anchor fit và mask đánh giá; class_weight='balanced'."),
+            ("Thông tin không gian: ", "Cây có biến upstream; XGBoost nền chưa có kết quả cùng giao thức T2.")], fs=14)
+        note = "40 giây. Cây đọc vector tại t có sẵn lag/upstream; mạng đọc cửa sổ. Vì thế không gọi cây là hoàn toàn không có thông tin không gian. LightGBM Hàng Xanh min_child_samples=30; METR-LA=40. Không gộp điểm từ pipeline Tuần 4 vào benchmark mới."
+    elif number == 15:
+        api.add_picture_fit(slide, FIG_ARCH, .55, 1.3, 12.23, 4.85)
+        api.add_textbox(slide, .7, 6.25, 11.95, .5,
+            "Hàng Xanh: một bước tổng hợp cạnh vào/ra • METR-LA: masked attention là biến thể riêng", font_size=13, color=api.SLATE_MUTED)
+        note = "60 giây. Đi lần lượt từ trái sang phải. Mạng Hàng Xanh graph trước GRU, không có stack 2–3 lớp GAT. Đặc trưng tĩnh nằm trong vector ở mọi mốc. METR-LA dùng log prior từ speed_ratio cộng correction; attention che bằng A/A chuyển vị/self. 15 phút residual; 30/60 phút attention. Không gọi đây là tái lập GAT chuẩn. Ensemble Hàng Xanh trộn ST-GNN/LGBM; METR-LA trộn thêm tỷ phần RF, đều chọn từ validation."
+    else:
+        api.add_table_styled(slide, .55, 1.3, 12.23, 2.4, [
+            ("Mạng chính", "Hàng Xanh", "METR-LA 32"),
+            ("History / hidden / batch", "8 / 32 / 64", "24 / 48 / 64"),
+            ("AdamW: lr / wd", "0,003 / 0,0001", "0,0015 / 0,001"),
+            ("Trần epoch / patience", "50 / 8; weighted val loss", "70 / 12; điểm Recall/F1 val"),
+        ], [3.3, 4.25, 4.68], font_size=14, left_cols={0, 1, 2})
+        card(.55, 3.95, 12.23, 2.6, "File bàn giao cho bản đồ và Agent", [
+            ("p_class2_stgnn.csv: ", "99.900 dòng OOF Hàng Xanh; ST-GNN thuần; Ensemble có file riêng."),
+            ("7 cột: ", "target_time, node_id, horizon, p_class2, pred_class, true_class, rain_mm_h."),
+            ("Thời điểm: ", "target_time = t + horizon; rain_mm_h là mưa đầu vào tại t."),
+            ("Tái lập: ", "Manifest, split audit, cấu hình đóng băng; notebook mặc định đọc cache.")], fs=13)
+        note = "45 giây. Tổng khoảng 5 phút. Seed gốc 31514, CPU bốn luồng; Hàng Xanh mạng seed+fold+h. Đọc số epoch thực trong training curves; bảng ghi trần. Không cần train lại để hoàn thiện báo cáo. Độ trễ bảng benchmark là ms/graph từ batch trên CPU, chưa phải độ trễ toàn hệ thống. Model/optimizer/RNG checkpoint cục bộ không đưa vào commit T3."
+    api.set_notes(slide, f"Slide {number} | Phạm Thành Trung | {note}")

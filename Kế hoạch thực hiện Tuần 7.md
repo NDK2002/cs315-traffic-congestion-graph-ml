@@ -1,6 +1,6 @@
 # Kế hoạch thực hiện đồ án Tuần 7 (02/12 - 08/12/2026)
 
-> **Cập nhật `[T3]` ngày `11/12/2026` (chờ review/merge):** Đã hoàn thiện và ghép Chương 3, Hình 3.1, Bảng 3.1; cập nhật Slide `11–16` và ghi chú trình bày. Bản riêng: `05_report_slides/T3_Chuong_3_Phuong_phap.docx`; nguồn/cấu hình: `05_report_slides/t3_thiet_lap_thuc_nghiem.json`; nhánh `feat/week8-trung-chapter3-slides`. Các trạng thái `0%`/chưa bàn giao trong ảnh chụp trước đó bên dưới được giữ để theo dõi lịch sử.
+> **Cập nhật `[T3]` ngày `11/12/2026` (đã review & merge PR `#23`):** Đã hoàn thiện, rà soát và ghép Chương 3 (`3.1–3.5`, 8 công thức OMML, `Hình 3.1`, `Bảng 3.1`) cùng `Slide 11–16` + speaker notes (`5,0 phút`) vào bản chính; bản riêng: `05_report_slides/T3_Chuong_3_Phuong_phap.docx`; nguồn/cấu hình: `05_report_slides/t3_thiet_lap_thuc_nghiem.json`. Tiến độ Tuần 7 đạt **~90%**, chỉ còn `[D2]` (`3` `[TODO]` Chương 4) và chốt cuối `[H2]`. Bảng ảnh chụp ngày `10/12` bên dưới được giữ để đối chiếu lịch sử.
 
 - Học phần: `CS315.G12.LT.TTNT` (Máy học nâng cao), Nhóm 14
 - Thời gian: Thứ Tư `02/12/2026` đến Thứ Ba `08/12/2026` (Tuần áp chót trước bảo vệ `15/12/2026`)

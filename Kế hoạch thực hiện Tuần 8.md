@@ -1,6 +1,6 @@
 # Kế hoạch thực hiện đồ án Tuần 8 (09/12 - 15/12/2026)
 
-> **Bàn giao `[T3]` ngày `11/12/2026` (chờ review/merge):** Trung đã hoàn thiện Chương 3 (`3.1–3.5`), Hình 3.1, Bảng 3.1 và Slide `11–16` kèm speaker notes trên nhánh `feat/week8-trung-chapter3-slides`. Đã ghép riêng phần mình vào Word/PPTX, có bản Chương 3 riêng và hồ sơ nguồn/cấu hình tại `05_report_slides/t3_thiet_lap_thuc_nghiem.json`. Còn phối hợp `[H2]` review, cập nhật mục lục/PDF và tham gia tổng duyệt; các bảng trạng thái đến `10/12` dưới đây giữ làm ảnh chụp lịch sử.
+> **Cập nhật `[T3]` ngày `11/12/2026` (đã review & merge PR `#23`):** Trung đã hoàn thiện Chương 3 (`3.1–3.5`), `Hình 3.1`, `Bảng 3.1` và `Slide 11–16` kèm speaker notes (`5,0 phút`), hồ sơ nguồn/cấu hình tại `05_report_slides/t3_thiet_lap_thuc_nghiem.json`; `[H2]` đã rà soát, chuẩn hóa lỗi OOXML/checksum/định dạng và đồng bộ Danh mục đầu báo cáo. Hiện Báo cáo đồ án chỉ còn **`3` `[TODO]` của `[D2]`** và Slide đạt **`24/28` hoàn thiện** (còn `Slide 19–22` của `[D2]`); các bảng ảnh chụp đến `10/12` bên dưới giữ để đối chiếu lịch sử.
 
 - Học phần: `CS315.G12.LT.TTNT` (Máy học nâng cao), Nhóm 14.
 - Mốc bảo vệ dự kiến theo tài liệu nhóm: **15/12/2026**; cần xác nhận giờ, hình thức nộp và yêu cầu thực tế với giảng viên.

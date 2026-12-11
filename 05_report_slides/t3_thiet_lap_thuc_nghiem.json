@@ -1,5 +1,6 @@
 {
-  "source_commit": "5d60d762dcdbcad54cc58fd3704cbef49fb45d3d",
+  "source_commit": "16c44217df6e91cc4289d42ddff84a0250e5bbda",
+  "text_hash_normalization": "CRLF -> LF before SHA-256 (khớp artifact_hashes.text_sha256)",
   "note": "Không huấn luyện hoặc lựa chọn lại model/ngưỡng; thống kê mô tả trên CSV, weight chỉ tính trên fit.",
   "class_distribution": [
     {
@@ -294,16 +295,16 @@
     }
   ],
   "source_sha256": {
-    "03_models_evaluation/train_stgnn.py": "4fa2cb5c3775ccbacb63f4ce968694a5e3c35ad34a6509b21f5e7f16a970e85d",
-    "03_models_evaluation/tune_metr_la.py": "c844776ff4343b4f06d23c6b127f2ed3a411ff85e64b5d030e0ef313b9c2e425",
-    "03_models_evaluation/evaluate_metr_la.py": "e789216a43cbbcbd3f92f2ae8b35457ae3bd1c002fea0baa851964c0ce74e379",
-    "03_models_evaluation/results/stgnn_run_manifest.json": "e521d9a3c5ed88738b6ba617fa8a188adb12c78d357af013cb8a3b3011410b6e",
-    "03_models_evaluation/results/metr_la_selected_config.json": "92c12e41cf0f23cbad4b5dd9bbd0f42a848f615c895a81cc3b0cd3a5564cc2a7",
-    "03_models_evaluation/results/stgnn_split_audit.csv": "55b22b50d3db264dccaee3893bbf7ffa2aa69e238285a3b484949cffe277b9db",
-    "03_models_evaluation/results/metr_la_frozen_operating_points.csv": "3ce2d43661414db5ea04ead09630a0a1ade98b64cafb14c7405af5fb75ff122f",
-    "03_models_evaluation/results/stgnn_vs_baseline_metrics.csv": "f3c9cd6c8829244040e812db78b8080cc0672c221d52e557b8d9e65d49baf6ea",
-    "03_models_evaluation/results/fullgraph/protocol.json": "bf35a36445d69a6bbd832ebcdba3a86c1aa38956144940cebfc92dfe101ce6b3",
-    "03_models_evaluation/results/rolling/protocol.json": "3264e948cadc5fece3a60b6f9df2e0bbf8be104144bce44d0ce04daa47117bf8",
-    "02_feature_selection/results/selected_features.json": "a32d81f0eb97c67af6147110a04de8bae9f911f73e7113b6c915cad91ceab181"
+    "03_models_evaluation/train_stgnn.py": "e0f0769100a283693fc74b072a94bed7b4f488da50e08180fc45eb73d9b7e015",
+    "03_models_evaluation/tune_metr_la.py": "dade743ca37496d908faea951194fb88a62f23fcec5c1efd22dd878a489767cf",
+    "03_models_evaluation/evaluate_metr_la.py": "c83e8a070664d6b570c1432494d9345aa5b56e51db5e498d3bf13f66726c7025",
+    "03_models_evaluation/results/stgnn_run_manifest.json": "30530632c219d478643786f011b3efd49d2b860b4469eb25f1a1748a8f06561a",
+    "03_models_evaluation/results/metr_la_selected_config.json": "1aa437be514928b1c3942fead561c51cd4ff3a2641a95e2fa7dab97be94ebe43",
+    "03_models_evaluation/results/stgnn_split_audit.csv": "8ab2e82f5d448d0e375de88622fdb397364d49fbe2488e6ad9d4e74454f98e45",
+    "03_models_evaluation/results/metr_la_frozen_operating_points.csv": "8f21ccb5cf758e1bc7f735b72c0bab0f85190d4411c80c409616062aa1ae294d",
+    "03_models_evaluation/results/stgnn_vs_baseline_metrics.csv": "4b9e98b7f34844d0cd99d27148c495af8015f4aba19c7dd943a49fd9e0e67de5",
+    "03_models_evaluation/results/fullgraph/protocol.json": "c2535bf50e5327a6041c17dbe1a449717f76a0710892a506dff44e61bf79aaa2",
+    "03_models_evaluation/results/rolling/protocol.json": "8c95fffeb429641e48fdebe5f41b672fd4da4ee0a55c2b944315b1a462d099d0",
+    "02_feature_selection/results/selected_features.json": "678c0cf395e3e2f329193e6bdfe2ec9966534dc633342469817f2ead2b5e0a4e"
   }
 }

@@ -1,7 +1,7 @@
 """Ghép riêng Chương 3 và slide 11–16, bảo toàn nội dung của các thành viên khác.
 
 Chạy tại gốc repo: python 05_report_slides/update_t3_deliverables.py
-Bản sao trước khi ghép và log kiểm tra nằm trong .git/t3-review, không commit.
+Bản sao trước khi ghép và log kiểm tra nằm trong 05_report_slides/_backup_t3.local (gitignored).
 """
 from __future__ import annotations
 
@@ -10,9 +10,11 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import zipfile
 
 import docx
 from docx.oxml.ns import qn
+from lxml import etree
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -26,11 +28,13 @@ import generate_presentation_slides as slides
 
 ROOT = content.ROOT
 REPO = content.REPO
-REVIEW = REPO / ".git/t3-review"
+REVIEW = ROOT / "_backup_t3.local"
+render_slide = content.render_slide
 
 
 def sha(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    """SHA-256 văn bản chuẩn hóa CRLF -> LF, khớp artifact_hashes.text_sha256."""
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def collect_settings():
@@ -57,7 +61,9 @@ def collect_settings():
         prior = json.loads(settings_path.read_text(encoding="utf-8"))
         if prior.get("source_sha256") == hashes:
             source_commit = prior["source_commit"]
-    settings = {"source_commit": source_commit, "note": "Không huấn luyện hoặc lựa chọn lại model/ngưỡng; thống kê mô tả trên CSV, weight chỉ tính trên fit.",
+    settings = {"source_commit": source_commit,
+        "text_hash_normalization": "CRLF -> LF before SHA-256 (khớp artifact_hashes.text_sha256)",
+        "note": "Không huấn luyện hoặc lựa chọn lại model/ngưỡng; thống kê mô tả trên CSV, weight chỉ tính trên fit.",
         "class_distribution": distributions,
         "metr_la_operating_points": json.loads(frozen.to_json(orient="records")),
         "source_sha256": hashes}
@@ -84,10 +90,18 @@ def plot_splits():
         for left, right in ((row.fit_end, row.inner_val_start), (row.inner_val_end, row.outer_test_start)):
             ax.broken_barh([(position(left)+1, position(right)-position(left)-1)], (y-.25, .5), facecolors=colors["Purge"])
     ax.set(yticks=range(1, 6), yticklabels=[f"Fold {i}" for i in range(5, 0, -1)],
-           xlabel="Chỉ số timestamp 15 phút trong CSV Hàng Xanh (2.008 mốc)", xlim=(0, 2008), ylim=(.4, 5.7))
+           xlabel="Chỉ số timestamp 15 phút trong CSV Hàng Xanh (2.008 mốc)", xlim=(0, 2008), ylim=(.4, 5.95))
     ax.set_title("Hàng Xanh: 5-fold chronological CV • t+60 phút, gap = 4 mốc", fontsize=13, fontweight="bold", loc="left")
     ax.grid(axis="x", alpha=.18)
     ax.legend(handles=[Patch(color=c, label=k) for k, c in colors.items()], loc="upper left", ncol=4, fontsize=10, frameon=False)
+    f1 = audit[(audit.dataset == "hang_xanh") & (audit.horizon == "y_t60") & (audit.fold == 1)].iloc[0]
+    p_gap1 = position(f1.fit_end) + 2.5
+    p_gap2 = position(f1.inner_val_end) + 2.5
+    ax.annotate("Purge = 4 mốc (60') giữa Fit|Val và Val|Test", xy=(p_gap2, 5.26), xytext=(770, 5.42),
+                fontsize=9.5, fontweight="bold", color=colors["Purge"],
+                arrowprops={"arrowstyle": "->", "color": colors["Purge"], "lw": 1.3}, va="center")
+    ax.annotate("", xy=(p_gap1, 5.26), xytext=(760, 5.42),
+                arrowprops={"arrowstyle": "->", "color": colors["Purge"], "lw": 1.1, "ls": "--"})
     ax = axes[1]
     row = audit[(audit.dataset == "metr_la") & (audit.horizon == "y_t60")].iloc[0]
     # Cùng CSV timestamp và offset metadata như evaluator; không dùng ngày lịch làm ranh giới.
@@ -98,12 +112,24 @@ def plot_splits():
     for label, left, right in [("Fit", row.fit_start, row.fit_end), ("Validation", row.inner_val_start, row.inner_val_end),
                               ("Test / assessment", row.outer_test_start, row.outer_test_end)]:
         x0, x1 = source_day(left), source_day(right)+1/96
-        ax.broken_barh([(x0, x1-x0)], (.25, .5), facecolors=colors[label])
-        ax.text((x0+x1)/2, .5, {"Fit":"Fit 1–56", "Validation":"Val 57–70", "Test / assessment":"Test 71–84"}[label],
+        ax.broken_barh([(x0, x1-x0)], (.20, .52), facecolors=colors[label])
+        ax.text((x0+x1)/2, .46, {"Fit":"Fit 1–56", "Validation":"Val 57–70", "Test / assessment":"Test 71–84"}[label],
                 ha="center", va="center", color="white", fontweight="bold")
+    purge_centers = []
     for left, right in ((row.fit_end, row.inner_val_start), (row.inner_val_end, row.outer_test_start)):
-        ax.broken_barh([(source_day(left)+1/96, source_day(right)-source_day(left)-1/96)], (.25, .5), facecolors=colors["Purge"])
-    ax.set(xlim=(1, 85), ylim=(0, 1), yticks=[], xlabel="Ngày nguồn METR-LA (trục riêng; mốc tuyệt đối được dựng lại)")
+        x0 = source_day(left) + 1/96
+        width = source_day(right) - source_day(left) - 1/96
+        ax.broken_barh([(x0, width)], (.20, .52), facecolors=colors["Purge"])
+        cx = x0 + width / 2
+        purge_centers.append(cx)
+        ax.plot([cx, cx], [0.16, 0.78], color=colors["Purge"], lw=1.4, ls="--", zorder=5)
+    ax.annotate("Purge 4 mốc (60')", xy=(purge_centers[0], 0.78), xytext=(44.5, 1.05),
+                fontsize=9.5, fontweight="bold", color=colors["Purge"], ha="center", va="center",
+                arrowprops={"arrowstyle": "->", "color": colors["Purge"], "lw": 1.3})
+    ax.annotate("Purge 4 mốc (60')", xy=(purge_centers[1], 0.78), xytext=(76.5, 1.05),
+                fontsize=9.5, fontweight="bold", color=colors["Purge"], ha="center", va="center",
+                arrowprops={"arrowstyle": "->", "color": colors["Purge"], "lw": 1.3})
+    ax.set(xlim=(1, 85), ylim=(0, 1.30), yticks=[], xlabel="Ngày nguồn METR-LA (trục riêng; mốc tuyệt đối được dựng lại)")
     ax.set_title("METR-LA 32 nút: future holdout • kiến trúc chọn trên ngày 1–21", fontsize=13, fontweight="bold", loc="left")
     for ax in axes:
         ax.spines[["top", "right"]].set_visible(False)
@@ -129,78 +155,67 @@ def plot_architecture():
     plt.close(fig)
 
 
-def render_slide(slide, number, api):
-    """Chung cho file PPTX hiện tại và script tạo deck từ đầu."""
-    titles = {11:"Bài toán dự báo đa chân trời trên đồ thị", 12:"Chia thời gian có purging: hai giao thức riêng",
-        13:"Mất cân bằng lớp và chọn ngưỡng trên validation", 14:"Baseline cùng dữ liệu, cùng kỳ đánh giá",
-        15:"Kiến trúc thực chạy: graph convolution và GRU", 16:"Cấu hình và đầu ra dùng để tích hợp"}
-    api.add_chrome(slide, "Phần 3/5 • Dữ liệu & mô hình", titles[number], "Phạm Thành Trung", number, api.NAVY)
-    def card(x, y, w, height, title, bullets, fs=15):
-        api.add_card(slide, x, y, w, height, title, bullets, accent=api.TEAL, font_size=fs)
-    note = ""
-    if number == 11:
-        card(.55, 1.3, 5.95, 4.75, "Đầu vào chỉ gồm thông tin đã biết", [
-            ("Tensor: ", "X có dạng B × L × N × F; ma trận kề A theo đúng node_id."),
-            ("Hàng Xanh mô phỏng: ", "20 nút; 27 biến K1; L=8 (2 giờ)."),
-            ("METR-LA benchmark: ", "32 cảm biến; 11 biến khả dụng; L=24 (6 giờ).")])
-        card(6.8, 1.3, 5.95, 4.75, "Đầu ra 15 / 30 / 60 phút", [
-            ("Ba lớp: ", "0: r ≥ 0,6; 1: 0,3 ≤ r < 0,6; 2: r < 0,3."),
-            ("Mỗi horizon: ", "Một model riêng trả p₀, p₁, p₂; trích P(y=2)."),
-            ("207 cảm biến: ", "Thử nghiệm mở rộng, có giao thức và kết quả riêng.")])
-        note = "45 giây. r là speed_ratio ở thời điểm đích. Không ghép thời tiết Hàng Xanh cho METR-LA; nhãn mất đo được mask. Cây T2 cũng dùng selected_compact khả dụng, khác pipeline nền selected 30 cột."
-    elif number == 12:
-        api.add_picture_fit(slide, content.FIG_SPLIT, .55, 1.23, 8.1, 5.55)
-        card(8.85, 1.3, 3.9, 4.85, "Chặn nhãn vượt ranh giới", [
-            ("Hàng Xanh: ", "5 outer fold; 20% cuối train làm inner validation."),
-            ("Gap: ", "1 / 2 / 4 timestamp cho 15 / 30 / 60 phút."),
-            ("METR-LA 32: ", "Fit 1–56, val 57–70, test 71–84."),
-            ("Mọi lựa chọn: ", "Scaler từ fit; epoch, τ, ensemble từ val.")], fs=12.5)
-        note = "60 giây. Hình dùng ranh giới thật trong split audit. max(t_fit)+h < min(t_val); tương tự val/test. Giữ toàn bộ nút cùng timestamp trong một phần. Validation/test được đọc lịch sử đã quan sát. K1 cố định trước lượt T2; không mô tả nested feature selection. Fullgraph 207 test 85–119 ở lượt đầu; rolling là hồi cứu đã thấy dữ liệu."
-    elif number == 13:
-        settings = json.loads((ROOT / "t3_thiet_lap_thuc_nghiem.json").read_text(encoding="utf-8"))
-        rows = [r for r in settings["class_distribution"] if r["horizon"] == "y_t15"]
-        percentages = [100*r["counts"]["2"]/r["n_observed"] for r in rows]
-        card(.55, 1.3, 5.95, 4.95, "Loss và phân bố lớp", [
-            ("Lớp 2 ở y_t15: ", f"Hàng Xanh {percentages[0]:.2f}%; METR-LA {percentages[1]:.2f}% (toàn CSV nhãn hợp lệ)."),
-            ("Hàng Xanh: ", "Weighted cross entropy; w_c = n_fit / (3 n_fit,c)."),
-            ("METR-LA: ", "Căn bậc hai trọng số; chuẩn hóa trung bình."),
-            ("Nhãn mất đo: ", "Bỏ qua khi tính loss và metric.")], fs=14)
-        card(6.8, 1.3, 5.95, 4.95, "Ngưỡng τ và chỉ số", [
-            ("Quy tắc: ", "p₂ ≥ τ → lớp 2; còn lại argmax lớp 0/1."),
-            ("Chọn trên validation: ", "Hàng Xanh ưu tiên Recall; METR-LA cân bằng hai mục tiêu."),
-            ("Báo cáo: ", "Recall₂, Precision₂, F1₂, Macro-F1 và AP one-vs-rest."),
-            ("Mục tiêu: ", "Recall ≥85%, F1 ≥80%; không chọn τ trên test.")], fs=14)
-        note = "50 giây. Tỷ lệ trên slide mô tả toàn CSV, weight chỉ tính từ fit. Focal Loss chưa được dùng. AP là average_precision_score, không phải diện tích hình thang PR. METR-LA chưa đạt cả hai mục tiêu; Hàng Xanh đạt trên trung bình năm fold, chưa chứng minh ngoài thực địa. Xác suất chưa hiệu chuẩn."
-    elif number == 14:
-        api.add_table_styled(slide, .55, 1.3, 12.23, 3.0, [
-            ("Baseline", "Hàng Xanh", "METR-LA 32"),
-            ("Persistence", "Giữ lớp tại t; không fit", "Giữ lớp tại t; không fit"),
-            ("Random Forest", "120 cây; depth 14; leaf ≥3", "160 cây; depth 16; leaf ≥3"),
-            ("LightGBM", "180 cây; lr 0,05; 15 lá", "240 cây; lr 0,04; 15 lá; L2=1"),
-        ], [2.25, 4.8, 5.18], font_size=15, left_cols={0, 1, 2})
-        card(.55, 4.6, 12.23, 1.95, "Điều kiện so sánh", [
-            ("Cùng nhánh: ", "Cùng cột K1 khả dụng, anchor fit và mask đánh giá; class_weight='balanced'."),
-            ("Thông tin không gian: ", "Cây có biến upstream; XGBoost nền chưa có kết quả cùng giao thức T2.")], fs=14)
-        note = "40 giây. Cây đọc vector tại t có sẵn lag/upstream; mạng đọc cửa sổ. Vì thế không gọi cây là hoàn toàn không có thông tin không gian. LightGBM Hàng Xanh min_child_samples=30; METR-LA=40. Không gộp điểm từ pipeline Tuần 4 vào benchmark mới."
-    elif number == 15:
-        api.add_picture_fit(slide, content.FIG_ARCH, .55, 1.3, 12.23, 4.85)
-        api.add_textbox(slide, .7, 6.25, 11.95, .5,
-            "Hàng Xanh: một bước tổng hợp cạnh vào/ra • METR-LA: masked attention là biến thể riêng", font_size=13, color=api.SLATE_MUTED)
-        note = "60 giây. Đi lần lượt từ trái sang phải. Mạng Hàng Xanh graph trước GRU, không có stack 2–3 lớp GAT. Đặc trưng tĩnh nằm trong vector ở mọi mốc. METR-LA dùng log prior từ speed_ratio cộng correction; attention che bằng A/A chuyển vị/self. 15 phút residual; 30/60 phút attention. Không gọi đây là tái lập GAT chuẩn. Ensemble Hàng Xanh trộn ST-GNN/LGBM; METR-LA trộn thêm tỷ phần RF, đều chọn từ validation."
-    else:
-        api.add_table_styled(slide, .55, 1.3, 12.23, 2.4, [
-            ("Mạng chính", "Hàng Xanh", "METR-LA 32"),
-            ("History / hidden / batch", "8 / 32 / 64", "24 / 48 / 64"),
-            ("AdamW: lr / wd", "0,003 / 0,0001", "0,0015 / 0,001"),
-            ("Trần epoch / patience", "50 / 8; weighted val loss", "70 / 12; điểm Recall/F1 val"),
-        ], [3.3, 4.25, 4.68], font_size=14, left_cols={0, 1, 2})
-        card(.55, 3.95, 12.23, 2.6, "File bàn giao cho bản đồ và Agent", [
-            ("p_class2_stgnn.csv: ", "99.900 dòng OOF Hàng Xanh; ST-GNN thuần; Ensemble có file riêng."),
-            ("7 cột: ", "target_time, node_id, horizon, p_class2, pred_class, true_class, rain_mm_h."),
-            ("Thời điểm: ", "target_time = t + horizon; rain_mm_h là mưa đầu vào tại t."),
-            ("Tái lập: ", "Manifest, split audit, cấu hình đóng băng; notebook mặc định đọc cache.")], fs=13)
-        note = "45 giây. Tổng khoảng 5 phút. Seed gốc 31514, CPU bốn luồng; Hàng Xanh mạng seed+fold+h. Đọc số epoch thực trong training curves; bảng ghi trần. Không cần train lại để hoàn thiện báo cáo. Độ trễ bảng benchmark là ms/graph từ batch trên CPU, chưa phải độ trễ toàn hệ thống. Model/optimizer/RNG checkpoint cục bộ không đưa vào commit T3."
-    api.set_notes(slide, f"Slide {number} | Phạm Thành Trung | {note}")
+def prune_orphaned_media(archive_path: Path, kind: str) -> int:
+    """Dọn ảnh media và relationship mồ côi sau khi thay XML trực tiếp."""
+    archive_path = Path(archive_path)
+    tmp_path = archive_path.with_suffix(archive_path.suffix + ".tmp")
+    removed_media = 0
+    with zipfile.ZipFile(archive_path, "r") as zin:
+        entries = {name: zin.read(name) for name in zin.namelist()}
+    if kind == "docx":
+        doc_xml = entries["word/document.xml"].decode("utf-8")
+        rels_root = etree.fromstring(entries["word/_rels/document.xml.rels"])
+        for rel in list(rels_root):
+            if rel.get("Type", "").endswith("/image"):
+                rid = rel.get("Id", "")
+                if f'"{rid}"' not in doc_xml:
+                    rels_root.remove(rel)
+        entries["word/_rels/document.xml.rels"] = etree.tostring(
+            rels_root, xml_declaration=True, encoding="UTF-8", standalone=True
+        )
+        referenced_targets = set()
+        for name, raw in entries.items():
+            if name.endswith(".rels"):
+                r = etree.fromstring(raw)
+                for rel in r:
+                    target = rel.get("Target", "")
+                    if "media/" in target:
+                        referenced_targets.add("word/media/" + target.split("media/")[-1])
+        for name in list(entries):
+            if name.startswith("word/media/") and name not in referenced_targets:
+                del entries[name]
+                removed_media += 1
+    elif kind == "pptx":
+        for name in list(entries):
+            if name.startswith("ppt/slides/_rels/slide") and name.endswith(".xml.rels"):
+                slide_xml_name = name.replace("slides/_rels/", "slides/").replace(".rels", "")
+                slide_xml = entries[slide_xml_name].decode("utf-8")
+                rels_root = etree.fromstring(entries[name])
+                for rel in list(rels_root):
+                    if rel.get("Type", "").endswith("/image"):
+                        rid = rel.get("Id", "")
+                        if f'"{rid}"' not in slide_xml:
+                            rels_root.remove(rel)
+                entries[name] = etree.tostring(
+                    rels_root, xml_declaration=True, encoding="UTF-8", standalone=True
+                )
+        referenced_targets = set()
+        for name, raw in entries.items():
+            if name.endswith(".rels"):
+                r = etree.fromstring(raw)
+                for rel in r:
+                    target = rel.get("Target", "")
+                    if "media/" in target:
+                        referenced_targets.add("ppt/media/" + target.split("media/")[-1])
+        for name in list(entries):
+            if name.startswith("ppt/media/") and name not in referenced_targets:
+                del entries[name]
+                removed_media += 1
+    with zipfile.ZipFile(tmp_path, "w", compression=zipfile.ZIP_DEFLATED) as zout:
+        for name, raw in entries.items():
+            zout.writestr(name, raw)
+    tmp_path.replace(archive_path)
+    return removed_media
 
 
 def chapter_bounds(doc):
@@ -243,6 +258,7 @@ def update_report():
     assert original == outside_xml(doc), "Nội dung ngoài Chương 3 bị thay đổi"
     report.enable_update_fields_on_open(doc)
     doc.save(path)
+    pruned_docx = prune_orphaned_media(path, "docx")
     assert original == outside_xml(docx.Document(path)), "Roundtrip Word thay đổi nội dung ngoài T3"
     standalone = docx.Document()
     report.configure_styles(standalone)
@@ -250,7 +266,11 @@ def update_report():
     report.add_chapter(standalone, content.TITLE, page_break=False)
     content.render_chapter(standalone, report)
     standalone.save(ROOT / "T3_Chuong_3_Phuong_phap.docx")
-    return {"outside_chapter3_preserved": True, "chapter3_body_elements": len(added)}
+    return {
+        "outside_chapter3_preserved": True,
+        "chapter3_body_elements": len(added),
+        "docx_orphaned_media_pruned": pruned_docx,
+    }
 
 
 def update_slides():
@@ -265,10 +285,16 @@ def update_slides():
             shape._element.getparent().remove(shape._element)
         render_slide(slide, number, slides)
     prs.save(path)
+    pruned_pptx = prune_orphaned_media(path, "pptx")
     reopened = Presentation(path)
     assert len(reopened.slides) == 28
     assert all(str(reopened.slides[i]._element.xml) == value for i, value in original.items())
-    return {"slides": 28, "updated_slides": list(range(11, 17)), "other_slide_xml_preserved": True}
+    return {
+        "slides": 28,
+        "updated_slides": list(range(11, 17)),
+        "other_slide_xml_preserved": True,
+        "pptx_orphaned_media_pruned": pruned_pptx,
+    }
 
 
 def main():

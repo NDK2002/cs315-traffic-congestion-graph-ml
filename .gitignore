@@ -70,3 +70,6 @@ checkpoints/
 # Full-network experiment caches regenerate locally (weights and large arrays).
 03_models_evaluation/weights/fullgraph/
 03_models_evaluation/weights/rolling/
+
+# Local pre-merge backups created by update_t3_deliverables.py
+05_report_slides/_backup_t3.local/
