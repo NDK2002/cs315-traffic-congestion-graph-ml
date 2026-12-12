@@ -78,9 +78,9 @@
 - **Slide 18 - Phân tích sự suy giảm hiệu năng theo chân trời $t+15' \rightarrow t+60'$:**
   - Biểu đồ so sánh `F1` lớp 2 ở 3 mốc dự báo: khi dự báo xa hơn (`60'`), thông tin lan truyền không gian trên đồ thị giúp giữ `Recall` ổn định hơn mô hình cục bộ từng nút.
 - **Slide 19 - Giải thích toàn cục bằng SHAP Summary & Group Importance (`[D2]`):**
-  - `Hình 4.1` (`summary_lightgbm_y_t15.png`) và bảng tỷ trọng đóng góp nhóm biến của mô hình cây `LightGBM` *(trên mock nền: nhóm Mưa đóng góp 25% - 34% tổng `|SHAP|` cho lớp 2; chờ cập nhật `[D2]` trên bộ đa mức mưa; không gọi SHAP mô hình cây là giải thích ST-GNN)*.
+  - SHAP Summary trên dữ liệu đa mức mưa (`03_models_evaluation/results/shap_multi_rain/summary_lightgbm_flood_y_t60.png`) và bảng tỷ trọng nhóm biến của `LightGBM` (`Bảng 4.6`, `group_importance_lightgbm_flood.csv`): `t+15'` giao thông hiện tại 77.9%, `t+60'` cờ ngập `flood_prone` 39.8% *(không gọi SHAP mô hình cây là giải thích ST-GNN)*.
 - **Slide 20 - Phân tích ngưỡng mưa (SHAP Dependence) & Giải thích cục bộ tại nút ngập:**
-  - Biểu đồ SHAP Dependence chỉ ra bước nhảy xác suất kẹt khi mưa vượt ngưỡng lớn + `Hình 4.2` (`force_lightgbm_y_t15_node04.png` tại nút ngập Đinh Bộ Lĩnh `HX_04` so với vòng xoay `HX_01`).
+  - `Hình 4.4` SHAP Dependence (`shap_multi_rain/dependence_rain_tide_lightgbm_flood_y_t30.png`): ngưỡng mưa gây kẹt nặng nằm giữa 15 và 30 mm/h + SHAP Force tại nút ngập Đinh Bộ Lĩnh `HX_04` lúc mưa 50 mm/h (`shap_multi_rain/force_lightgbm_flood_y_t15_node04.png`).
 - **Slide 21 - Bản đồ nhiệt GIS (`Folium`) theo dõi sóng lan truyền (`[D1]`):**
   - `Hình 4.3` (6 khung hình tiến triển xác suất $P(y=2)$ trước - trong - sau cơn mưa lớn trên nền 6 nút và 5 cạnh `flood_prone`).
 - **Slide 22 - Thảo luận trung thực các phát hiện & giới hạn thực nghiệm:**

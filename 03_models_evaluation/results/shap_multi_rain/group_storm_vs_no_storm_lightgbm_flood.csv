@@ -1,0 +1,25 @@
+group,mean_shap_storm,mean_shap_no_storm,target
+Giao thông hiện tại & quá khứ,1.533221,-0.332279,y_t15
+Mưa,0.180818,-0.104653,y_t15
+Lan truyền từ nút nguồn,0.016576,0.011150,y_t15
+Thuộc tính tĩnh của nút,-0.002227,0.000383,y_t15
+Ngập (flood_prone),-0.004885,-0.000927,y_t15
+Thời gian,-0.011284,0.005755,y_t15
+Thời tiết khác,-0.011784,0.000126,y_t15
+Triều cường,-0.041196,0.002852,y_t15
+Giao thông hiện tại & quá khứ,1.384934,-0.356166,y_t30
+Mưa,0.492666,-0.177985,y_t30
+Ngập (flood_prone),0.028802,0.011138,y_t30
+Lan truyền từ nút nguồn,0.017116,0.034861,y_t30
+Thuộc tính tĩnh của nút,-0.003904,-0.001483,y_t30
+Triều cường,-0.006726,-0.003591,y_t30
+Thời gian,-0.020379,0.017610,y_t30
+Thời tiết khác,-0.024983,0.021968,y_t30
+Giao thông hiện tại & quá khứ,0.977912,-0.178869,y_t60
+Mưa,0.420042,-0.131980,y_t60
+Thời gian,0.082421,-0.044281,y_t60
+Lan truyền từ nút nguồn,0.050643,-0.071158,y_t60
+Thuộc tính tĩnh của nút,-0.002902,-0.003089,y_t60
+Thời tiết khác,-0.037693,0.001738,y_t60
+Ngập (flood_prone),-0.065535,0.015051,y_t60
+Triều cường,-0.096745,0.001469,y_t60

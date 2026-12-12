@@ -1,0 +1,97 @@
+feature,mean_abs_shap,group,target
+speed_ratio,0.753211,Giao thông hiện tại & quá khứ,y_t15
+speed_kmh,0.220068,Giao thông hiện tại & quá khứ,y_t15
+rain_cum_3h_mm,0.113991,Mưa,y_t15
+rain_mm_h,0.057773,Mưa,y_t15
+volume_veh,0.046099,Giao thông hiện tại & quá khứ,y_t15
+time_slot,0.031838,Thời gian,y_t15
+tide_level_m,0.031080,Triều cường,y_t15
+upstream_speed_min,0.021667,Lan truyền từ nút nguồn,y_t15
+hour_cos,0.021259,Thời gian,y_t15
+speed_lag2,0.017426,Giao thông hiện tại & quá khứ,y_t15
+speed_lag4,0.016023,Giao thông hiện tại & quá khứ,y_t15
+hour_sin,0.012888,Thời gian,y_t15
+flood_prone,0.012149,Ngập (flood_prone),y_t15
+speed_delta1,0.012117,Giao thông hiện tại & quá khứ,y_t15
+speed_lag1,0.008575,Giao thông hiện tại & quá khứ,y_t15
+temperature_c,0.008320,Thời tiết khác,y_t15
+humidity_pct,0.005099,Thời tiết khác,y_t15
+out_degree,0.003460,Thuộc tính tĩnh của nút,y_t15
+dist_center_m,0.002549,Thuộc tính tĩnh của nút,y_t15
+maxspeed_in_kmh,0.001854,Thuộc tính tĩnh của nút,y_t15
+free_flow_kmh,0.001622,Thuộc tính tĩnh của nút,y_t15
+is_weekend_1,0.001230,Thời gian,y_t15
+in_degree,0.000527,Thuộc tính tĩnh của nút,y_t15
+lanes_in_mean,0.000468,Thuộc tính tĩnh của nút,y_t15
+road_type_primary,0.000239,Thuộc tính tĩnh của nút,y_t15
+upstream_congested_cnt,0.000000,Lan truyền từ nút nguồn,y_t15
+rain_level,0.000000,Mưa,y_t15
+tide_alert,0.000000,Triều cường,y_t15
+road_type_secondary,0.000000,Thuộc tính tĩnh của nút,y_t15
+road_type_tertiary,0.000000,Thuộc tính tĩnh của nút,y_t15
+road_type_trunk,0.000000,Thuộc tính tĩnh của nút,y_t15
+has_twoway_1,0.000000,Thuộc tính tĩnh của nút,y_t15
+speed_ratio,0.693507,Giao thông hiện tại & quá khứ,y_t30
+speed_kmh,0.247839,Giao thông hiện tại & quá khứ,y_t30
+rain_mm_h,0.213718,Mưa,y_t30
+speed_lag1,0.086270,Giao thông hiện tại & quá khứ,y_t30
+flood_prone,0.079065,Ngập (flood_prone),y_t30
+time_slot,0.078425,Thời gian,y_t30
+temperature_c,0.067024,Thời tiết khác,y_t30
+rain_cum_3h_mm,0.065636,Mưa,y_t30
+upstream_speed_min,0.039064,Lan truyền từ nút nguồn,y_t30
+volume_veh,0.033554,Giao thông hiện tại & quá khứ,y_t30
+speed_lag4,0.033354,Giao thông hiện tại & quá khứ,y_t30
+hour_cos,0.032620,Thời gian,y_t30
+humidity_pct,0.026756,Thời tiết khác,y_t30
+speed_delta1,0.024658,Giao thông hiện tại & quá khứ,y_t30
+speed_lag2,0.017759,Giao thông hiện tại & quá khứ,y_t30
+tide_level_m,0.011439,Triều cường,y_t30
+maxspeed_in_kmh,0.010030,Thuộc tính tĩnh của nút,y_t30
+hour_sin,0.009890,Thời gian,y_t30
+dist_center_m,0.005997,Thuộc tính tĩnh của nút,y_t30
+is_weekend_1,0.004911,Thời gian,y_t30
+lanes_in_mean,0.001833,Thuộc tính tĩnh của nút,y_t30
+free_flow_kmh,0.001326,Thuộc tính tĩnh của nút,y_t30
+in_degree,0.000604,Thuộc tính tĩnh của nút,y_t30
+road_type_secondary,0.000400,Thuộc tính tĩnh của nút,y_t30
+upstream_congested_cnt,0.000000,Lan truyền từ nút nguồn,y_t30
+rain_level,0.000000,Mưa,y_t30
+tide_alert,0.000000,Triều cường,y_t30
+out_degree,0.000000,Thuộc tính tĩnh của nút,y_t30
+road_type_primary,0.000000,Thuộc tính tĩnh của nút,y_t30
+road_type_tertiary,0.000000,Thuộc tính tĩnh của nút,y_t30
+road_type_trunk,0.000000,Thuộc tính tĩnh của nút,y_t30
+has_twoway_1,0.000000,Thuộc tính tĩnh của nút,y_t30
+flood_prone,0.975089,Ngập (flood_prone),y_t60
+speed_ratio,0.392734,Giao thông hiện tại & quá khứ,y_t60
+rain_mm_h,0.241812,Mưa,y_t60
+volume_veh,0.172301,Giao thông hiện tại & quá khứ,y_t60
+upstream_speed_min,0.170153,Lan truyền từ nút nguồn,y_t60
+hour_sin,0.139163,Thời gian,y_t60
+tide_level_m,0.130935,Triều cường,y_t60
+speed_lag2,0.125741,Giao thông hiện tại & quá khứ,y_t60
+speed_kmh,0.103228,Giao thông hiện tại & quá khứ,y_t60
+hour_cos,0.088322,Thời gian,y_t60
+speed_lag4,0.079003,Giao thông hiện tại & quá khứ,y_t60
+speed_lag1,0.070789,Giao thông hiện tại & quá khứ,y_t60
+time_slot,0.063851,Thời gian,y_t60
+temperature_c,0.046514,Thời tiết khác,y_t60
+speed_delta1,0.044979,Giao thông hiện tại & quá khứ,y_t60
+free_flow_kmh,0.039579,Thuộc tính tĩnh của nút,y_t60
+humidity_pct,0.034463,Thời tiết khác,y_t60
+rain_cum_3h_mm,0.026797,Mưa,y_t60
+maxspeed_in_kmh,0.022698,Thuộc tính tĩnh của nút,y_t60
+dist_center_m,0.014989,Thuộc tính tĩnh của nút,y_t60
+upstream_congested_cnt,0.011659,Lan truyền từ nút nguồn,y_t60
+is_weekend_1,0.004290,Thời gian,y_t60
+lanes_in_mean,0.000798,Thuộc tính tĩnh của nút,y_t60
+in_degree,0.000073,Thuộc tính tĩnh của nút,y_t60
+rain_level,0.000000,Mưa,y_t60
+tide_alert,0.000000,Triều cường,y_t60
+out_degree,0.000000,Thuộc tính tĩnh của nút,y_t60
+road_type_primary,0.000000,Thuộc tính tĩnh của nút,y_t60
+road_type_secondary,0.000000,Thuộc tính tĩnh của nút,y_t60
+road_type_tertiary,0.000000,Thuộc tính tĩnh của nút,y_t60
+road_type_trunk,0.000000,Thuộc tính tĩnh của nút,y_t60
+has_twoway_1,0.000000,Thuộc tính tĩnh của nút,y_t60

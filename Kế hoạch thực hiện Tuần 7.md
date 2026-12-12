@@ -49,7 +49,7 @@ flowchart TD
 
     subgraph STAGE2["Giai đoạn 2: Cập nhật Benchmark, SHAP, Heatmap và Agent theo ST-GNN (05/12 - 10/12)"]
         K2["[K2] Khang: Bảng Benchmark METR-LA vs Hàng Xanh và viết kết quả Chương 4 - Đã xong (PR #22)"]
-        D2["[D2] Duy: Chạy lại SHAP đa mức mưa và bản đồ nhiệt với p_class2_stgnn.csv (Chờ bàn giao)"]
+        D2["[D2] Duy: Chạy lại SHAP đa mức mưa và bản đồ nhiệt với p_class2_stgnn.csv - Đã xong (nhánh feat/week7-duy-d2, chờ PR)"]
         S2["[S2] Sơn: Chạy lại 03_Traffic_KG_Agent_Demo.ipynb với p_class2_stgnn.csv - Đã xong (PR #21)"]
         T3["[T3] Trung: Viết Chương 3 báo cáo (Baseline ML và ST-GNN) (Chờ bàn giao)"]
     end
@@ -98,7 +98,7 @@ flowchart TD
 | `[D1]` | Vũ Văn Duy | `05/12` | 100% (Đã merge PR #19) | Đã xong (`04/12`): bản thảo `05_report_slides/d1_d2_chuong4_xai_gis.md` và đã ghép phần `[D1]` (`4.3.1`-`4.3.5`, `4.4.1`-`4.4.2`, Bảng 4.3, Bảng 4.4) vào Chương 4 trong `generate_final_report_template.py` / `Báo cáo Đồ án CS315.docx`. Mục `4.3.6` (ngưỡng mưa) và `4.4.3` (kết quả ST-GNN) giữ thẻ `[TODO - Duy ([D2])]` chờ chạy lại trên dữ liệu mới. |
 | `[S1]` | Hoàng Cao Sơn | `05/12` | 100% (Đã merge PR #17) | Đã xong (`04/12`): bản thảo `05_report_slides/s1_chuong1_chuong5_kich_ban_demo.md`, script & Hình 5.1 (`04_knowledge_graph_demo/plot_dynamic_dijkstra_figure.py`), và ghép Chương 1 (`1.1`, `1.3.1`-`1.3.5`) + Chương 5 (`5.2`, `Thuật toán 5.1`, Bảng 5.2 độ nhạy, Hình 5.1, khung Bảng 5.3) vào `generate_final_report_template.py` / `Báo cáo Đồ án CS315.docx`. Phần cập nhật ST-GNN giữ `[TODO - Sơn ([S2])]`. |
 | `[K2]` | Nguyễn Duy Khang | `07/12` | 0% (Sẵn sàng chạy) | Đã có dữ liệu `[T1]`/`[T2]` trên `main`: lập `benchmark_comparison_table.csv` và hoàn thiện phần phân tích thực nghiệm Chương 4 (`Bảng 4.1`). |
-| `[D2]` | Vũ Văn Duy | `07/12` | 0% (Sẵn sàng chạy) | Đã có `[T1]`/`[T2]` trên `main`: chạy lại `shap_analysis.py` trên `mock_hang_xanh_multi_rain.csv` tìm ngưỡng mưa và cập nhật bản đồ nhiệt/Hình 4.3 theo `p_class2_stgnn.csv`. |
+| `[D2]` | Vũ Văn Duy | `07/12` | 100% | Đã xong (`06/12`): SHAP trên dữ liệu đa mức mưa (`results/shap_multi_rain/`) cho thấy ngưỡng mưa gây kẹt nặng nằm giữa 15 và 30 mm/h, `flood_prone` đóng góp 39,8% ở t+60'. Bản đồ nhiệt chạy với `p_class2_stgnn.csv`, Hình 4.3 mới thể hiện sóng lan từ 6 nút dễ ngập ra 12 nút (cơn mưa 50 mm/h ngày 12/11). Bản thảo mục 4.3.6 (Bảng 4.5, 4.6, Hình 4.4), 4.4.3 và gợi ý 4.5 trong `d1_d2_chuong4_xai_gis.md`. Cập nhật slide 19 - 21 và phải slide 22 (kèm ghi chú thuyết trình). Banner slide 22 chờ `[K2]`. |
 | `[S2]` | Hoàng Cao Sơn | `07/12` | 0% (Sẵn sàng chạy) | Đã có `p_class2_stgnn.csv` trên `main`: chạy lại `03_Traffic_KG_Agent_Demo.ipynb` và cập nhật `Bảng 5.3` Chương 5. |
 | `[T3]` | Phạm Thành Trung | `07/12` | 0% (Sẵn sàng viết) | Đã có kết quả `[T2]` trên `main`: viết Chương 3 báo cáo (công thức, `Hình 3.1` `TimeSeriesSplit` purging, xử lý mất cân bằng lớp, Baseline ML và kiến trúc ST-GNN). |
 | `[H2]` | Trần Hoàng Hôn | `08/12` | 20% | Đã review/merge toàn bộ PR Giai đoạn 1 (PR #15, #17, #18, #19, #20; `87 test pass`). Còn: ghép tiếp phần `[T3]`, `[K2]`, `[D2]`, `[S2]` vào `Báo cáo Đồ án CS315.docx`, viết Tóm tắt/Chương 6, xóa 13 `[TODO]` và lập Báo cáo Tuần 7. |
@@ -135,7 +135,7 @@ flowchart TD
 | Mã CV & Hạn | Nội dung công việc | Đầu vào | Lưu ý kỹ thuật | Sản phẩm bàn giao |
 | :--- | :--- | :--- | :--- | :--- |
 | `[D1]`<br>02/12 - 05/12<br>(Đã xong) | Viết phần phương pháp SHAP và bản đồ nhiệt GIS cho Chương 4 | Khung báo cáo `[H1]`, `shap_analysis_notes.md`, `propagation_heatmap_notes.md` | Nêu rõ cách tính Group SHAP, cách đọc bản đồ nhiệt và các giới hạn thực nghiệm. | `05_report_slides/d1_d2_chuong4_xai_gis.md` và phần `[D1]` Chương 4 trong `Báo cáo Đồ án CS315.docx`. |
-| `[D2]`<br>05/12 - 07/12 | Chạy lại SHAP trên dữ liệu đa mức mưa và cập nhật bản đồ nhiệt theo xác suất ST-GNN | `mock_hang_xanh_multi_rain.csv` (`[T1]`), `p_class2_stgnn.csv` (`[T2]`) | Chạy `shap_analysis.py` để tìm ngưỡng mưa kích hoạt kẹt trên Dependence Plot (và kiểm tra lại `flood_prone` 6 nút); chạy `build_propagation_heatmap.py --proba 03_models_evaluation/results/p_class2_stgnn.csv`. | Biểu đồ SHAP cập nhật, `hang_xanh_traffic_propagation_heatmap.html` và ảnh 6 khung hình cuối dùng cho báo cáo & demo. |
+| `[D2]`<br>05/12 - 07/12<br>(Đã xong) | Chạy lại SHAP trên dữ liệu đa mức mưa và cập nhật bản đồ nhiệt theo xác suất ST-GNN | `mock_hang_xanh_multi_rain.csv` (`[T1]`), `p_class2_stgnn.csv` (`[T2]`) | Chạy `shap_analysis.py` để tìm ngưỡng mưa kích hoạt kẹt trên Dependence Plot (và kiểm tra lại `flood_prone` 6 nút); chạy `build_propagation_heatmap.py --proba 03_models_evaluation/results/p_class2_stgnn.csv`. | Biểu đồ SHAP cập nhật, `hang_xanh_traffic_propagation_heatmap.html` và ảnh 6 khung hình cuối dùng cho báo cáo & demo. |
 
 ### 4. Hoàng Cao Sơn (`25730061`) - Cập nhật AI Agent theo ST-GNN, Chương 1/5 và kịch bản Demo
 

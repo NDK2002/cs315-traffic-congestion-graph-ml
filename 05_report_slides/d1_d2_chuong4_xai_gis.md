@@ -8,7 +8,7 @@ Bản thảo cho các đoạn `[TODO - Duy]` trong `Báo cáo Đồ án CS315.do
 | Mục 4.4, phần `[D1]`/`[D2]` | Đã ghép Mục 4.4.1, 4.4.2 và bản mô tả mock v1 ở 4.4.3. Hình 4.3 và diễn giải sóng ST-GNN giữ `[TODO - Duy ([D2])]` |
 | Mục 4.5, đoạn `[TODO - Duy + Khang]` | Chưa thay, chờ cập nhật lại sau `[D2]`, `[K2]` |
 
-Số liệu lấy từ `03_models_evaluation/results/shap/` và `03_models_evaluation/results/p_class2_lightgbm.csv` trên nhánh `main` ngày 04/12/2026.
+Mục 4.3.1 đến 4.4.2 dùng số liệu mock cũ (`03_models_evaluation/results/shap/`, `p_class2_lightgbm.csv`). Mục 4.3.6 và 4.4.3 dùng dữ liệu đa mức mưa của `[T1]` và xác suất ST-GNN của `[T2]` (`results/shap_multi_rain/`, `p_class2_stgnn.csv`, chạy ngày 06/12/2026).
 
 ---
 
@@ -66,9 +66,41 @@ Dự báo càng xa thì mô hình càng hơn cách đoán đơn giản, nhờ d�
 - **`flood_prone_1`:** kiểm định $\chi^2$ cho thấy biến này có liên quan đến nhãn, nhưng khi đưa vào mô hình thì mô hình gần như không dùng. $\chi^2$ chỉ xét từng biến riêng lẻ với nhãn, còn mô hình đã có `speed_ratio` và `rain_cum_3h_mm` mang cùng thông tin. Ngoài ra, dữ liệu mô phỏng gây kẹt nặng ở 11 nút trong khi `flood_prone` chỉ đánh dấu 6 nút. Vì vậy trên bản dữ liệu này nhóm chưa đo được riêng tác động của ngập.
 - **`tide_level_m`:** mực triều giống nhau ở cả 20 nút tại mỗi mốc và dữ liệu chỉ dài khoảng 2,4 ngày, nên biến này thay đổi theo giờ trong ngày giống như một chiếc đồng hồ. Điểm Mutual Information cao một phần vì lý do đó. Nhóm dựa vào SHAP để kết luận về tác động của triều.
 
-## 4.3.6. Ngưỡng mưa gây kẹt nặng
+## 4.3.6. Ngưỡng mưa gây kẹt nặng (dữ liệu đa mức mưa)
 
-`[Bổ sung ở [D2]]` Chạy lại `03_models_evaluation/shap_analysis.py` trên dữ liệu đa mức mưa `01_data_sample/mock_hang_xanh_multi_rain.csv` (`40.160` dòng) và đọc SHAP Dependence Plot để tìm mức mưa bắt đầu gây kẹt nặng. Bản dữ liệu nền `4.640` dòng chỉ có hai mức mưa nên chưa tìm được ngưỡng này.
+Nhóm chạy lại phân tích SHAP trên dữ liệu đa mức mưa `mock_hang_xanh_multi_rain.csv` của `[T1]`. Dữ liệu dài 21 ngày, có 21 cơn mưa ở 4 mức 5, 15, 30 và 50 mm/h, dùng chung 6 nút `flood_prone` và có độ trễ lan truyền giữa các nút kề. Mô hình vẫn là LightGBM với cùng cách chia: học trên 1.606 mốc đầu, giải thích trên khoảng 400 mốc cuối. Phần giải thích có đủ 4 mức mưa, mỗi mức một cơn. Lần này `flood_prone` được đưa vào mô hình như một đặc trưng.
+
+**Bảng 4.5. SHAP của nhóm mưa và tỷ lệ dự báo kẹt nặng theo từng mức mưa (LightGBM)**
+
+| Mức mưa lúc lập dự báo | SHAP trung bình nhóm mưa (t+15') | Dự báo kẹt nặng t+15' | Dự báo kẹt nặng t+30' | Dự báo kẹt nặng t+60' | Thực tế kẹt nặng t+15' |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 0 mm/h | -0,10 | 1,0% | 0,8% | 0,7% | 1,1% |
+| 5 mm/h | -0,12 | 0,0% | 0,0% | 0,0% | 0,0% |
+| 15 mm/h | 0,10 | 0,0% | 0,0% | 0,0% | 0,6% |
+| 30 mm/h | 0,26 | 25,4% | 27,1% | 26,5% | 25,2% |
+| 50 mm/h | 0,45 | 39,2% | 41,8% | 44,5% | 39,0% |
+
+Hình 4.4 (`03_models_evaluation/results/shap_multi_rain/dependence_rain_tide_lightgbm_flood_y_t30.png`) cho thấy cùng kết quả: SHAP của `rain_mm_h` âm ở 0 và 5 mm/h, quanh 0 ở 15 mm/h và dương rõ từ 30 mm/h trở lên.
+
+*Hình 4.4. SHAP Dependence của lượng mưa và mực triều cho lớp 2 (LightGBM, dữ liệu đa mức mưa, t+30').*
+
+- **Ngưỡng mưa nằm giữa 15 và 30 mm/h.** Ở 15 mm/h mô hình chưa dự báo kẹt nặng lần nào. Lên 30 mm/h thì khoảng một phần tư số dòng bị dự báo kẹt nặng, và 50 mm/h là khoảng 40%. Trong các mức có trong dữ liệu, 30 mm/h là mức đầu tiên gây kẹt nặng, khớp với mốc "mưa trên 30 mm/h" trong đề cương.
+- **Giới hạn:** dữ liệu chỉ có 4 mức mưa nên chưa biết ngưỡng chính xác (ví dụ 20 hay 25 mm/h). Ngưỡng này cũng do script sinh dữ liệu quy định, nên kết quả cho thấy mô hình học đúng quy tắc đó, chưa phải ngưỡng của giao thông thật.
+
+**Bảng 4.6. Tỷ trọng đóng góp |SHAP| theo nhóm biến trên dữ liệu đa mức mưa (LightGBM, lớp 2)**
+
+| Nhóm đặc trưng | t+15' | t+30' | t+60' |
+| :--- | :---: | :---: | :---: |
+| Giao thông hiện tại và quá khứ | 77,9% | 63,9% | 25,8% |
+| Mưa | 12,2% | 17,5% | 10,2% |
+| Ngập (`flood_prone`) | 1,0% | 5,3% | 39,8% |
+| Lan truyền từ nút nguồn | 1,7% | 2,6% | 7,2% |
+| Triều cường | 2,5% | 0,8% | 5,3% |
+| Thời gian, thời tiết khác, thuộc tính tĩnh | 4,7% | 10,0% | 11,6% |
+
+- **`flood_prone` đã đo được tác động.** Trên mock cũ biến này gần 0% (mục 4.3.5), vì dữ liệu gây kẹt ở 11 nút. Sau khi thống nhất 6 nút, biến ngập đóng góp 5,3% ở t+30' và đứng đầu ở t+60' với 39,8%.
+- **Dự báo càng xa, trạng thái hiện tại càng ít giá trị.** Nhóm giao thông giảm từ 77,9% (t+15') xuống 25,8% (t+60'). Khi phải đoán xa 1 giờ, mô hình dựa nhiều hơn vào việc nút đó có dễ ngập không và trời có đang mưa lớn không.
+- **Triều cường vẫn nhỏ** (0,8 đến 5,3%), vì dữ liệu triều chỉ lặp lại cửa sổ quan sát 05 - 07/11.
 
 ---
 
@@ -86,11 +118,34 @@ Bản hiện tại dùng xác suất của LightGBM (`export_p_class2.py`). Khi 
 - Vòng tròn nét đứt màu xanh lam đánh dấu 6 nút dễ ngập (`flood_prone`).
 - Bấm vào nút để xem xác suất, lớp dự báo, lớp thực tế và lượng mưa.
 
-## 4.4.3. Kết quả trên dữ liệu mô phỏng (Hình 4.3)
+## 4.4.3. Kết quả với xác suất ST-GNN (Hình 4.3)
 
-`[Cập nhật ở [D2]]` Kết quả dưới đây dùng xác suất của LightGBM (`03_models_evaluation/results/p_class2_lightgbm.csv`). Ở bước `[D2]`, sẽ chạy lại `build_propagation_heatmap.py --proba 03_models_evaluation/results/p_class2_stgnn.csv` để thay Hình 4.3 và cập nhật phân tích sóng lan truyền có độ trễ từ `01_data_sample/mock_hang_xanh_multi_rain.csv`.
+Hình 4.3 dùng xác suất của mô hình ST-GNN do `[T2]` xuất ra (`p_class2_stgnn.csv`). Đây là dự báo trên phần dữ liệu mô hình chưa học (dự báo ngoài fold). Hình chọn cơn mưa 50 mm/h ngày 12/11, dự báo t+15', với 6 mốc chọn theo lúc có thêm nút kẹt.
 
-- Cơn mưa 36 mm/h ảnh hưởng đến các dự báo trong khoảng 07/11 03:45 đến 06:30.
-- Lúc 04:30, 11 nút cùng chuyển sang đỏ (HX_01, 03, 04, 05, 11, 12, 14, 15, 17, 18, 20). Đến 06:30, cả 11 nút cùng xanh trở lại. Dự báo khớp với thực tế.
-- 9 nút còn lại giữ màu xanh trong suốt cơn mưa.
-- Bản đồ chưa cho thấy sóng kẹt lan dần từ nút này sang nút kề, vì trong dữ liệu mô phỏng các nút dễ ngập bị kẹt cùng một lúc. Dữ liệu đa mức mưa của `[T1]` tuần 7 có thêm độ trễ lan truyền, nên sẽ kiểm tra lại ở `[D2]`.
+*Hình 4.3. Sóng kẹt nặng lan truyền quanh cơn mưa 50 mm/h ngày 12/11 (ST-GNN, t+15').*
+
+| Thời điểm | Số nút P ≥ 0,5 | Diễn biến |
+| :---: | :---: | :--- |
+| 06:15 | 0 | Bắt đầu mưa, mạng lưới còn thông thoáng |
+| 06:30 | 2 | HX_11 và HX_15 (nút dễ ngập) kẹt trước |
+| 07:00 | 6 | Đủ 6 nút dễ ngập: HX_03, 04, 11, 14, 15, 18 |
+| 07:15 | 9 | Lan sang nút trung tâm HX_01 và các nút kề HX_06, HX_10 |
+| 08:00 | 11 | Lan tiếp tới HX_16 và HX_13 |
+| 09:00 | 12 | Lan tới HX_02 trên Điện Biên Phủ |
+
+- **Bản đồ đã thể hiện sóng lan truyền.** Kẹt bắt đầu ở các nút dễ ngập rồi lan dần ra nút trung tâm và các nút xung quanh, mỗi bước cách nhau 15 đến 60 phút. Đây là hiện tượng xe xếp hàng lan ngược từ nút bị ngập về các nút phía sau.
+- **So với thực tế:** thứ tự các nút bị kẹt khớp với nhãn thực tế, thời điểm lệch khoảng 15 đến 30 phút. Ở 8 cơn mưa từ 30 mm/h trở lên trong dữ liệu, các nút dễ ngập luôn kẹt trước. Mưa 50 mm/h lan rộng ra 10 đến 12 nút, còn mưa 30 mm/h có lúc chỉ dừng ở 6 nút dễ ngập (ngày 15/11 và 19/11).
+- **Báo động nhầm:** trong cơn mưa 30 mm/h ngày 11/11, mô hình báo kẹt nặng cho HX_02 và HX_13 nhưng thực tế hai nút này không kẹt.
+
+Lệnh tạo lại Hình 4.3:
+
+`python 01_data_sample/build_propagation_heatmap.py --proba 03_models_evaluation/results/p_class2_stgnn.csv --frames "2026-11-12 06:15" "2026-11-12 06:30" "2026-11-12 07:00" "2026-11-12 07:15" "2026-11-12 08:00" "2026-11-12 09:00"`
+
+---
+
+## Gợi ý cho mục 4.5 (Duy + Khang)
+
+- **Kết quả trên dữ liệu mô phỏng:** ngưỡng mưa 15 đến 30 mm/h và thứ tự lan truyền đều do script sinh dữ liệu quy định. Kết quả cho thấy mô hình và phần giải thích học đúng quy tắc đó, chưa phải kết luận về giao thông thật.
+- **Đã khắc phục so với tuần 4 - 6:** dùng chung 6 nút `flood_prone` và có độ trễ lan truyền, nên SHAP đo được tác động của ngập và bản đồ thể hiện được sóng lan.
+- **Còn hạn chế:** phần giải thích chỉ có một cơn mưa cho mỗi mức. Triều cường chỉ lặp lại cửa sổ 05 - 07/11 nên tác động còn nhỏ. METR-LA không có dữ liệu mưa nên không kiểm tra được ngưỡng mưa trên dữ liệu thật.
+- **Đặc trưng lan truyền:** trong dữ liệu, kẹt lan ngược từ nút phía trước về nút phía sau (xe xếp hàng), trong khi đặc trưng `upstream_speed_min` chỉ nhìn các nút phía sau đổ vào. Có thể thêm đặc trưng nhìn các nút phía trước trong hướng phát triển.

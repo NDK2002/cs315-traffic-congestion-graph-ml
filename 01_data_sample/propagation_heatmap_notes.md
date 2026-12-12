@@ -67,3 +67,16 @@ Mẫu: `03_models_evaluation/results/p_class2_lightgbm.csv` (học trên 80% m�
 | 1 | Chốt một định nghĩa vùng dễ ngập dùng chung cho đồ thị và script sinh mock | Hôn (`[H1]`), Trung (`[T1]`) |
 | 2 | Mock đa mức mưa (`[T1]` tuần 6) nên có thêm độ trễ lan giữa các nút kề, để bản đồ và SHAP đo được sóng lan truyền | Trung (`[T1]`) |
 | 3 | ST-GNN (`[T2]`) xuất xác suất theo định dạng Mục I | Trung (`[T2]`) |
+
+---
+
+## VI. CHẠY LẠI VỚI XÁC SUẤT ST-GNN (`[D2]` TUẦN 7, 06/12/2026)
+
+```bash
+python 01_data_sample/build_propagation_heatmap.py --proba 03_models_evaluation/results/p_class2_stgnn.csv --frames "2026-11-12 06:15" "2026-11-12 06:30" "2026-11-12 07:00" "2026-11-12 07:15" "2026-11-12 08:00" "2026-11-12 09:00"
+```
+
+* `--frames` (mới): tự chọn 6 mốc cho ảnh tĩnh, chọn đúng lúc có thêm nút kẹt. Không truyền thì vẫn chọn tự động như cũ.
+* Cơn mưa 50 mm/h ngày 12/11 (dự báo ngoài fold của ST-GNN, `t+15'`): số nút `P ≥ 0.5` tăng `0 → 2 → 6 → 9 → 11 → 12`. Nút dễ ngập kẹt trước, sau đó lan ra `HX_01`, `HX_06`, `HX_10`, `HX_16`, `HX_13`, `HX_02`.
+* Thứ tự khớp nhãn thực tế, lệch 15–30 phút. Báo động nhầm ở `HX_02`, `HX_13` trong cơn mưa 30 mm/h ngày 11/11.
+* Hạn chế số 1 ở Mục IV (mock chưa có sóng lan) đã được khắc phục với dữ liệu `[T1]` tuần 7.
