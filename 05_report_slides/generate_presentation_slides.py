@@ -28,7 +28,6 @@ IMG_SHAP_SUMMARY = REPO_ROOT / "03_models_evaluation" / "results" / "shap" / "su
 IMG_SHAP_FORCE = REPO_ROOT / "03_models_evaluation" / "results" / "shap" / "force_lightgbm_y_t15_node04.png"
 IMG_SHAP_DEP = REPO_ROOT / "03_models_evaluation" / "results" / "shap" / "dependence_rain_tide_lightgbm_y_t15.png"
 IMG_DIJKSTRA_5_1 = REPO_ROOT / "04_knowledge_graph_demo" / "hinh_5_1_dynamic_dijkstra.png"
-IMG_BENCH_HORIZON = REPO_ROOT / "03_models_evaluation" / "results" / "benchmark_f1_by_horizon.png"
 
 # Bảng màu thống nhất theo phong cách học thuật UIT / Giao thông đô thị
 NAVY = RGBColor(0x0F, 0x29, 0x42)
@@ -1255,107 +1254,74 @@ def build_slides() -> Presentation:
     # PHẦN 4. BENCHMARK, GIẢI THÍCH SHAP & BẢN ĐỒ NHIỆT (SLIDE 17 - 22 | DUY)
     # =========================================================================
 
-    # Slide 17: Bảng đối chứng Benchmark 3 nhánh ([K2])
-    # Nguồn: 03_models_evaluation/results/benchmark_comparison_table.csv (dòng in_table_4_1), khớp Bảng 4.1 báo cáo.
+    # Slide 17: Bảng đối chứng Benchmark 2 nhánh
     s17 = new_blank_slide(prs)
-    add_chrome(s17, "Phần 4/5 • Benchmark", "Benchmark lớp 2 (kẹt nặng) trên 3 nhánh đánh giá ([K2])", "Vũ Văn Duy (5.0')", 17, AMBER)
-    s17_table = add_table_styled(
+    add_chrome(s17, "Phần 4/5 • Benchmark", "Bảng đối chứng Benchmark trên METR-LA và Hàng Xanh ([K2])", "Vũ Văn Duy (5.0')", 17, AMBER)
+    add_table_styled(
         s17,
         0.55,
-        1.24,
+        1.28,
         12.23,
         4.35,
         rows_data=[
-            ("Nhánh", "Mô hình", "Recall lớp 2", "F1 lớp 2", "Macro-F1", "PR-AUC", "Độ trễ (ms)"),
-            ("Hàng Xanh (mô phỏng, 5-fold CV)", "Persistence", "93,5/88,2/77,3", "93,2/87,6/76,3", "90,7/85,6/76,0", "87,2/77,4/59,4", "≈ 0"),
-            ("", "Random Forest", "95,4/94,0/90,2", "93,1/90,6/82,0", "90,8/88,4/81,6", "98,8/97,2/91,4", "0,10-0,11"),
-            ("", "LightGBM", "95,2/91,6/80,0", "93,4/89,9/80,2", "91,2/88,4/81,7", "98,2/96,2/88,7", "0,12-0,14"),
-            ("", "ST-GNN", "97,1/92,9/85,9", "90,8/88,8/81,1", "87,6/84,9/77,3", "98,4/96,8/89,8", "0,07-0,10"),
-            ("", "Ensemble", "97,5/93,4/87,1", "92,7/89,5/82,0", "90,1/87,5/80,1", "98,7/97,1/90,1", "0,19-0,23"),
-            ("METR-LA 32 cảm biến (holdout ngày 71-84)", "Persistence", "73,6/64,0/52,1", "73,6/64,1/52,2", "83,2/77,5/70,5", "55,5/42,8/29,5", "≈ 0"),
-            ("", "Random Forest", "81,0/72,0/66,3", "75,6/68,5/63,3", "83,8/79,4/76,2", "82,7/75,1/67,9", "0,11-0,12"),
-            ("", "LightGBM", "80,2/72,1/66,6", "75,7/68,6/63,0", "83,6/79,0/75,1", "83,3/75,7/67,7", "0,26-0,30"),
-            ("", "ST-GNN", "81,2/73,3/67,8", "75,7/69,3/63,4", "84,0/80,2/76,8", "82,4/75,3/68,6", "0,75-1,19"),
-            ("", "Ensemble", "81,5/73,2/68,1", "76,2/68,9/63,9", "84,2/79,9/76,9", "83,7/77,0/70,1", "1,12-1,61"),
-            ("METR-LA 207 cảm biến (test ngày 85-119)", "Persistence", "74,3/64,3/50,3", "74,3/64,3/50,4", "82,8/76,5/67,8", "55,9/42,4/26,8", "chưa đo"),
-            ("", "LightGBM", "79,1/70,2/58,3", "75,3/67,1/56,4", "81,4/75,5/68,7", "82,4/71,1/57,8", "chưa đo"),
-            ("", "Graph TCN (đồ thị)", "80,7/73,1/64,0", "76,1/69,3/61,5", "83,9/79,7/75,4", "84,0/75,4/65,5", "chưa đo"),
-            ("", "Ensemble", "80,6/73,0/63,9", "76,3/69,5/61,2", "83,8/79,6/75,1", "84,2/75,7/65,8", "chưa đo"),
+            ("Nhánh dữ liệu", "Mô hình", "Recall lớp 2 (15'/30'/60')", "F1 lớp 2 (15'/30'/60')", "PR-AUC (15'/30'/60')", "Suy luận (ms)"),
+            ("Hàng Xanh (mock v1)", "LightGBM", "86.6% / 89.5% / 87.5%", "88.4% / 92.9% / 90.8%", "0.973 / 0.998 / 0.993", "[Đo lại]"),
+            ("Hàng Xanh (mock v1)", "Random Forest", "84.8% / 85.0% / 96.4%", "87.2% / 85.0% / 98.0%", "0.993 / 0.999 / 1.000", "[Đo lại]"),
+            ("Hàng Xanh (đa mức mưa)", "Baseline (LGBM/XGB)", "[Chờ T2/K2]", "[Chờ T2/K2]", "[Chờ T2/K2]", "[Chờ T2/K2]"),
+            ("Hàng Xanh (đa mức mưa)", "ST-GNN / Ensemble", "[Chờ T2/K2]", "[Chờ T2/K2]", "[Chờ T2/K2]", "[Chờ T2/K2]"),
+            ("METR-LA (15 phút)", "Baseline (RF/LGBM/XGB)", "[Chờ T2/K2]", "[Chờ T2/K2]", "[Chờ T2/K2]", "[Chờ T2/K2]"),
+            ("METR-LA (15 phút)", "ST-GNN / Ensemble", "[Chờ T2/K2]", "[Chờ T2/K2]", "[Chờ T2/K2]", "[Chờ T2/K2]"),
         ],
-        col_widths_in=[1.85, 1.75, 1.85, 1.85, 1.85, 1.85, 1.23],
-        font_size=10,
+        col_widths_in=[2.45, 2.25, 2.15, 2.05, 2.05, 1.28],
+        font_size=10.5,
         left_cols={0, 1},
+        highlight_rows={4, 6},
     )
-    s17_cells = s17_table.table
-    for first, last in [(1, 5), (6, 10), (11, 14)]:
-        s17_cells.cell(first, 0).merge(s17_cells.cell(last, 0))
-    add_rect(s17, 0.55, 5.74, 12.23, 1.12, BG_BLUE_SOFT, line_color=BLUE, line_width_pt=1.0, rounded=True)
-    s17_tb = s17.shapes.add_textbox(Inches(0.75), Inches(5.80), Inches(11.85), Inches(1.0))
-    s17_tf = s17_tb.text_frame
-    s17_tf.word_wrap = True
-    for idx, (prefix, body) in enumerate([
-        ("Cách đọc: ", "đơn vị %, lần lượt t+15'/t+30'/t+60'. Chỉ so trong cùng nhánh vì ba nhánh khác dữ liệu và giao thức; ngưỡng METR-LA chọn trên validation. XGBoost chưa có kết quả cùng giao thức."),
-        ("Hàng Xanh: ", "ST-GNN đạt Recall ≥ 85%, F1 ≥ 80% nhưng không vượt cây.  "),
-        ("METR-LA 32: ", "chưa mô hình nào đạt mục tiêu, Ensemble hơn cây < 1 điểm F1.  "),
-        ("METR-LA 207: ", "Ensemble hơn LightGBM 1,0/2,4/4,9 điểm F1."),
-    ]):
-        p = s17_tf.paragraphs[0] if idx == 0 else (s17_tf.add_paragraph() if idx == 1 else s17_tf.paragraphs[-1])
-        p.space_after = Pt(3)
-        for text, bold in ((prefix, True), (body, False)):
-            r = p.add_run()
-            r.text = text
-            r.font.name = FONT_FAMILY
-            r.font.size = Pt(11.5)
-            r.font.bold = bold
-            r.font.color.rgb = NAVY if bold else SLATE_DARK
-    set_notes(
+    add_todo_banner(
         s17,
-        "Slide 17 — Benchmark 3 nhánh (Vũ Văn Duy; số liệu [K2] Nguyễn Duy Khang):\n"
-        "- Bảng lấy từ benchmark_comparison_table.csv, trùng Bảng 4.1 trong báo cáo. Mỗi ô là t+15'/t+30'/t+60'.\n"
-        "- Nhấn mạnh: chỉ so trong cùng nhánh. Hàng Xanh là mô phỏng, 5-fold CV; METR-LA 32 là holdout ngày 71-84; METR-LA 207 là test mới ngày 85-119.\n"
-        "- Hàng Xanh: ST-GNN và Ensemble đạt mục tiêu nhưng không thắng cây; chênh lệch nằm trong dao động giữa các fold.\n"
-        "- METR-LA 32: không mô hình nào đạt đồng thời Recall 85% và F1 80%; phần lớn cải thiện so với mô hình gốc đến từ chọn ngưỡng.\n"
-        "- METR-LA 207: lợi ích rõ nhất của đồ thị, Ensemble hơn LightGBM 1,0/2,4/4,9 điểm F1.\n"
-        "- Độ trễ: đo theo lô trên CPU, chia theo mốc thời gian; dưới 2 ms mỗi mốc 15 phút nên không phải điểm nghẽn.",
+        0.55,
+        5.82,
+        12.23,
+        0.96,
+        "Khang ([K2]) & Duy",
+        "Điền số liệu cuối từ 03_models_evaluation/results/benchmark_comparison_table.csv và tô đậm mô hình đạt Recall/F1 tốt nhất.",
     )
 
-    # Slide 18: Suy giảm hiệu năng theo chân trời t+15' -> t+60' ([K2])
-    # Hình tạo bởi: python 03_models_evaluation/plot_benchmark_horizon.py
+    # Slide 18: Suy giảm hiệu năng theo chân trời t+15' -> t+60'
     s18 = new_blank_slide(prs)
-    add_chrome(s18, "Phần 4/5 • Theo chân trời", "F1 lớp 2 suy giảm theo chân trời t+15' -> t+60'", "Vũ Văn Duy (5.0')", 18, AMBER)
-    add_picture_fit(
+    add_chrome(s18, "Phần 4/5 • Theo chân trời", "Phân tích suy giảm hiệu năng theo chân trời t+15' -> t+60'", "Vũ Văn Duy (5.0')", 18, AMBER)
+    add_placeholder_box(
         s18,
-        IMG_BENCH_HORIZON,
         0.55,
-        1.24,
-        7.65,
-        5.62,
-        caption="Mô hình đồ thị: ST-GNN (Hàng Xanh, METR-LA 32), Graph TCN (METR-LA 207). Nguồn: benchmark_comparison_table.csv.",
+        1.28,
+        7.35,
+        4.45,
+        "[TODO - Khang/Duy] Biểu đồ so sánh Recall & F1 lớp 2 theo 3 chân trời",
+        "So sánh đường suy giảm từ t+15' -> t+30' -> t+60' giữa Baseline ML và ST-GNN trên cả METR-LA và Hàng Xanh.",
     )
     add_card(
         s18,
-        8.40,
-        1.24,
-        4.38,
-        5.62,
-        "Đọc biểu đồ",
+        8.15,
+        1.28,
+        4.63,
+        4.45,
+        "Kỳ vọng hành vi giữa 2 nhóm mô hình",
         [
-            ("Mọi mô hình giảm F1 khi dự báo xa: ", "trên METR-LA 32, Ensemble từ 76,2% (t+15') còn 63,9% (t+60'); Persistence rơi nhanh nhất, 73,6% còn 52,2%."),
-            ("Mô hình học có giá trị nhất ở t+60': ", "Ensemble hơn Persistence 2,5/4,8/11,8 điểm F1 trên METR-LA 32."),
-            ("Lợi thế đồ thị tăng theo chân trời: ", "với 207 cảm biến, Ensemble hơn LightGBM 1,0/2,4/4,9 điểm F1; riêng thông điệp đồ thị đóng góp 0,9/0,8/1,3 điểm (ablation)."),
-            ("Hàng Xanh: ", "các mô hình học sát nhau, chênh lệch nằm trong dao động giữa các fold; dữ liệu mô phỏng chưa đủ để xếp hạng."),
+            ("Tại mốc gần t+15': ", "speed_ratio và speed_lag1 của chính nút đó mang tín hiệu rất mạnh nên cây (LightGBM/XGBoost) đạt độ chính xác cao."),
+            ("Tại mốc xa t+30', t+60': ", "Sóng kẹt có thời gian lan truyền qua 2-3 bậc cạnh; cơ chế truyền thông điệp qua ma trận kề A của ST-GNN giúp giữ Recall ổn định hơn."),
+            ("Đối chiếu Naive Persistence: ", "LightGBM trên mock v1 vượt xa dự báo giữ nguyên trạng thái (F1: 0.908-0.929 so với 0.75/0.50)."),
         ],
         accent=BLUE,
-        font_size=12,
+        font_size=12.5,
     )
-    set_notes(
+    add_todo_banner(
         s18,
-        "Slide 18 — F1 lớp 2 theo chân trời (Vũ Văn Duy; biểu đồ [K2]):\n"
-        "- Ba khung là ba nhánh, không gộp chung vì khác giao thức. Đường chấm là mục tiêu F1 80%.\n"
-        "- Ý chính: càng dự báo xa, F1 càng giảm và khoảng cách giữa mô hình học với Persistence càng lớn.\n"
-        "- Với 207 cảm biến, đường đồ thị/Ensemble tách khỏi LightGBM rõ dần tới t+60' (+4,9 điểm F1): ùn tắc cần thời gian lan qua mạng nên thông tin nút lân cận có ích hơn khi dự báo xa.\n"
-        "- Trên METR-LA 32 các đường gần trùng nhau (chênh < 1 điểm), chưa đủ để kết luận đồ thị tốt hơn.\n"
-        "- Đây là kết quả một seed trên một giai đoạn kiểm tra; không so trực tiếp giữa các khung.",
+        0.55,
+        5.90,
+        12.23,
+        0.92,
+        "Khang ([K2]) & Duy",
+        "Thay khung trái bằng biểu đồ kết quả thực nghiệm cuối cùng sau khi có stgnn_vs_baseline_metrics.csv.",
     )
 
     # Slide 19: Giải thích toàn cục SHAP Summary & Group Importance ([D2])

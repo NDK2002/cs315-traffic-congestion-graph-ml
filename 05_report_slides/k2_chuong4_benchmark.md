@@ -33,10 +33,8 @@ Câu tham khảo cho cuối Tóm tắt (cần Hôn và Trung xác nhận trướ
 
 Abstract (tiếng Anh) dùng cùng số liệu. Câu tổng kết ở Chương 6 có thể lấy từ Mục 4.2.7.
 
-## Slide benchmark (slide 17-18, Duy trình bày)
+## Gợi ý cho slide benchmark (slide 17-22, phối hợp Duy)
 
-- Đã điền trong `generate_presentation_slides.py`, gỡ 2 thẻ TODO; chưa chạy ghi đè `Slide bảo vệ Đồ án CS315.pptx`.
-- Slide 17: bảng 3 nhánh (Recall/F1/Macro-F1/PR-AUC/độ trễ), số liệu trùng Bảng 4.1; khung "cách đọc" và ghi chú thuyết trình.
-- Slide 18: biểu đồ `03_models_evaluation/results/benchmark_f1_by_horizon.png` (tạo bằng `python 03_models_evaluation/plot_benchmark_horizon.py`), thẻ "Đọc biểu đồ" và ghi chú thuyết trình.
-- Cần mở PowerPoint kiểm tra trực quan: bảng 15 dòng ở slide 17 khá sát khung ghi chú bên dưới.
+- Dùng bảng rút gọn: `python 03_models_evaluation/build_benchmark_table.py` in sẵn bảng Markdown Recall/F1/PR-AUC.
+- Ghi rõ giao thức trên mỗi bảng: "5-fold CV (mô phỏng)", "holdout ngày 71-84", "test ngày 85-119".
 - Câu hỏi phản biện cần chuẩn bị: vì sao ST-GNN không thắng trên Hàng Xanh; vì sao chưa đạt Recall 85%/F1 80% trên METR-LA; vì sao không có XGBoost; độ trễ được đo thế nào.
