@@ -78,5 +78,5 @@ python 01_data_sample/build_propagation_heatmap.py --proba 03_models_evaluation/
 
 * `--frames` (mới): tự chọn 6 mốc cho ảnh tĩnh, chọn đúng lúc có thêm nút kẹt. Không truyền thì vẫn chọn tự động như cũ.
 * Cơn mưa 50 mm/h ngày 12/11 (dự báo ngoài fold của ST-GNN, `t+15'`): số nút `P ≥ 0.5` tăng `0 → 2 → 6 → 9 → 11 → 12`. Nút dễ ngập kẹt trước, sau đó lan ra `HX_01`, `HX_06`, `HX_10`, `HX_16`, `HX_13`, `HX_02`.
-* Thứ tự khớp nhãn thực tế, lệch 15–30 phút. Báo động nhầm ở `HX_02`, `HX_13` trong cơn mưa 30 mm/h ngày 11/11.
-* Hạn chế số 1 ở Mục IV (mock chưa có sóng lan) đã được khắc phục với dữ liệu `[T1]` tuần 7.
+* Đối chiếu nhãn thực tế (`true_class`): trên toàn bộ 8 cơn mưa `≥ 30 mm/h`, ST-GNN không bỏ sót nút kẹt nặng thật nào (`0` missed). Riêng ngày 12/11 thực tế có 10 nút đạt lớp 2 (`HX_01, 03, 04, 06, 10, 11, 14, 15, 16, 18`); nhóm nút ngập lệch `0–15'`, `HX_01`/`HX_16` báo sớm `15–30'`, `HX_06`/`HX_10` báo sớm `45–60'`. Hai nút `HX_13` (11 mốc từ 08:00, max `P = 0.861`) và `HX_02` (2 mốc từ 09:00, max `P = 0.604`) là báo động nhầm ở vùng ranh giới lớp 1 (ùn ứ), tương tự cơn mưa 30 mm/h ngày 11/11 (`HX_02`, `HX_13`) và cơn mưa 50 mm/h ngày 20/11 (`HX_02`).
+* Hạn chế số 1 và số 2 ở Mục IV (mock chưa có sóng lan, lệch 11 vs 6 nút dễ ngập) đã được khắc phục với dữ liệu `[T1]` tuần 7.

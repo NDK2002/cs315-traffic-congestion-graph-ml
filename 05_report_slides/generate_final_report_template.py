@@ -20,6 +20,7 @@ from docx.shared import Cm, Pt, RGBColor
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OUT_PATH = Path(__file__).resolve().parent / "Báo cáo Đồ án CS315.docx"
 SHAP_DIR = REPO_ROOT / "03_models_evaluation" / "results" / "shap"
+SHAP_MULTI_RAIN_DIR = REPO_ROOT / "03_models_evaluation" / "results" / "shap_multi_rain"
 HEATMAP_IMG = REPO_ROOT / "01_data_sample" / "hang_xanh_traffic_propagation_frames.png"
 GIS_GRAPH_IMG = REPO_ROOT / "01_data_sample" / "hang_xanh_gis_graph_map.png"
 FS_MI_PCA_IMG = REPO_ROOT / "02_feature_selection" / "results" / "feature_selection_mi_pca.png"
@@ -642,6 +643,9 @@ def build_report() -> docx.Document:
         "Bảng 4.3. Tỷ trọng đóng góp trung bình |SHAP| theo nhóm biến cho lớp 2 (LightGBM)",
         "Bảng 4.4. So sánh F1 lớp 2 giữa LightGBM và cách đoán giữ nguyên tình trạng hiện tại (dữ liệu mô phỏng Hàng Xanh)",
         "Bảng 4.5. Đối chiếu kết quả chọn lọc đặc trưng (Chương 2) và SHAP lớp 2 cho biến ngập, biến triều",
+        "Bảng 4.6. SHAP của nhóm mưa và tỷ lệ dự báo kẹt nặng theo từng mức mưa trên dữ liệu đa mức mưa (LightGBM)",
+        "Bảng 4.7. Tỷ trọng đóng góp trung bình |SHAP| theo nhóm biến trên dữ liệu đa mức mưa (LightGBM, lớp 2)",
+        "Bảng 4.8. Diễn biến sóng kẹt nặng dự báo của ST-GNN qua 6 mốc thời gian quanh cơn mưa 50 mm/h ngày 12/11 (t+15')",
         "Bảng 5.1. Danh mục loại nút và quan hệ trong Traffic Knowledge Graph 24 nút",
         "Bảng 5.2. Phân tích độ nhạy của Dynamic Dijkstra theo hệ số phạt ngập \u03b2 và phạt kẹt \u03b1",
         "Bảng 5.3. Tổng hợp 4 kịch bản kiểm chứng trong 03_Traffic_KG_Agent_Demo.ipynb (ST-GNN, y_t15)",
@@ -658,7 +662,8 @@ def build_report() -> docx.Document:
         "Hình 3.1. Chia Hàng Xanh theo 5 fold thời gian có purging và benchmark METR-LA 32 cảm biến theo future holdout",
         "Hình 4.1. Biểu đồ SHAP Summary cho lớp 2 (LightGBM, t+15')",
         "Hình 4.2. Biểu đồ SHAP Force tại nút dễ ngập HX_04 lúc mưa lớn (t+15')",
-        "Hình 4.3. Diễn biến xác suất kẹt nặng P(lớp 2) qua 6 mốc thời gian quanh cơn mưa lớn",
+        "Hình 4.3. Biểu đồ SHAP Dependence của lượng mưa và mực triều cho lớp 2 (LightGBM, dữ liệu đa mức mưa, t+30')",
+        "Hình 4.4. Sóng kẹt nặng lan truyền quanh cơn mưa 50 mm/h ngày 12/11 qua 6 mốc thời gian (ST-GNN, t+15')",
         "Hình 5.1. So sánh lộ trình ngắn nhất tĩnh và lộ trình Dynamic Dijkstra né đoạn ngập Đinh Bộ Lĩnh E_13 (a) và né nút kẹt nặng HX_01 qua Cầu vượt Hàng Xanh HX_02 (b)",
     ]:
         add_bullet(doc, "- ", item)
@@ -1780,12 +1785,116 @@ def build_report() -> docx.Document:
         ],
     )
 
-    doc.add_heading("4.3.6. Ngưỡng mưa gây kẹt nặng", level=3)
-    add_todo(
+    doc.add_heading("4.3.6. Ngưỡng mưa gây kẹt nặng (dữ liệu đa mức mưa)", level=3)
+    add_rich_p(
         doc,
-        "Duy ([D2])",
-        "Chạy lại 03_models_evaluation/shap_analysis.py trên dữ liệu đa mức mưa 01_data_sample/mock_hang_xanh_multi_rain.csv "
-        "(40.160 dòng) và đọc SHAP Dependence Plot để tìm mức mưa bắt đầu gây kẹt nặng, đồng thời cập nhật Bảng 4.3 - Bảng 4.5.",
+        [
+            "Nhóm chạy lại phân tích SHAP trên dữ liệu đa mức mưa ",
+            ("code", "01_data_sample/mock_hang_xanh_multi_rain.csv"),
+            " của [T1] (21 ngày, 21 cơn mưa ở 4 mức 5, 15, 30 và 50 mm/h, thống nhất 6 nút ",
+            ("code", "flood_prone"),
+            " và có độ trễ lan truyền giữa các nút kề). Mô hình vẫn là LightGBM với cùng cách chia theo thời gian "
+            "có khoảng đệm (học trên 1.606 mốc đầu, giải thích trên 398-401 mốc cuối; phần giải thích có đủ 4 mức "
+            "mưa, mỗi mức một cơn), đồng thời đưa trực tiếp cờ ",
+            ("code", "flood_prone"),
+            " vào làm đặc trưng (",
+            ("code", "--add-flood-prone"),
+            ").",
+        ],
+    )
+    add_styled_table(
+        doc,
+        caption="Bảng 4.6. SHAP của nhóm mưa và tỷ lệ dự báo kẹt nặng theo từng mức mưa trên dữ liệu đa mức mưa (LightGBM)",
+        rows_data=[
+            ("Mức mưa lúc lập dự báo", "SHAP TB nhóm mưa (t+15')", "Dự báo kẹt nặng t+15'", "Dự báo kẹt nặng t+30'", "Dự báo kẹt nặng t+60'", "Thực tế kẹt nặng t+15'"),
+            ("0 mm/h", "-0,10", "1,0%", "0,8%", "0,7%", "1,1%"),
+            ("5 mm/h", "-0,12", "0,0%", "0,0%", "0,0%", "0,0%"),
+            ("15 mm/h", "0,10", "0,0%", "0,0%", "0,0%", "0,6%"),
+            ("30 mm/h", "0,26", "25,4%", "27,1%", "26,5%", "25,2%"),
+            ("50 mm/h", "0,45", "39,2%", "41,8%", "44,5%", "39,0%"),
+        ],
+        col_widths_cm=[3.0, 2.7, 2.4, 2.4, 2.4, 2.4],
+        font_size=9.5,
+        keep_together=True,
+    )
+    add_rich_p(
+        doc,
+        [
+            "Hình 4.3 (",
+            ("code", "03_models_evaluation/results/shap_multi_rain/dependence_rain_tide_lightgbm_flood_y_t30.png"),
+            ") cho thấy cùng xu hướng phân tách ngưỡng: SHAP riêng của biến ",
+            ("code", "rain_mm_h"),
+            " ở ",
+            ("code", "t+30'"),
+            " âm ở 0 và 5 mm/h, dao động quanh 0 ở 15 mm/h và dương rõ từ 30 mm/h trở lên (lưu ý: cột 2 của Bảng 4.6 "
+            "cộng tổng SHAP của cả 3 biến mưa tại ",
+            ("code", "t+15'"),
+            ", nên tại 15 mm/h có giá trị dương nhẹ +0,10 nhưng chưa đủ để mô hình dự báo lớp 2).",
+        ],
+    )
+    add_figure(
+        doc,
+        SHAP_MULTI_RAIN_DIR / "dependence_rain_tide_lightgbm_flood_y_t30.png",
+        "Hình 4.3. Biểu đồ SHAP Dependence của lượng mưa và mực triều cho lớp 2 (LightGBM, dữ liệu đa mức mưa, t+30').",
+        width_cm=14.5,
+    )
+    add_bullet(
+        doc,
+        "- Ngưỡng mưa nằm giữa 15 và 30 mm/h: ",
+        "Ở 15 mm/h mô hình chưa dự báo kẹt nặng lần nào (0%). Lên 30 mm/h thì khoảng một phần tư số dòng bị dự báo "
+        "kẹt nặng (25,4%-27,1%), và 50 mm/h tăng lên 39,2%-44,5%. Trong các mức có trong dữ liệu, 30 mm/h là mức "
+        "đầu tiên gây kẹt nặng, khớp với mốc \"mưa trên 30 mm/h\" trong đề cương.",
+    )
+    add_bullet(
+        doc,
+        "- Giới hạn diễn giải ngưỡng: ",
+        "Dữ liệu chỉ có 4 mức mưa rời rạc nên chưa xác định được điểm uốn chính xác bên trong khoảng (15, 30) mm/h. "
+        "Ngưỡng này cũng do script sinh dữ liệu quy định, nên kết quả khẳng định mô hình học đúng quy tắc dữ liệu "
+        "chứ chưa phải ngưỡng của giao thông thực tế.",
+    )
+    add_styled_table(
+        doc,
+        caption="Bảng 4.7. Tỷ trọng đóng góp trung bình |SHAP| theo nhóm biến trên dữ liệu đa mức mưa (LightGBM, lớp 2)",
+        rows_data=[
+            ("Nhóm đặc trưng", "t+15'", "t+30'", "t+60'"),
+            ("Giao thông hiện tại và quá khứ", "77,9%", "63,9%", "25,8%"),
+            ("Mưa (rain_mm_h, rain_cum_3h_mm, rain_level)", "12,2%", "17,5%", "10,2%"),
+            ("Ngập (flood_prone, 6 nút)", "1,0%", "5,3%", "39,8%"),
+            ("Lan truyền từ nút nguồn (upstream)", "1,7%", "2,6%", "7,2%"),
+            ("Triều cường (tide_level_m, tide_alert)", "2,5%", "0,8%", "5,3%"),
+            ("Thời gian, thời tiết khác, thuộc tính tĩnh", "4,7%", "10,0%", "11,6%"),
+        ],
+        col_widths_cm=[7.5, 2.6, 2.6, 2.6],
+        left_cols={0},
+        font_size=10.5,
+        keep_together=True,
+    )
+    add_rich_bullet(
+        doc,
+        "- ",
+        [
+            ("bold", "Cờ ngập flood_prone đã đo được tác động rõ rệt: "),
+            "Trên bản mô phỏng nền biến này gần 0% (Mục 4.3.5) do dữ liệu gây kẹt ở 11 nút lệch với 6 nút ngập. Sau "
+            "khi thống nhất 6 nút, ",
+            ("code", "flood_prone"),
+            " đóng góp 5,3% ở ",
+            ("code", "t+30'"),
+            " và vươn lên đứng đầu ở ",
+            ("code", "t+60'"),
+            " với 39,8%.",
+        ],
+    )
+    add_bullet(
+        doc,
+        "- Dự báo càng xa, trạng thái hiện tại càng ít giá trị: ",
+        "Nhóm giao thông hiện tại và quá khứ giảm từ 77,9% (t+15') xuống 25,8% (t+60'); khi dự báo xa 1 giờ, mô "
+        "hình dựa mạnh hơn vào thuộc tính dễ ngập, lượng mưa và tín hiệu lan truyền (tăng từ 1,7% lên 7,2%).",
+    )
+    add_bullet(
+        doc,
+        "- Tác động triều cường vẫn nhỏ (0,8%-5,3%): ",
+        "Chuỗi mực triều trong bộ 21 ngày chỉ lặp lại cửa sổ quan sát 05-07/11 nên biên độ biến thiên độc lập với "
+        "khung giờ còn hạn chế.",
     )
 
     doc.add_heading("4.4. Trực quan hóa bản đồ nhiệt lan truyền GIS (Folium)", level=2)
@@ -1817,10 +1926,14 @@ def build_report() -> docx.Document:
             ("code", "true_class"),
             " và ",
             ("code", "rain_mm_h"),
-            " để hiển thị khi bấm vào nút. Bản hiện tại dùng xác suất của LightGBM (",
+            " để hiển thị khi bấm vào nút. Bản đồ hiện dùng xác suất dự báo ngoài fold của mô hình ST-GNN (",
+            ("code", "03_models_evaluation/results/p_class2_stgnn.csv"),
+            "), đồng thời vẫn tương thích hoàn toàn với đầu ra LightGBM (",
             ("code", "export_p_class2.py"),
-            "); khi chuyển sang ST-GNN, chỉ cần truyền ",
-            ("code", "--proba 03_models_evaluation/results/p_class2_stgnn.csv"),
+            ") qua tham số ",
+            ("code", "--proba"),
+            " và cho phép chọn mốc khung hình tĩnh bằng ",
+            ("code", "--frames"),
             ".",
         ],
     )
@@ -1832,30 +1945,74 @@ def build_report() -> docx.Document:
     add_rich_bullet(doc, "- ", ["Vòng tròn nét đứt màu xanh lam đánh dấu 6 nút và 5 cạnh dễ ngập (", ("code", "flood_prone"), ")."])
     add_rich_bullet(doc, "- ", ["Bấm vào nút để xem xác suất, lớp dự báo, lớp thực tế và lượng mưa tại thời điểm lập dự báo."])
 
-    doc.add_heading("4.4.3. Kết quả trên dữ liệu mô phỏng (Hình 4.3)", level=3)
+    doc.add_heading("4.4.3. Kết quả với xác suất ST-GNN (Hình 4.4)", level=3)
+    add_rich_p(
+        doc,
+        [
+            "Hình 4.4 được xuất từ xác suất dự báo ngoài fold của mô hình ST-GNN (",
+            ("code", "03_models_evaluation/results/p_class2_stgnn.csv"),
+            ", chân trời ",
+            ("code", "t+15'"),
+            ") quanh cơn mưa 50 mm/h ngày 12/11 với 6 mốc thời gian được chọn theo các bước tăng số nút vượt ngưỡng ",
+            ("code", "P >= 0,5"),
+            ".",
+        ],
+    )
     add_figure(
         doc,
         HEATMAP_IMG,
-        "Hình 4.3. Diễn biến xác suất kẹt nặng P(lớp 2) quanh cơn mưa lớn 36 mm/h qua 6 khung thời gian (t+15').",
+        "Hình 4.4. Sóng kẹt nặng lan truyền quanh cơn mưa 50 mm/h ngày 12/11 qua 6 mốc thời gian (ST-GNN, t+15').",
         width_cm=14.5,
     )
-    add_rich_bullet(doc, "- ", ["Trên bản xác suất LightGBM (", ("code", "03_models_evaluation/results/p_class2_lightgbm.csv"), "), cơn mưa 36 mm/h ảnh hưởng đến các dự báo trong khoảng 07/11 03:45 đến 06:30."])
-    add_rich_bullet(doc, "- ", ["Lúc 04:30, 11 nút cùng chuyển sang đỏ (", ("code", "HX_01, 03, 04, 05, 11, 12, 14, 15, 17, 18, 20"), "). Đến 06:30, cả 11 nút cùng xanh trở lại; dự báo khớp với thực tế."])
-    add_rich_bullet(doc, "- ", ["9 nút còn lại giữ màu xanh trong suốt cơn mưa."])
-    add_rich_bullet(doc, "- ", ["Bản đồ này chưa cho thấy sóng kẹt lan dần từ nút này sang nút kề vì trong dữ liệu mô phỏng nền các nút dễ ngập bị kẹt đồng loạt; dữ liệu đa mức mưa ", ("code", "01_data_sample/mock_hang_xanh_multi_rain.csv"), " có thêm độ trễ lan truyền sẽ được kiểm chứng lại ở bước ", ("code", "[D2]"), "."])
-    add_todo(
+    add_styled_table(
         doc,
-        "Duy ([D2])",
-        "Thay Hình 4.3 bằng ảnh chạy lại với python 01_data_sample/build_propagation_heatmap.py --proba 03_models_evaluation/results/p_class2_stgnn.csv và mô tả quá trình lan truyền sóng qua từng mốc trên dữ liệu đa mức mưa.",
+        caption="Bảng 4.8. Diễn biến sóng kẹt nặng dự báo của ST-GNN qua 6 mốc thời gian quanh cơn mưa 50 mm/h ngày 12/11 (t+15')",
+        rows_data=[
+            ("Thời điểm", "Số nút P ≥ 0,5", "Diễn biến dự báo ST-GNN (đối chiếu nhãn thực tế)"),
+            ("06:15", "0", "Bắt đầu mưa, mạng lưới còn thông thoáng (thực tế: 0 nút lớp 2)"),
+            ("06:30", "2", "HX_11 và HX_15 (nút dễ ngập) vượt ngưỡng trước (thực tế: 5 nút ngập)"),
+            ("07:00", "6", "Đủ 6 nút dễ ngập: HX_03, 04, 11, 14, 15, 18 (khớp đủ 6/6 nút ngập)"),
+            ("07:15", "9", "Lan sang nút trung tâm HX_01 và nút kề HX_06, HX_10 (báo sớm 30-60 phút so với mốc lớp 2 thực tế)"),
+            ("08:00", "11", "Lan tiếp tới HX_16 (đúng thực tế) và HX_13 (báo động nhầm, thực tế lớp 1)"),
+            ("09:00", "12", "Thêm HX_02 trên Điện Biên Phủ (báo động nhầm, thực tế lớp 1; thực tế 12/11 đạt tối đa 10 nút lớp 2)"),
+        ],
+        col_widths_cm=[2.3, 2.8, 10.2],
+        left_cols={2},
+        font_size=10.0,
+        keep_together=True,
+    )
+    add_bullet(
+        doc,
+        "- Bản đồ đã thể hiện rõ sóng lan truyền: ",
+        "Khác với bản mô phỏng nền Tuần 4-6 (11 nút kẹt đồng loạt), trên dữ liệu đa mức mưa [T1] kẹt nặng khởi phát "
+        "tại 6 nút dễ ngập rồi lan dần ra nút trung tâm HX_01 và các trục lân cận theo từng bước 15-60 phút, mô tả "
+        "hiện tượng hàng đợi xe xếp hàng lan ngược từ nút bị ngập về phía sau.",
+    )
+    add_bullet(
+        doc,
+        "- Đối chiếu nhãn thực tế trên 8 cơn mưa >= 30 mm/h: ",
+        "Các nút dễ ngập luôn kẹt trước và ST-GNN không bỏ sót nút kẹt nặng thật nào (0 nút bị bỏ sót). Thứ tự các "
+        "nút bị kẹt khớp nhãn thực tế; riêng ngày 12/11, nhóm nút ngập lệch 0-15 phút (06:30-07:00 so với 06:30-06:45), "
+        "HX_01/HX_16 báo sớm 15-30 phút, còn HX_06 và HX_10 báo sớm 45-60 phút (07:15 so với 08:00 và 08:15). Mưa "
+        "50 mm/h thực tế lan ra 10-12 nút (ngày 16/11 đạt đủ 12 nút), còn mưa 30 mm/h có lúc chỉ dừng ở 6 nút dễ ngập "
+        "(ngày 15/11 và 19/11).",
+    )
+    add_bullet(
+        doc,
+        "- Báo động nhầm ở vùng ranh giới lớp 1/lớp 2: ",
+        "Ngay trong cơn mưa 50 mm/h ngày 12/11 (Hình 4.4), HX_13 (11 mốc từ 08:00, P tối đa 0,861) và HX_02 (2 mốc "
+        "từ 09:00, P tối đa 0,604) chỉ ở trạng thái thực tế lớp 1 (ùn ứ) chứ chưa đạt lớp 2; hiện tượng tương tự "
+        "xảy ra ở cơn mưa 30 mm/h ngày 11/11 (HX_02, HX_13) và cơn mưa 50 mm/h ngày 20/11 (HX_02). Kết quả này nhất "
+        "quán với phân tích ma trận nhầm lẫn ở Mục 4.2.5.",
     )
 
     doc.add_heading("4.5. Thảo luận hạn chế thực nghiệm", level=2)
-    add_bullet(doc, "- Phân biệt dữ liệu mô phỏng và dữ liệu thật: ", "Các kết quả SHAP và bản đồ nhiệt trên cụm Hàng Xanh phụ thuộc vào quy tắc sinh dữ liệu mô phỏng, trong khi tập METR-LA phản ánh chuỗi đo thực tế nhưng không có yếu tố mưa ngập.")
-    add_bullet(doc, "- Độ trễ lan truyền và định nghĩa vùng ngập: ", "Trên bản mock Tuần 4-6, 11 nút chuyển kẹt nặng đồng loạt sau 1 giờ mưa và có sai lệch với 6 nút flood_prone của [H1]; phần này được khắc phục ở bản dữ liệu nâng cấp [T1] Tuần 7.")
+    add_bullet(doc, "- Phân biệt dữ liệu mô phỏng và dữ liệu thật: ", "Các kết quả SHAP (ngưỡng mưa 15-30 mm/h, tỷ trọng flood_prone 39,8% ở t+60') và thứ tự lan truyền trên cụm Hàng Xanh đều chịu chi phối bởi quy tắc sinh dữ liệu mô phỏng nên khẳng định mô hình và phần giải thích học đúng quy tắc dữ liệu, chưa phải kết luận về giao thông thật; tập METR-LA phản ánh chuỗi đo thực tế nhưng thiếu biến mưa ngập nên không kiểm chứng được ngưỡng mưa trên dữ liệu thật.")
+    add_bullet(doc, "- Giới hạn tập giải thích SHAP và tín hiệu triều cường: ", "Dù bản đa mức mưa [T1] đã khắc phục lỗi 11 nút kẹt đồng loạt ở Tuần 4-6 (thống nhất 6 nút flood_prone và thêm độ trễ lan truyền), tập kiểm tra SHAP vẫn chỉ chứa 1 cơn mưa cho mỗi mức (5/15/30/50 mm/h) và chuỗi triều cường lặp lại cửa sổ 3 ngày 05-07/11 nên đóng góp triều còn nhỏ (0,8%-5,3%).")
+    add_bullet(doc, "- Hướng đặc trưng lan truyền cho hàng đợi ngược: ", "Trong dữ liệu Hàng Xanh, sóng kẹt lan ngược từ nút bị ngập phía trước về các nút phía sau, trong khi đặc trưng upstream_speed_min mới tổng hợp các nút phía sau đổ vào; cần bổ sung đặc trưng hướng xuôi dòng (downstream) trong hướng phát triển.")
     add_bullet(doc, "- Benchmark một lượt chạy: ", "Kết quả METR-LA 32 và 207 cảm biến đều là một seed trên một giai đoạn kiểm tra; các chênh lệch dưới 1 điểm F1 chưa đủ để xếp hạng mô hình. Cần thêm nhiều seed hoặc nhiều giai đoạn kiểm tra độc lập để đánh giá độ ổn định.")
     add_bullet(doc, "- Mục tiêu Recall/F1 chưa đạt trên dữ liệu thật: ", "Trên METR-LA, chưa mô hình nào đạt đồng thời Recall 85% và F1 80%; hai mục tiêu này mâu thuẫn với nhau ở các mô hình đã thử, và phần lớn cải thiện F1 so với mô hình gốc đến từ việc chọn ngưỡng trên validation.")
     add_bullet(doc, "- Thiếu đối chứng và đo lường: ", "XGBoost chưa có kết quả theo cùng giao thức; độ trễ suy luận chỉ đo theo lô trên CPU cho nhánh Hàng Xanh và METR-LA 32 cảm biến, chưa đo ở lượt 207 cảm biến; xác suất đầu ra chưa được hiệu chuẩn.")
-    add_todo(doc, "Duy ([D2])", "Cập nhật lại phần hạn chế SHAP/GIS sau khi chạy xong trên dữ liệu đa mức mưa [T1] và ST-GNN [T2].")
 
     # =========================================================================
     # CHƯƠNG 5
@@ -2305,10 +2462,10 @@ def build_report() -> docx.Document:
             ("Xuất bản đồ tĩnh đồ thị (Hình 2.1)", "python 01_data_sample/plot_gis_graph_figure.py"),
             ("Chạy lọc đặc trưng & Hình 2.2", "python 02_feature_selection/01_feature_selection_pipeline.py\npython 02_feature_selection/plot_feature_selection_figure.py"),
             ("Chạy Baseline ML & pipeline ST-GNN", "python 03_models_evaluation/mock_ml_pipeline.py\npython 03_models_evaluation/export_p_class2.py\npython 03_models_evaluation/run_week7.py\npython 03_models_evaluation/build_benchmark_table.py"),
-            ("Chạy phân tích SHAP & Heatmap", "python 03_models_evaluation/shap_analysis.py\npython 01_data_sample/build_propagation_heatmap.py"),
+            ("Chạy phân tích SHAP & Heatmap", "python 03_models_evaluation/shap_analysis.py --data 01_data_sample/mock_hang_xanh_multi_rain.csv --add-flood-prone --out-dir 03_models_evaluation/results/shap_multi_rain\npython 01_data_sample/build_propagation_heatmap.py --proba 03_models_evaluation/results/p_class2_stgnn.csv"),
             ("Chạy thử Dynamic Dijkstra & Hình 5.1", "python 04_knowledge_graph_demo/dynamic_routing.py\npython 04_knowledge_graph_demo/traffic_kg_agent.py\npython 04_knowledge_graph_demo/plot_dynamic_dijkstra_figure.py"),
             ("Tạo lại Báo cáo Word & Slide 28 trang", "python 05_report_slides/generate_final_report_template.py\npython 05_report_slides/generate_presentation_slides.py"),
-            ("Chạy toàn bộ unit tests (92 tests)", "pytest -q"),
+            ("Chạy toàn bộ unit tests (95 tests)", "pytest -q"),
         ],
         col_widths_cm=[5.2, 10.1],
         left_cols={0, 1},

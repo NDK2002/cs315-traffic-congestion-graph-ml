@@ -57,8 +57,8 @@
 | Tuần 4 | 11/11 - 17/11 | Trích xuất đồ thị Hàng Xanh, dựng bản đồ kiểm tra GIS, mock ML pipeline, khảo sát 4 bài báo có DOI, khung Traffic KG và Báo cáo Tuần 4. | Cả nhóm | 100% (PR #1-#7) |
 | Tuần 5 | 18/11 - 24/11 | Sửa lỗi đồ thị (`E_38`, `oneway` Nguyễn Gia Trí) và gắn cờ `flood_prone`; chạy phân tích SHAP; chuẩn bị 2 nhánh dữ liệu và Báo cáo Tuần 5. | Cả nhóm | 80% |
 | Tuần 6 | 25/11 - 01/12 | Hoàn thành Feature Selection (`selected_features.json`, PR #9), Dynamic Dijkstra (PR #10), bản đồ nhiệt lan truyền `Folium` (PR #11), prototype AI Agent (PR #12); đang hoàn thiện dữ liệu đa mức mưa, `METR-LA` và ST-GNN. | Cả nhóm | 65% (PR #8-#12) |
-| Tuần 7 | 02/12 - 08/12 | Hoàn thiện ST-GNN và bảng đối chứng benchmark; cập nhật bản đồ nhiệt và AI Agent dùng xác suất ST-GNN; viết toàn văn Báo cáo đồ án. | Cả nhóm | 90% (Đã merge PR #15-#23: xong `[T1]`, `[T2]`, `[T3]`, `[H1]`, `[K1]`, `[K2]`, `[D1]`, `[S1]`, `[S2]` và phần `[H2]` đủ đầu vào; còn `[D2]` và ghép cuối `[H2]`) |
-| Tuần 8 | 09/12 - 15/12 | Làm slide thuyết trình, quay video demo và báo cáo nghiệm thu với ThS. Đặng Việt Dũng. | Cả nhóm | 60% (Xong 24/28 slide: Slide 1-18, 23-28; Báo cáo còn 3 `[TODO]` `[D2]`; chờ Slide 19-22 `[D2]` và quay video demo) |
+| Tuần 7 | 02/12 - 08/12 | Hoàn thiện ST-GNN và bảng đối chứng benchmark; cập nhật bản đồ nhiệt và AI Agent dùng xác suất ST-GNN; viết toàn văn Báo cáo đồ án. | Cả nhóm | 100% (Đã merge PR #15-#25: hoàn tất `[T1]`, `[T2]`, `[T3]`, `[H1]`, `[K1]`, `[K2]`, `[D1]`, `[D2]`, `[S1]`, `[S2]` và ghép báo cáo `[H2]` còn `0` `[TODO]`) |
+| Tuần 8 | 09/12 - 15/12 | Làm slide thuyết trình, quay video demo và báo cáo nghiệm thu với ThS. Đặng Việt Dũng. | Cả nhóm | 80% (Hoàn thiện 28/28 slide không còn `[TODO]`, Báo cáo 0 `[TODO]`, `95/95` test pass; còn cập nhật TOC/PDF, quay Video Demo 3 phút & tổng duyệt 13–14/12) |
 
 ## Công nghệ sử dụng
 
@@ -66,7 +66,7 @@
 (32 cảm biến/84 ngày), Hàng Xanh đa mức mưa đúng 6 nút ngập có độ trễ lan, notebook ST-GNN/Ensemble
 đã chạy Hàng Xanh 5-fold CV và METR-LA với train/validation/test tương lai riêng, có hai file đầu ra theo email.
 Xem [dữ liệu T1](01_data_sample/README.md) và [mô hình T2](03_models_evaluation/README.md).
-Cài môi trường mô hình bằng `pip install -r requirements-stgnn.txt`. Toàn repo **92 test pass** (`pytest -q`).
+Cài môi trường mô hình bằng `pip install -r requirements-stgnn.txt`. Toàn repo **95 test pass** (`pytest -q`).
 Hàng Xanh đạt mục tiêu Recall/F1 trung bình cả 3 horizon; METR-LA tập con chưa đạt đồng thời Recall 85%/F1 80%.
 Bảng đối chứng trên cùng test tách tác động của đổi ngưỡng và kiến trúc; giữ đầy đủ các giới hạn trong CSV/notebook.
 

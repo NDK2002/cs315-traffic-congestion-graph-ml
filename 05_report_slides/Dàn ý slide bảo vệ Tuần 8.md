@@ -78,13 +78,13 @@
 - **Slide 18 - Phân tích sự suy giảm hiệu năng theo chân trời $t+15' \rightarrow t+60'$:**
   - Biểu đồ so sánh `F1` lớp 2 ở 3 mốc dự báo: khi dự báo xa hơn (`60'`), thông tin lan truyền không gian trên đồ thị giúp giữ `Recall` ổn định hơn mô hình cục bộ từng nút.
 - **Slide 19 - Giải thích toàn cục bằng SHAP Summary & Group Importance (`[D2]`):**
-  - SHAP Summary trên dữ liệu đa mức mưa (`03_models_evaluation/results/shap_multi_rain/summary_lightgbm_flood_y_t60.png`) và bảng tỷ trọng nhóm biến của `LightGBM` (`Bảng 4.6`, `group_importance_lightgbm_flood.csv`): `t+15'` giao thông hiện tại 77.9%, `t+60'` cờ ngập `flood_prone` 39.8% *(không gọi SHAP mô hình cây là giải thích ST-GNN)*.
+  - SHAP Summary trên dữ liệu đa mức mưa (`03_models_evaluation/results/shap_multi_rain/summary_lightgbm_flood_y_t60.png`) và bảng tỷ trọng 6 nhóm biến của `LightGBM` (`Bảng 4.7`, `group_importance_lightgbm_flood.csv`): `t+15'` giao thông hiện tại `77,9%`, `t+60'` cờ ngập `flood_prone` `39,8%` *(không gọi SHAP mô hình cây là giải thích ST-GNN)*.
 - **Slide 20 - Phân tích ngưỡng mưa (SHAP Dependence) & Giải thích cục bộ tại nút ngập:**
-  - `Hình 4.4` SHAP Dependence (`shap_multi_rain/dependence_rain_tide_lightgbm_flood_y_t30.png`): ngưỡng mưa gây kẹt nặng nằm giữa 15 và 30 mm/h + SHAP Force tại nút ngập Đinh Bộ Lĩnh `HX_04` lúc mưa 50 mm/h (`shap_multi_rain/force_lightgbm_flood_y_t15_node04.png`).
-- **Slide 21 - Bản đồ nhiệt GIS (`Folium`) theo dõi sóng lan truyền (`[D1]`):**
-  - `Hình 4.3` (6 khung hình tiến triển xác suất $P(y=2)$ trước - trong - sau cơn mưa lớn trên nền 6 nút và 5 cạnh `flood_prone`).
+  - `Hình 4.3` SHAP Dependence (`shap_multi_rain/dependence_rain_tide_lightgbm_flood_y_t30.png`) & `Bảng 4.6`: ngưỡng mưa gây kẹt nặng nằm giữa `15` và `30 mm/h` + SHAP Force tại nút ngập Đinh Bộ Lĩnh `HX_04` lúc mưa `50 mm/h` (`shap_multi_rain/force_lightgbm_flood_y_t15_node04.png`).
+- **Slide 21 - Bản đồ nhiệt GIS (`Folium`) theo dõi sóng lan truyền (`[D1]`/`[D2]`):**
+  - `Hình 4.4` & `Bảng 4.8` (6 khung hình tiến triển xác suất $P(y=2)$ từ ST-GNN quanh cơn mưa `50 mm/h` ngày `12/11` trên nền 6 nút và 5 cạnh `flood_prone`, kèm phân tích đối chiếu nhãn thật và báo động nhầm `HX_13`, `HX_02`).
 - **Slide 22 - Thảo luận trung thực các phát hiện & giới hạn thực nghiệm:**
-  - Khác biệt giữa dữ liệu cảm biến thực `METR-LA` và dữ liệu mô phỏng có điều kiện Hàng Xanh; tác động của biên độ triều trong cửa sổ quan sát.
+  - Đối chiếu kết quả `[K2]` & `[D2]` giữa `METR-LA` (32/207 cảm biến) và Hàng Xanh đa mức mưa; tổng kết các hạn chế đã xử lý và còn tồn tại *(đã gỡ `[TODO]` cuối)*.
 
 ### Phần 5. Traffic Knowledge Graph, AI Agent, Demo & Kết luận (Slide 23 - 28 | Hoàng Cao Sơn & Hôn)
 
@@ -140,9 +140,9 @@ Lời dẫn chi tiết đã được nhúng trực tiếp vào phần **Speaker 
 
 ---
 
-## VI. Checklist tổng duyệt & ghép hồ sơ (`[H2]` — cập nhật `10/12/2026`)
+## VI. Checklist tổng duyệt & ghép hồ sơ (`[H2]` — cập nhật `12/12/2026`)
 
-- [ ] **07–11/12 (hoàn tất Giai đoạn 2):** Đã merge `[K2]` (`PR #22`) và `[S2]` (`PR #21`) nối tiếp Giai đoạn 1 (`PR #15`, `#17–#20`), rà soát và tích hợp tại commit `6991de7` + cập nhật `[H2]` ngày `10/12/2026`. Còn chờ `[T3]` (quá mốc dự phòng `09/12`) và `[D2]` (mốc dự phòng `10/12`). *Kiểm chứng ngày `10/12/2026`: `python -m pytest -q` đạt **`92 passed`**.*
-- [ ] **08–12/12 (ghép báo cáo & PDF):** Đã sao lưu (`_backup_2026-12-10.local/`), ghép Tóm tắt/Abstract, Ch.1, Ch.2 (chốt mục giảm 40% chiều), Ch.4 (`[K2]`+`[D1]`), Ch.5 (`[S1]`/`[S2]`), Ch.6, Phụ lục, rà 9 trích dẫn IEEE/DOI và `XGBoost`, cập nhật `Báo cáo Tuần 7.docx` (`10/12`). Còn xử lý `8` thẻ `[TODO]` cuối (`5` `[T3]` + `3` `[D2]`), xóa bảng phân công nội bộ, cập nhật Mục lục trong Word và xuất PDF (`12/12`).
-- [ ] **09/12 - 12/12 (28 slide & Video Demo):** Đã hoàn thiện **`18/28` slide** (`Slide 1–10`, `Slide 17–18` kèm `benchmark_horizon_comparison.png`, `Slide 23–28`) không còn `[TODO]`; còn `10` slide (`Slide 11–16` `[T3]`, `Slide 19–22` `[D2]`) và quay/dựng Video Demo 3 phút đủ 4 cảnh (Cảnh 2 chờ heatmap ST-GNN từ `[D2]`).
+- [x] **07–12/12 (hoàn tất Giai đoạn 2):** Đã merge trọn vẹn toàn bộ PR Giai đoạn 1–2 (`PR #15`, `#17–#25`: `[T1]`, `[T2]`, `[T3]`, `[K1]`, `[K2]`, `[D1]`, `[D2]`, `[S1]`, `[S2]`). *Kiểm chứng ngày `12/12/2026`: `python -m pytest -q` đạt **`95 passed`**.*
+- [ ] **08–12/12 (ghép báo cáo & PDF):** Đã sao lưu (`_backup_2026-12-12.local/`), ghép đủ 6 chương (`0` thẻ `[TODO]` còn lại), đồng bộ Danh mục `Bảng 4.1–4.8` / `Hình 4.1–4.4`, Tóm tắt/Abstract, Chương 6, 9 trích dẫn IEEE/DOI và `Bảng A.2`. Còn bước mở Word bấm `Update Field` cập nhật số trang Mục lục và xuất bản PDF (`12/12`).
+- [ ] **09/12 - 12/12 (28 slide & Video Demo):** Đã hoàn thiện **`28/28` slide** (`0` `[TODO]`, đủ speaker notes, đồng bộ `[T3]` Slide 11–16, `[K2]` Slide 17–18, `[D2]` Slide 19–22 và `[H2]` Slide 27); còn quay/dựng Video Demo 3 phút đủ 4 cảnh (đã sẵn sàng cả `hang_xanh_traffic_propagation_heatmap.html` ST-GNN cho Cảnh 2).
 - [ ] **13/12 - 14/12 (tổng duyệt & khóa hồ sơ):** Tổng duyệt chạy giờ cả 5 thành viên (`22 - 25 phút` + `3 phút` video), rà soát 4 câu hỏi phản biện, xác nhận yêu cầu nộp với ThS. Đặng Việt Dũng và kiểm tra đường dẫn repo GitHub sạch trước mốc bảo vệ dự kiến `15/12/2026`.

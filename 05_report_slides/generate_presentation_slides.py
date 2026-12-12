@@ -1092,31 +1092,32 @@ def build_slides() -> Presentation:
         6.55,
         1.26,
         6.23,
-        2.66,
+        2.96,
         rows_data=[
-            ("Nhóm đặc trưng (Bảng 4.6)", "t+15'", "t+30'", "t+60'"),
-            ("Giao thông hiện tại & quá khứ", "77.9%", "63.9%", "25.8%"),
-            ("Mưa (rain_mm_h, rain_cum_3h_mm, rain_level)", "12.2%", "17.5%", "10.2%"),
-            ("Ngập (flood_prone, 6 nút)", "1.0%", "5.3%", "39.8%"),
-            ("Lan truyền từ nút nguồn", "1.7%", "2.6%", "7.2%"),
-            ("Triều cường", "2.5%", "0.8%", "5.3%"),
+            ("Nhóm đặc trưng (Bảng 4.7)", "t+15'", "t+30'", "t+60'"),
+            ("Giao thông hiện tại & quá khứ", "77,9%", "63,9%", "25,8%"),
+            ("Mưa (rain_mm_h, rain_cum_3h_mm, rain_level)", "12,2%", "17,5%", "10,2%"),
+            ("Ngập (flood_prone, 6 nút)", "1,0%", "5,3%", "39,8%"),
+            ("Lan truyền từ nút nguồn", "1,7%", "2,6%", "7,2%"),
+            ("Triều cường", "2,5%", "0,8%", "5,3%"),
+            ("Thời gian, thời tiết khác, thuộc tính tĩnh", "4,7%", "10,0%", "11,6%"),
         ],
         col_widths_in=[3.53, 0.90, 0.90, 0.90],
-        font_size=10.5,
+        font_size=10.0,
         left_cols={0},
         highlight_rows={3},
     )
     add_card(
         s19,
         6.55,
-        4.04,
+        4.34,
         6.23,
-        2.77,
+        2.47,
         "Đọc kết quả SHAP theo nhóm biến",
         [
-            ("Cách tính: ", "Cộng SHAP các biến cùng nhóm trên từng dòng, rồi lấy trung bình trị tuyệt đối."),
-            ("Dự báo gần (t+15'): ", "Mô hình dựa chủ yếu vào tình trạng giao thông hiện tại (77.9%)."),
-            ("Dự báo xa (t+60'): ", "Cờ ngập flood_prone đứng đầu (39.8%): đoán xa 1 giờ thì việc nút có dễ ngập không quan trọng hơn tình trạng hiện tại."),
+            ("Cách tính: ", "Cộng SHAP các biến cùng nhóm trên từng dòng rồi lấy trung bình trị tuyệt đối (tổng 6 nhóm = 100%)."),
+            ("Dự báo gần (t+15'): ", "Mô hình dựa chủ yếu vào trạng thái giao thông hiện tại (77,9%)."),
+            ("Dự báo xa (t+60'): ", "Cờ ngập flood_prone vươn lên đứng đầu (39,8%), lan truyền tăng lên 7,2%."),
         ],
         accent=TEAL,
         font_size=11.0,
@@ -1124,9 +1125,9 @@ def build_slides() -> Presentation:
     set_notes(
         s19,
         "Slide 19 - SHAP theo nhóm biến (Vũ Văn Duy):\n"
-        "- SHAP cho biết mỗi đặc trưng đẩy dự báo kẹt nặng lên hay xuống bao nhiêu. Nhóm em cộng SHAP các biến cùng nhóm vì 3 biến mưa liên quan chặt với nhau.\n"
+        "- SHAP giải thích mô hình cây LightGBM (không gọi là giải thích ST-GNN). Nhóm cộng SHAP các biến cùng nhóm trước khi lấy trị tuyệt đối (Bảng 4.7, tổng 6 nhóm = 100%).\n"
         "- Dữ liệu đa mức mưa của Trung có 4 mức 5/15/30/50 mm/h và dùng chung 6 nút flood_prone.\n"
-        "- Dự báo 15 phút: giao thông hiện tại chiếm 77.9%. Dự báo 60 phút: cờ ngập lên đầu với 39.8%.\n"
+        "- Dự báo 15 phút: giao thông hiện tại chiếm 77,9%. Dự báo 60 phút: cờ ngập flood_prone lên đầu với 39,8%.\n"
         "- Lưu ý: đây là dữ liệu mô phỏng, kết quả cho thấy mô hình học đúng quy tắc của dữ liệu.",
     )
 
@@ -1140,7 +1141,7 @@ def build_slides() -> Presentation:
         1.26,
         6.00,
         2.58,
-        caption="Hình 4.4. SHAP Dependence của mưa và triều cho lớp 2 (đa mức mưa, t+30').",
+        caption="Hình 4.3. SHAP Dependence của mưa và triều cho lớp 2 (đa mức mưa, t+30').",
     )
     add_picture_fit(
         s20,
@@ -1157,11 +1158,11 @@ def build_slides() -> Presentation:
         4.02,
         12.23,
         2.82,
-        "Ngưỡng mưa gây kẹt nặng (Bảng 4.5)",
+        "Ngưỡng mưa gây kẹt nặng (Bảng 4.6)",
         [
-            ("Ngưỡng nằm giữa 15 và 30 mm/h: ", "Mưa 15 mm/h chưa có dự báo kẹt nặng nào (0%). Mưa 30 mm/h: 25-27% số dòng bị dự báo kẹt nặng. Mưa 50 mm/h: 39-45%."),
-            ("Giải thích cục bộ tại HX_04: ", "Lúc mưa 50 mm/h, speed_ratio đã xuống 0.08 nên đẩy mạnh dự báo sang lớp 2, đúng với thực tế."),
-            ("Giới hạn: ", "Dữ liệu chỉ có 4 mức mưa nên chưa biết ngưỡng chính xác. Ngưỡng do script sinh dữ liệu quy định."),
+            ("Ngưỡng nằm giữa 15 và 30 mm/h: ", "Mưa 15 mm/h chưa có dự báo kẹt nặng nào (0%). Mưa 30 mm/h: 25,4–27,1% số dòng bị dự báo kẹt nặng; mưa 50 mm/h: 39,2–44,5%."),
+            ("Giải thích cục bộ tại HX_04: ", "Lúc mưa 50 mm/h (24/11 08:30), speed_ratio xuống 0,08 và speed_kmh = 3,04 nên đẩy mạnh dự báo sang lớp 2, khớp thực tế."),
+            ("Lưu ý & giới hạn: ", "Bảng 4.6 cộng 3 biến mưa tại t+15', còn Hình 4.3 vẽ riêng rain_mm_h tại t+30'; dữ liệu chỉ có 4 mức mưa rời rạc theo quy tắc mô phỏng."),
         ],
         accent=BLUE,
         font_size=12.0,
@@ -1169,15 +1170,15 @@ def build_slides() -> Presentation:
     set_notes(
         s20,
         "Slide 20 - Ngưỡng mưa (Vũ Văn Duy):\n"
-        "- Biểu đồ bên trái: SHAP của lượng mưa âm ở 0 và 5 mm/h, quanh 0 ở 15 mm/h, dương rõ từ 30 mm/h.\n"
-        "- Nghĩa là ngưỡng mưa gây kẹt nặng nằm giữa 15 và 30 mm/h, khớp mốc 'mưa trên 30 mm/h' trong đề cương.\n"
-        "- Biểu đồ bên phải: tại HX_04 lúc mưa 50 mm/h, xe đã gần đứng yên (speed_ratio 0.08) nên mô hình dự báo kẹt nặng.\n"
-        "- Giới hạn: chỉ có 4 mức mưa, và ngưỡng là do dữ liệu mô phỏng đặt ra.",
+        "- Hình 4.3 bên trái: SHAP riêng của rain_mm_h tại t+30' âm ở 0 và 5 mm/h, quanh 0 ở 15 mm/h, dương rõ từ 30 mm/h.\n"
+        "- Bảng 4.6: ngưỡng mưa gây kẹt nặng nằm giữa 15 và 30 mm/h (0% ở 15 mm/h so với 25-27% ở 30 mm/h), khớp mốc 'mưa trên 30 mm/h' trong đề cương.\n"
+        "- Hình bên phải: tại HX_04 lúc mưa 50 mm/h, xe gần đứng yên (speed_ratio 0,08) nên mô hình dự báo kẹt nặng.\n"
+        "- Giới hạn: chỉ có 4 mức mưa rời rạc và ngưỡng là do dữ liệu mô phỏng đặt ra.",
     )
 
-    # Slide 21: Bản đồ nhiệt GIS (Folium) theo dõi sóng lan truyền ([D1])
+    # Slide 21: Bản đồ nhiệt GIS (Folium) theo dõi sóng lan truyền ([D1]/[D2])
     s21 = new_blank_slide(prs)
-    add_chrome(s21, "Phần 4/5 • Bản đồ nhiệt GIS", "Bản đồ nhiệt GIS (Folium) theo dõi sóng lan truyền ([D1])", "Vũ Văn Duy (5.0')", 21, AMBER)
+    add_chrome(s21, "Phần 4/5 • Bản đồ nhiệt GIS", "Bản đồ nhiệt GIS (Folium) theo dõi sóng lan truyền ([D1]/[D2])", "Vũ Văn Duy (5.0')", 21, AMBER)
     add_picture_fit(
         s21,
         IMG_HEATMAP_4_3,
@@ -1185,7 +1186,7 @@ def build_slides() -> Presentation:
         1.26,
         7.55,
         5.55,
-        caption="Hình 4.3. Sóng kẹt nặng lan truyền quanh cơn mưa 50 mm/h ngày 12/11 (ST-GNN, t+15').",
+        caption="Hình 4.4. Sóng kẹt nặng lan truyền quanh cơn mưa 50 mm/h ngày 12/11 (ST-GNN, t+15').",
     )
     add_card(
         s21,
@@ -1193,23 +1194,23 @@ def build_slides() -> Presentation:
         1.26,
         4.43,
         5.55,
-        "Sóng kẹt lan truyền (ST-GNN)",
+        "Sóng kẹt lan truyền (ST-GNN, Bảng 4.8)",
         [
-            ("06:30: ", "2 nút dễ ngập HX_11, HX_15 kẹt trước."),
-            ("07:00: ", "Đủ 6 nút dễ ngập (vòng xanh nét đứt)."),
-            ("07:15 - 09:00: ", "Lan sang nút trung tâm HX_01, rồi HX_06, HX_10, HX_16, HX_13, HX_02 (tổng 12 nút)."),
-            ("So với thực tế: ", "Đúng thứ tự, lệch 15 - 30 phút. Có báo động nhầm ở HX_02, HX_13 trong cơn mưa 30 mm/h ngày 11/11."),
-            ("Cách đọc: ", "Nút càng đỏ, càng to thì xác suất kẹt nặng càng cao. Thanh trượt chạy từng bước 15 phút."),
+            ("06:30 – 07:00: ", "Khởi phát tại HX_11, HX_15 (2 nút), sau đó phủ đủ 6/6 nút dễ ngập (vòng xanh nét đứt)."),
+            ("07:15 – 09:00: ", "Lan sang nút trung tâm HX_01 và HX_06, HX_10, HX_16 (10 nút kẹt thật) cùng HX_13, HX_02 (tổng 12 nút P ≥ 0,5)."),
+            ("Đối chiếu 8 cơn ≥ 30 mm/h: ", "Không bỏ sót nút kẹt thật nào; độ lệch 15–60' (nhóm ngập 0–15', HX_06/HX_10 báo sớm 45–60')."),
+            ("Báo động nhầm ranh giới: ", "HX_13 và HX_02 ngày 12/11 (và 11/11) thực tế ở lớp 1 (ùn ứ), nhất quán với Mục 4.2.5."),
+            ("Cách đọc: ", "Nút càng đỏ, càng to thì P(y=2) càng cao; thanh trượt HTML chạy từng bước 15 phút."),
         ],
         accent=TEAL,
-        font_size=11.5,
+        font_size=11.0,
     )
     set_notes(
         s21,
-        "Slide 21 - Bản đồ nhiệt (Vũ Văn Duy):\n"
-        "- Bản đồ dùng xác suất kẹt nặng của ST-GNN trên phần dữ liệu mô hình chưa học.\n"
-        "- Cơn mưa 50 mm/h ngày 12/11: các nút dễ ngập kẹt trước, sau đó kẹt lan ra nút trung tâm và các nút xung quanh. Đây là xe xếp hàng lan ngược từ nút bị ngập.\n"
-        "- Thứ tự lan khớp thực tế, lệch 15 - 30 phút. Có báo động nhầm ở vài nút.\n"
+        "Slide 21 - Bản đồ nhiệt ST-GNN (Vũ Văn Duy):\n"
+        "- Hình 4.4 và Bảng 4.8 dùng xác suất ngoài fold của ST-GNN (p_class2_stgnn.csv, t+15').\n"
+        "- Cơn mưa 50 mm/h ngày 12/11: kẹt khởi phát ở 6 nút dễ ngập rồi lan ra nút trung tâm HX_01 và các nút xung quanh (hàng đợi xe xếp hàng lan ngược).\n"
+        "- Trên cả 8 cơn mưa >= 30 mm/h, ST-GNN không bỏ sót nút kẹt thật nào; riêng ngày 12/11 thực tế có 10 nút lớp 2, còn HX_13 và HX_02 đang ở lớp 1 (ùn ứ) nên bị báo động nhầm (tương tự ngày 11/11), thời điểm lệch 15-60 phút tùy nút.\n"
         "- Demo: mở file hang_xanh_traffic_propagation_heatmap.html và kéo thanh trượt.",
     )
 
@@ -1219,39 +1220,39 @@ def build_slides() -> Presentation:
     add_card(
         s22,
         0.55,
-        1.28,
+        1.26,
         5.95,
-        4.35,
-        "Phân biệt rạch ròi Dữ liệu thật vs Mô phỏng",
+        5.55,
+        "Phân biệt Dữ liệu thật vs Mô phỏng ([K2] & [D2])",
         [
-            ("Nhánh METR-LA (cảm biến thật): ", "Phản ánh nhiễu giao thông đô thị thực tế (tai nạn, giờ cao điểm), là thước đo khách quan nhất về năng lực ST-GNN nhưng thiếu biến mưa ngập."),
-            ("Nhánh Hàng Xanh (dữ liệu lai): ", "Đồ thị thật + mưa thật + lịch triều thật, nhưng chuỗi vận tốc là mô phỏng có điều kiện; metric cao trên mock dùng để kiểm chứng logic pipeline."),
+            ("Hàng Xanh (mô phỏng, 5-fold CV): ", "ST-GNN/Ensemble đạt Recall ≥ 85%, F1 ≥ 80% nhưng không vượt cây; chủ yếu kiểm chứng pipeline, ngưỡng mưa 15–30 mm/h và sóng lan."),
+            ("METR-LA 32 cảm biến (đo thật, holdout): ", "Chưa mô hình nào đạt đồng thời 85%/80%; Ensemble hơn cây < 1 điểm F1, phần lớn mức tăng F1 đến từ chọn ngưỡng."),
+            ("METR-LA 207 cảm biến (test ngày 85–119): ", "Bằng chứng rõ nhất cho đồ thị — Ensemble vượt LightGBM +1,0/+2,4/+4,9 điểm F1 và +1,9/+4,6/+8,0 điểm PR-AUC."),
+            ("Nguyên tắc trung thực: ", "Không so trực tiếp giữa 3 nhánh khác giao thức; không gọi SHAP mô hình cây là giải thích ST-GNN."),
         ],
         accent=BLUE,
-        font_size=12.5,
+        font_size=11.5,
     )
     add_card(
         s22,
         6.83,
-        1.28,
+        1.26,
         5.95,
-        4.35,
-        "Các hạn chế kỹ thuật đã nhận diện & xử lý",
+        5.55,
+        "Hạn chế kỹ thuật đã xử lý & còn tồn tại",
         [
-            ("Đã khắc phục ở Tuần 7: ", "Mock cũ có 11 nút kẹt đồng loạt và lệch với 6 nút flood_prone. Dữ liệu [T1] dùng chung 6 nút và có độ trễ lan truyền, nên SHAP đo được ngập và bản đồ thấy được sóng lan."),
-            ("Còn hạn chế: ", "Mỗi mức mưa chỉ có 1 cơn trong phần kiểm tra. Triều chỉ lặp lại 3 ngày 05 - 07/11 nên tác động nhỏ. Ngưỡng mưa do dữ liệu mô phỏng đặt ra."),
+            ("Đã khắc phục ở Tuần 7 ([T1]/[D2]): ", "Thống nhất 6 nút flood_prone và thêm độ trễ lan truyền, giúp SHAP đo được ngập (39,8% ở t+60') và bản đồ thấy sóng lan."),
+            ("Giới hạn SHAP & triều cường: ", "Tập giải thích chỉ có 1 cơn/mức mưa, triều lặp lại cửa sổ 05–07/11 (0,8–5,3%); ngưỡng 15–30 mm/h do script mô phỏng quy định."),
+            ("Giới hạn Benchmark & đặc trưng: ", "METR-LA thiếu biến mưa/triều, kết quả chạy 1 seed; XGBoost chưa có lượt chạy cùng giao thức; cần thêm đặc trưng downstream cho hàng đợi ngược."),
         ],
         accent=AMBER,
-        font_size=12.5,
+        font_size=11.5,
     )
-    add_todo_banner(
+    set_notes(
         s22,
-        0.55,
-        5.82,
-        12.23,
-        0.96,
-        "Duy & Khang",
-        "Cập nhật kết luận đối chiếu giữa kết quả METR-LA và Hàng Xanh đa mức mưa sau khi chạy xong toàn bộ thực nghiệm Tuần 7.",
+        "Slide 22 - Thảo luận trung thực & Giới hạn thực nghiệm (Vũ Văn Duy | tổng hợp [K2] & [D2]):\n"
+        "- Nhấn mạnh ranh giới giữa kết quả trên dữ liệu mô phỏng Hàng Xanh (kiểm chứng pipeline, ngưỡng mưa 15-30 mm/h, sóng lan) và dữ liệu đo thật METR-LA (lợi ích đồ thị thể hiện rõ nhất ở nhánh 207 cảm biến, nhưng chưa đạt đồng thời Recall 85% / F1 80%).\n"
+        "- Nêu rõ các hạn chế còn tồn tại: 1 cơn/mức mưa trong tập giải thích SHAP, triều lặp lại 3 ngày 05-07/11, benchmark METR-LA chạy 1 seed, chưa có XGBoost cùng giao thức và hướng cải tiến thêm đặc trưng downstream.",
     )
 
     # =========================================================================

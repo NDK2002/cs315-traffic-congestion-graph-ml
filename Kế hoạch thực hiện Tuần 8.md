@@ -1,6 +1,8 @@
 # Kế hoạch thực hiện đồ án Tuần 8 (09/12 - 15/12/2026)
 
-> **Cập nhật `[T3]` ngày `11/12/2026` (đã review & merge PR `#23`):** Trung đã hoàn thiện Chương 3 (`3.1–3.5`), `Hình 3.1`, `Bảng 3.1` và `Slide 11–16` kèm speaker notes (`5,0 phút`), hồ sơ nguồn/cấu hình tại `05_report_slides/t3_thiet_lap_thuc_nghiem.json`; `[H2]` đã rà soát, chuẩn hóa lỗi OOXML/checksum/định dạng và đồng bộ Danh mục đầu báo cáo. Hiện Báo cáo đồ án chỉ còn **`3` `[TODO]` của `[D2]`** và Slide đạt **`24/28` hoàn thiện** (còn `Slide 19–22` của `[D2]`); các bảng ảnh chụp đến `10/12` bên dưới giữ để đối chiếu lịch sử.
+> **Cập nhật `[D2]` + `[K2]` ngày `12/12/2026` (đã review & merge PR `#24`, `#25`):** Duy đã hoàn tất `[D2]` (SHAP đa mức mưa `results/shap_multi_rain/`, ngưỡng mưa `15–30 mm/h`, `flood_prone` `39,8%` ở `t+60'`, và bản đồ nhiệt ST-GNN `p_class2_stgnn.csv`); `[H2]` đã chuẩn hóa đánh số `Bảng 4.6–4.8` / `Hình 4.3–4.4`, bổ sung đối chiếu báo động nhầm `HX_13`/`HX_02` ngày `12/11`, ghép dứt điểm 3 `[TODO]` cuối vào `Báo cáo Đồ án CS315.docx` (**`0` `[TODO]`** toàn văn), hoàn thiện **`28/28` slide** (thêm hàng 6 Slide 19, gỡ `[TODO]` cuối Slide 22, đồng bộ Slide 27) và đạt **`95/95` pytest passed**. Hiện chỉ còn cập nhật Mục lục Word / xuất PDF, quay Video Demo 3 phút (đủ 4 cảnh) và tổng duyệt `13–14/12`.
+>
+> **Cập nhật `[T3]` ngày `11/12/2026` (đã review & merge PR `#23`):** Trung đã hoàn thiện Chương 3 (`3.1–3.5`), `Hình 3.1`, `Bảng 3.1` và `Slide 11–16` kèm speaker notes (`5,0 phút`), hồ sơ nguồn/cấu hình tại `05_report_slides/t3_thiet_lap_thuc_nghiem.json`; `[H2]` đã rà soát, chuẩn hóa lỗi OOXML/checksum/định dạng và đồng bộ Danh mục đầu báo cáo. Các bảng ảnh chụp đến `10/12` bên dưới giữ để đối chiếu lịch sử.
 
 - Học phần: `CS315.G12.LT.TTNT` (Máy học nâng cao), Nhóm 14.
 - Mốc bảo vệ dự kiến theo tài liệu nhóm: **15/12/2026**; cần xác nhận giờ, hình thức nộp và yêu cầu thực tế với giảng viên.
@@ -109,11 +111,11 @@ Các đầu việc và hạn dưới đây là **đề xuất**, không phải x
 
 ## V. Checklist nghiệm thu trước khi nộp
 
-- [ ] Báo cáo Word/PDF thống nhất số liệu đã duyệt; cập nhật mục lục, hình/bảng, trích dẫn và DOI *(đã rà 9 DOI & điền Tóm tắt/Ch.6 ngày `08–10/12`; còn `8` `[TODO]` của `[T3]`/`[D2]`, cập nhật TOC và xuất PDF)*.
-- [x] Báo cáo và Slide 17–18, 27–28 đã nêu trung thực hạn chế: Hàng Xanh mô phỏng; METR-LA không có mưa/triều; ST-GNN METR-LA chưa đồng thời đạt Recall `0,85` và F1 `0,80` ở ba horizon; `XGBoost` chưa có lượt chạy cùng giao thức *(tiếp tục kiểm tra khớp sau khi ghép `[T3]` và `[D2]`)*.
-- [ ] Slide 11–12 phân biệt 32/207 cảm biến và CV/holdout (`[T3]`); slide 19–22 khớp model, dataset và kết quả cuối (`[D2]`) *(Slide 1–10, 17–18, 23–28 đã khớp và bỏ `XGBoost` khỏi bảng đối chứng)*.
+- [ ] Báo cáo Word/PDF thống nhất số liệu đã duyệt; cập nhật mục lục, hình/bảng, trích dẫn và DOI *(đã hoàn tất 6 chương với **`0` `[TODO]`** ngày `12/12/2026`, đồng bộ Danh mục `Bảng 4.1–4.8` / `Hình 4.1–4.4` & 9 DOI; còn mở Word cập nhật số trang TOC và xuất PDF)*.
+- [x] Báo cáo và Slide 17–18, 22, 27–28 đã nêu trung thực hạn chế: Hàng Xanh mô phỏng; METR-LA không có mưa/triều; ST-GNN METR-LA chưa đồng thời đạt Recall `0,85` và F1 `0,80` ở ba horizon; `XGBoost` chưa có lượt chạy cùng giao thức; SHAP chỉ giải thích LightGBM và bản đồ nhiệt ST-GNN nêu rõ báo động nhầm `HX_13`/`HX_02`.
+- [x] Slide 11–12 phân biệt 32/207 cảm biến và CV/holdout (`[T3]`); slide 19–22 khớp model, dataset và kết quả cuối (`[D2]`) *(đã hoàn thiện **`28/28` slide**, `0` `[TODO]`)*.
 - [ ] Video có 4 cảnh theo dàn ý: GIS, heatmap ST-GNN, Agent và minh chứng test; các cảnh dùng đầu vào đúng và không khẳng định tác dụng/độ chính xác ngoài phạm vi đã kiểm chứng.
-- [ ] Chạy lại test trên commit và môi trường chốt cuối cùng, ghi ngày, lệnh, số test và kết quả *(mốc `10/12/2026` trên `6991de7` đạt `92 passed`)*; kiểm tra lại đủ ba notebook và báo rõ phần chưa kiểm chứng. Test đạt không đảm bảo hệ thống không lỗi.
+- [ ] Chạy lại test trên commit và môi trường chốt cuối cùng, ghi ngày, lệnh, số test và kết quả *(mốc `12/12/2026` sau PR `#25` đạt **`95 passed`**)*; kiểm tra lại đủ ba notebook và báo rõ phần chưa kiểm chứng. Test đạt không đảm bảo hệ thống không lỗi.
 - [ ] Kiểm tra dữ liệu, checkpoint, tài liệu và lệnh tái lập; review thay đổi local trước khi commit; không đưa khóa API hoặc dữ liệu riêng tư lên repo.
 - [ ] Chuẩn bị câu trả lời về dữ liệu mô phỏng, chống rò rỉ, giới hạn METR-LA, PCA/SHAP và khả năng Agent diễn đạt sai.
 

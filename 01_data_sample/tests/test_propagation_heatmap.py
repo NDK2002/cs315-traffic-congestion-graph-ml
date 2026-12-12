@@ -212,3 +212,74 @@ def test_pick_frames_and_filter_window_isolate_strongest_storm():
     assert custom["target_time"].min() >= pd.Timestamp("2026-11-10 05:00:00")
     with pytest.raises(ValueError, match="cửa sổ thời gian"):
         bph.filter_time_window(df, start="2026-12-01 00:00:00")
+
+
+def test_save_frames_custom_frames_and_missing_timestamp_error(tmp_path):
+    nodes, edges, proba = bph.load_inputs(bph.DEFAULT_PROBA, "y_t15")
+    avail = sorted(proba["target_time"].unique())
+    chosen_unsorted = [pd.Timestamp(avail[3]), pd.Timestamp(avail[0]), pd.Timestamp(avail[1])]
+    out_png = tmp_path / "custom_frames.png"
+    returned = bph.save_frames(nodes, edges, proba, "y_t15", out_png, frames=chosen_unsorted)
+    assert returned == sorted(chosen_unsorted)
+    assert out_png.stat().st_size > 10_000
+
+    with pytest.raises(ValueError, match="--frames"):
+        bph.save_frames(
+            nodes,
+            edges,
+            proba,
+            "y_t15",
+            tmp_path / "missing.png",
+            frames=[pd.Timestamp("2099-01-01 00:00:00")],
+        )
+
+
+def test_shap_analysis_rain_level_table_aggregates_correctly(monkeypatch):
+    if "shap" not in sys.modules:
+        monkeypatch.setitem(sys.modules, "shap", types.SimpleNamespace(__version__="stub"))
+    spec = importlib.util.spec_from_file_location("shap_analysis_rain_test", MODELS_DIR / "shap_analysis.py")
+    sa = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sa)
+
+    import numpy as np
+
+    columns = ["rain_mm_h", "rain_cum_3h_mm", "speed_ratio"]
+    values = np.array([
+        [-0.2, -0.1, 0.5],
+        [0.05, 0.05, 0.1],
+        [0.3, 0.2, 0.4],
+        [0.4, 0.3, 0.2],
+    ])
+    explain = pd.DataFrame({
+        "rain_mm_h": [0.0, 15.0, 30.0, 30.0],
+        "y_t15": [0, 0, 2, 1],
+    })
+    predicted = np.array([0, 0, 2, 2])
+    out = sa.rain_level_table(values, columns, explain, predicted, "y_t15").set_index("rain_mm_h")
+
+    assert list(out.index) == [0.0, 15.0, 30.0]
+    assert int(out.loc[30.0, "rows"]) == 2
+    assert out.loc[0.0, "mean_shap_rain"] == pytest.approx(-0.3)
+    assert out.loc[15.0, "mean_shap_rain"] == pytest.approx(0.1)
+    assert out.loc[30.0, "mean_shap_rain"] == pytest.approx(0.6)
+    assert out.loc[15.0, "pred_class2_pct"] == pytest.approx(0.0)
+    assert out.loc[30.0, "pred_class2_pct"] == pytest.approx(100.0)
+    assert out.loc[30.0, "true_class2_pct"] == pytest.approx(50.0)
+
+
+def test_d2_multi_rain_shap_outputs_exist_and_match_contract():
+    shap_mr = MODELS_DIR / "results" / "shap_multi_rain"
+    rain_df = pd.read_csv(shap_mr / "rain_level_effect_lightgbm_flood.csv")
+    group_df = pd.read_csv(shap_mr / "group_importance_lightgbm_flood.csv")
+
+    assert set(rain_df["target"].unique()) == {"y_t15", "y_t30", "y_t60"}
+    r15 = rain_df[rain_df["target"] == "y_t15"].set_index("rain_mm_h")
+    assert r15.loc[15.0, "pred_class2_pct"] == pytest.approx(0.0)
+    assert r15.loc[30.0, "pred_class2_pct"] > 20.0
+    assert r15.loc[50.0, "pred_class2_pct"] > r15.loc[30.0, "pred_class2_pct"]
+
+    g60 = group_df[group_df["target"] == "y_t60"].set_index("group")
+    assert g60.loc["Ngập (flood_prone)", "share_pct"] == pytest.approx(39.8, abs=0.1)
+    assert (shap_mr / "dependence_rain_tide_lightgbm_flood_y_t30.png").exists()
+    assert (shap_mr / "summary_lightgbm_flood_y_t60.png").exists()
+
