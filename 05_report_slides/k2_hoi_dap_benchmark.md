@@ -1,6 +1,6 @@
 # Hỏi đáp phản biện phần Benchmark (slide 17–18, 22)
 
-_Soạn ngày 13/12/2026 · Nguyễn Duy Khang ([K2]) · Bản trực tuyến: https://claude.ai/artifact/R8Py2FfWnYNnxRbwT4XEA6_
+Soạn ngày 13/12/2026 · Nguyễn Duy Khang ([K2]) · [Bản trực tuyến](https://claude.ai/artifact/R8Py2FfWnYNnxRbwT4XEA6)
 
 ## Cách dùng
 
