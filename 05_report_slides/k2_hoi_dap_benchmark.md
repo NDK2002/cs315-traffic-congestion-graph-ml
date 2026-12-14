@@ -18,7 +18,7 @@ Mục tiêu đề cương là lớp 2 (kẹt nặng) đạt đồng thời Recal
 | METR-LA 32 cảm biến (đo thật) | Holdout: train ngày 1–56, validation 57–70, test 71–84 | Ensemble 76,2 / 68,9 / 63,9 | Không đạt; hơn cây dưới 1 điểm F1; hơn Persistence 2,5 / 4,8 / 11,8 điểm |
 | METR-LA 207 cảm biến (mở rộng) | Train 1–70, validation 71–84, test mới 85–119 | Ensemble 76,3 / 69,5 / 61,2; LightGBM 75,3 / 67,1 / 56,4 | Bằng chứng rõ nhất: hơn LightGBM 1,0 / 2,4 / 4,9 điểm F1 và 1,9 / 4,6 / 8,0 điểm PR-AUC |
 
-Độ trễ suy luận dưới 2 ms mỗi mốc thời gian, so với chu kỳ dữ liệu 15 phút (900.000 ms).
+Ở các nhánh đã đo, độ trễ suy luận dưới 2 ms mỗi đồ thị/mốc thời gian; nhánh METR-LA 207 cảm biến chưa được đo. Số đo chưa gồm đọc dữ liệu và tạo đặc trưng, nên không đại diện cho toàn bộ độ trễ đầu-cuối. Chu kỳ dữ liệu là 15 phút (900.000 ms).
 
 ## A. Giao thức đánh giá và chỉ số
 
@@ -54,7 +54,7 @@ Với các mô hình đã thử, hai mục tiêu này mâu thuẫn nhau. Mô hì
 
 **B3. Vậy mô hình đồ thị có ích gì?**
 
-Bằng chứng rõ nhất nằm ở METR-LA 207 cảm biến: Ensemble hơn LightGBM 1,0 / 2,4 / 4,9 điểm F1 và 1,9 / 4,6 / 8,0 điểm PR-AUC. Lợi thế tăng theo chân trời, đúng trực giác: ùn tắc cần thời gian để lan qua mạng đường, nên thông tin từ nút lân cận hữu ích hơn khi dự báo xa. Ablation trên cùng tập test xác nhận hai thành phần có đóng góp: thêm thông điệp đồ thị tăng F1 0,9 / 0,8 / 1,3 điểm, thêm ngữ cảnh cùng giờ ngày trước/tuần trước tăng 0,2 / 0,6 / 1,8 điểm.
+Bằng chứng rõ nhất nằm ở METR-LA 207 cảm biến: Ensemble hơn LightGBM 1,0 / 2,4 / 4,9 điểm F1 và 1,9 / 4,6 / 8,0 điểm PR-AUC. Lợi thế tăng theo chân trời, đúng trực giác: ùn tắc cần thời gian để lan qua mạng đường, nên thông tin từ nút lân cận hữu ích hơn khi dự báo xa. Trong lượt chạy và tập test này, ablation ghi nhận mức tăng F1 0,9 / 0,8 / 1,3 điểm khi thêm thông điệp đồ thị, và 0,2 / 0,6 / 1,8 điểm khi thêm ngữ cảnh cùng giờ ngày trước/tuần trước. Đây là kết quả một seed; cần nhiều seed hoặc giai đoạn test khác để đánh giá tính ổn định.
 
 **B4. “Graph TCN” ở nhánh 207 có phải ST-GNN không?**
 
@@ -86,7 +86,7 @@ Trên METR-LA 32 cảm biến, ST-GNN gốc với ngưỡng cũ có F1 73,3 / 58
 
 **D1. Slide 14 có XGBoost, sao bảng benchmark không có?**
 
-XGBoost nằm trong thiết kế ban đầu nhưng chưa có lượt chạy theo cùng giao thức: cùng cách chia dữ liệu, cùng cách chọn ngưỡng trên validation. Đưa một con số chạy theo giao thức khác vào bảng sẽ là so sánh không công bằng, nên nhóm để ngoài và ghi rõ ở Mục 4.5. Nhóm mô hình cây đã có Random Forest và LightGBM (cùng họ gradient boosting với XGBoost) đại diện.
+XGBoost nằm trong thiết kế ban đầu nhưng chưa có lượt chạy theo cùng giao thức: cùng cách chia dữ liệu, cùng cách chọn ngưỡng trên validation. Đưa một con số chạy theo giao thức khác vào bảng sẽ là so sánh không công bằng, nên nhóm để ngoài và ghi rõ ở Mục 4.5. Random Forest là mô hình cây đối chứng; LightGBM là mô hình gradient boosting cùng họ với XGBoost.
 
 **D2. Độ trễ suy luận đo thế nào?**
 
