@@ -1,5 +1,7 @@
 # Kế hoạch thực hiện đồ án Tuần 8 (09/12 - 15/12/2026)
 
+> **Cập nhật khóa bản nộp ngày `17/12/2026` (PR `#26` + commit `30dd1c7`):** Đã merge `k2_hoi_dap_benchmark.md` (PR `#26`), chốt trang bìa 1 trang (`KHOA KHOA HỌC MÁY TÍNH`), xóa bảng phân công nội bộ và 100% thẻ `[T1]..[H2]`, cập nhật Mục lục & xuất `Báo cáo Đồ án CS315.pdf` (`60` trang A4), tinh gọn bộ slide còn **`14` slide** (`.pptx` + `.pdf`, `~15 phút` + `3 phút` video, metadata `Nhóm 14 - CS315`), đồng bộ hash 100% vào gói `CS315_G12_Nhom14_NopBai/`, xác minh repo GitHub Public (`HTTP 200`), chạy sạch **`95 passed`** trên `03 Sản phẩm/01_Data_Code` và dọn toàn bộ 7 thư mục `_backup*.local`. Hiện **chỉ còn Video Demo 3 phút** (`03 Sản phẩm/02_Video_Demo/` đang trống), rà mắt nhanh PDF/Slide, tổng duyệt 5 người theo bản 14 slide và nộp hồ sơ.
+>
 > **Cập nhật `[D2]` + `[K2]` ngày `12/12/2026` (đã review & merge PR `#24`, `#25`):** Duy đã hoàn tất `[D2]` (SHAP đa mức mưa `results/shap_multi_rain/`, ngưỡng mưa `15–30 mm/h`, `flood_prone` `39,8%` ở `t+60'`, và bản đồ nhiệt ST-GNN `p_class2_stgnn.csv`); `[H2]` đã chuẩn hóa đánh số `Bảng 4.6–4.8` / `Hình 4.3–4.4`, bổ sung đối chiếu báo động nhầm `HX_13`/`HX_02` ngày `12/11`, ghép dứt điểm 3 `[TODO]` cuối vào `Báo cáo Đồ án CS315.docx` (**`0` `[TODO]`** toàn văn), hoàn thiện **`28/28` slide** (thêm hàng 6 Slide 19, gỡ `[TODO]` cuối Slide 22, đồng bộ Slide 27) và đạt **`95/95` pytest passed**. Hiện chỉ còn cập nhật Mục lục Word / xuất PDF, quay Video Demo 3 phút (đủ 4 cảnh) và tổng duyệt `13–14/12`.
 >
 > **Cập nhật `[T3]` ngày `11/12/2026` (đã review & merge PR `#23`):** Trung đã hoàn thiện Chương 3 (`3.1–3.5`), `Hình 3.1`, `Bảng 3.1` và `Slide 11–16` kèm speaker notes (`5,0 phút`), hồ sơ nguồn/cấu hình tại `05_report_slides/t3_thiet_lap_thuc_nghiem.json`; `[H2]` đã rà soát, chuẩn hóa lỗi OOXML/checksum/định dạng và đồng bộ Danh mục đầu báo cáo. Các bảng ảnh chụp đến `10/12` bên dưới giữ để đối chiếu lịch sử.
@@ -109,15 +111,15 @@ Các đầu việc và hạn dưới đây là **đề xuất**, không phải x
 | **13–14/12** | Tối thiểu một buổi tổng duyệt đủ 5 người theo khung dự kiến 22–25 phút cộng 3 phút video; kiểm tra phản biện, đường dẫn và bản nộp; 14/12 là hạn nội bộ đề xuất để khóa hồ sơ. |
 | **15/12** | Bảo vệ dự kiến: kiểm tra thiết bị, bản trình chiếu/video dự phòng và nộp hồ sơ theo yêu cầu thực tế đã xác nhận. |
 
-## V. Checklist nghiệm thu trước khi nộp
+## V. Checklist nghiệm thu trước khi nộp *(cập nhật `17/12/2026`)*
 
-- [ ] Báo cáo Word/PDF thống nhất số liệu đã duyệt; cập nhật mục lục, hình/bảng, trích dẫn và DOI *(đã hoàn tất 6 chương với **`0` `[TODO]`** ngày `12/12/2026`, đồng bộ Danh mục `Bảng 4.1–4.8` / `Hình 4.1–4.4` & 9 DOI; còn mở Word cập nhật số trang TOC và xuất PDF)*.
-- [x] Báo cáo và Slide 17–18, 22, 27–28 đã nêu trung thực hạn chế: Hàng Xanh mô phỏng; METR-LA không có mưa/triều; ST-GNN METR-LA chưa đồng thời đạt Recall `0,85` và F1 `0,80` ở ba horizon; `XGBoost` chưa có lượt chạy cùng giao thức; SHAP chỉ giải thích LightGBM và bản đồ nhiệt ST-GNN nêu rõ báo động nhầm `HX_13`/`HX_02`.
-- [x] Slide 11–12 phân biệt 32/207 cảm biến và CV/holdout (`[T3]`); slide 19–22 khớp model, dataset và kết quả cuối (`[D2]`) *(đã hoàn thiện **`28/28` slide**, `0` `[TODO]`)*.
-- [ ] Video có 4 cảnh theo dàn ý: GIS, heatmap ST-GNN, Agent và minh chứng test; các cảnh dùng đầu vào đúng và không khẳng định tác dụng/độ chính xác ngoài phạm vi đã kiểm chứng.
-- [ ] Chạy lại test trên commit và môi trường chốt cuối cùng, ghi ngày, lệnh, số test và kết quả *(mốc `12/12/2026` sau PR `#25` đạt **`95 passed`**)*; kiểm tra lại đủ ba notebook và báo rõ phần chưa kiểm chứng. Test đạt không đảm bảo hệ thống không lỗi.
-- [ ] Kiểm tra dữ liệu, checkpoint, tài liệu và lệnh tái lập; review thay đổi local trước khi commit; không đưa khóa API hoặc dữ liệu riêng tư lên repo.
-- [ ] Chuẩn bị câu trả lời về dữ liệu mô phỏng, chống rò rỉ, giới hạn METR-LA, PCA/SHAP và khả năng Agent diễn đạt sai.
+- [x] Báo cáo Word/PDF thống nhất số liệu đã duyệt; cập nhật mục lục, hình/bảng, trích dẫn và DOI *(đã chốt trang bìa 1 trang `KHOA KHOA HỌC MÁY TÍNH`, xóa bảng phân công & 100% thẻ nội bộ, cập nhật TOC, xuất `Báo cáo Đồ án CS315.pdf` `60` trang và đồng bộ vào `CS315_G12_Nhom14_NopBai/01 Quyển/` ngày `17/12/2026`; chỉ cần mở rà mắt 1 lượt trước khi nén)*.
+- [x] Báo cáo và Slide đã nêu trung thực hạn chế: Hàng Xanh mô phỏng; METR-LA không có mưa/triều; ST-GNN METR-LA chưa đồng thời đạt Recall `0,85` và F1 `0,80` ở ba horizon; `XGBoost` chưa có lượt chạy cùng giao thức; SHAP chỉ giải thích LightGBM và bản đồ nhiệt ST-GNN nêu rõ báo động nhầm `HX_13`/`HX_02`.
+- [x] Slide bảo vệ hoàn thiện, khớp model, dataset và kết quả cuối *(đã tinh gọn và khóa bản **`14` slide** `.pptx` + `.pdf`, `0` `[TODO]`, đủ speaker notes cho 5 thành viên và đồng bộ vào `CS315_G12_Nhom14_NopBai/02 Trình bày/` ngày `17/12/2026`)*.
+- [ ] Video có 4 cảnh theo dàn ý: GIS, heatmap ST-GNN, Agent và minh chứng test; đặt file `.mp4` vào `CS315_G12_Nhom14_NopBai/03 Sản phẩm/02_Video_Demo/` *(hiện thư mục đang trống — **nút chặn duy nhất** của gói nộp)*.
+- [x] Chạy lại test trên commit và môi trường chốt cuối cùng, ghi ngày, lệnh, số test và kết quả *(mốc `17/12/2026` trên `CS315_G12_Nhom14_NopBai/03 Sản phẩm/01_Data_Code`: `pytest -q -p no:cacheprovider` đạt **`95 passed`** trong `40,36s`; 3 notebook đã kiểm chứng `30/30` cell pass ngày `13/12/2026`)*.
+- [x] Kiểm tra dữ liệu, checkpoint, tài liệu và lệnh tái lập; không đưa khóa API, tệp `.local` hoặc thư mục backup vào gói nộp *(đã tạo gói sạch `CS315_G12_Nhom14_NopBai/`, xác minh repo GitHub Public `HTTP 200`, xóa 7 thư mục `_backup*.local` và hoàn tác nháp gõ nhầm ở `Kế hoạch thực hiện Tuần 5.md` ngày `17/12/2026`)*.
+- [x] Chuẩn bị tài liệu câu trả lời phản biện về dữ liệu mô phỏng, chống rò rỉ, giới hạn METR-LA, PCA/SHAP và khả năng Agent diễn đạt sai *(đã merge `05_report_slides/k2_hoi_dap_benchmark.md` ở PR `#26` và có `8` câu phản biện trong `Biên bản chốt kết quả và tổng duyệt Tuần 8.local.md`; còn tổng duyệt 5 người theo bản 14 slide)*.
 
 ## VI. Rủi ro và phương án dự phòng
 
