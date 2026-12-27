@@ -58,7 +58,7 @@ checkpoints/
 *.rar
 *.7z
 
-# SHAP smoke-test output ([D2])
+# SHAP smoke-test output
 03_models_evaluation/_smoke_output/
 
 # Downloaded source archives/arrays; regenerate via prepare_metr_la.py
@@ -71,5 +71,5 @@ checkpoints/
 03_models_evaluation/weights/fullgraph/
 03_models_evaluation/weights/rolling/
 
-# Local pre-merge backups created by update_t3_deliverables.py
-05_report_slides/_backup_t3.local/
+# Local temporary backups
+*.local/
