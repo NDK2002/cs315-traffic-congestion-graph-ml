@@ -1,10 +1,10 @@
-"""Bản đồ nhiệt tương tác trực quan hóa lan truyền kẹt xe theo thời gian trên đồ thị Hàng Xanh (CS315 - Tuần 6, [D1]).
+"""Bản đồ nhiệt tương tác trực quan hóa lan truyền kẹt xe theo thời gian trên đồ thị Hàng Xanh (CS315).
 
 Đầu vào:
-    nodes.csv, edges.csv ([H1]) và file xác suất kẹt nặng theo thời gian có các cột
+    nodes.csv, edges.csv và file xác suất kẹt nặng theo thời gian có các cột
     target_time, node_id, horizon, p_class2 (tùy chọn: pred_class, true_class, rain_mm_h).
-    Mặc định đọc 03_models_evaluation/results/p_class2_lightgbm.csv (LightGBM tạm thời).
-    Khi có ST-GNN của [T2], chỉ cần xuất đúng định dạng trên rồi truyền vào --proba.
+    Mặc định đọc 03_models_evaluation/results/p_class2_lightgbm.csv.
+    Khi chạy với ST-GNN, chỉ cần xuất đúng định dạng trên rồi truyền vào --proba.
 
 Đầu ra:
     hang_xanh_traffic_propagation_heatmap.html: bản đồ Folium có thanh trượt thời gian (mỗi bước 15 phút).
@@ -198,7 +198,7 @@ def build_map(nodes, edges, proba, horizon: str) -> folium.Map:
     info = f"""
     <div style="position: fixed; top: 90px; left: 12px; z-index: 9999; background: white;
                 padding: 8px 12px; border: 1px solid #999; font: 13px Arial, sans-serif; line-height: 1.6; max-width: 380px;">
-      <b>CS315 [D1] - Lan truyền kẹt xe nghiêm trọng, dự báo {HORIZON_LABEL[horizon]}</b><br>
+      <b>CS315 - Lan truyền kẹt xe nghiêm trọng, dự báo {HORIZON_LABEL[horizon]}</b><br>
       Thời gian trên thanh trượt = thời điểm được dự báo.<br>
       Màu cạnh = P(kẹt nặng) của nút cuối cạnh. Nút càng to càng dễ kẹt.<br>
       <span style="color:{COLOR_FLOOD}">◌ ▬</span> Nút / cạnh dễ ngập (cột flood_prone)<br>
@@ -360,7 +360,7 @@ def save_frames(nodes, edges, proba, horizon: str, path: pathlib.Path,
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Bản đồ nhiệt lan truyền kẹt xe Hàng Xanh (CS315 - [D1]).")
+    parser = argparse.ArgumentParser(description="Bản đồ nhiệt lan truyền kẹt xe Hàng Xanh (CS315).")
     parser.add_argument("--proba", type=pathlib.Path, default=DEFAULT_PROBA)
     parser.add_argument("--horizon", default="y_t15", choices=list(HORIZON_LABEL))
     parser.add_argument("--output", type=pathlib.Path, default=DEFAULT_HTML)

@@ -1,16 +1,18 @@
 # 03_models_evaluation: Huấn luyện mô hình ML/GNN và giải thích SHAP
 
-* **Phụ trách chính:** Phạm Thành Trung (`[T3]`), Vũ Văn Duy (`[D2]`)
-* **Sản phẩm dự kiến:**
-  * `mock_ml_pipeline.py` (`[T3]`): chia `TimeSeriesSplit` theo `unique timestamp`, purge theo horizon, baseline `RandomForest`/`LightGBM` với `class_weight='balanced'`, đo `Recall`/`Precision`/`F1` lớp `2`, `Macro-F1`, OvR Average Precision (PR-AUC) & `Confusion Matrix`
+* **Phụ trách chính:** Phạm Thành Trung, Vũ Văn Duy
+* **Thành phần chính:**
+  * `mock_ml_pipeline.py`: chia `TimeSeriesSplit` theo `unique timestamp`, purge theo horizon, baseline `RandomForest`/`LightGBM` với `class_weight='balanced'`, đo `Recall`/`Precision`/`F1` lớp `2`, `Macro-F1`, OvR Average Precision (PR-AUC) & `Confusion Matrix`
     * `results/mock_cv_fold_metrics.csv`, `mock_cv_summary.csv`, `mock_cv_confusion_matrices.json`: kết quả đánh giá mock theo fold, nhãn `y_t15`, `y_t30`, `y_t60`
-    * `results/*_feature_names.json`: danh sách đặc trưng sau mã hóa One-Hot, phục vụ Duy (`[D2]`) giải thích SHAP
-    * `results/*_y_t15_mock.joblib`: model $t+15$ được sinh tự động bởi `mock_ml_pipeline.py` (được bỏ qua trong Git `.gitignore` để tránh phình dung lượng kho mã nguồn)
-  * `shap_smoke_test.py` (`[D2]`): smoke-test `shap.TreeExplainer` trên `RandomForest`/`LightGBM` 3 lớp với tên biến gốc theo `feature_dictionary.md`. Không truyền `--model` thì chạy trên dữ liệu giả. Với model `[T3]` (sklearn `Pipeline`, script tự tách One-Hot + classifier): `python 03_models_evaluation/shap_smoke_test.py --model 03_models_evaluation/results/randomforest_y_t15_mock.joblib 03_models_evaluation/results/lightgbm_y_t15_mock.joblib --data 01_data_sample/mock_hang_xanh_traffic_weather.csv`. Đã chạy thông ngày `19/11/2026`: cả 2 model giữ đủ `31/31` tên biến gốc, SHAP lớp `2` kích thước `(300, 31)`. Lưu ý: SHAP của `RandomForest` tính theo xác suất, của `LightGBM` theo log-odds, nên chỉ so thứ hạng biến trong từng model, không so độ lớn giữa hai model.
-  * `shap_analysis.py` (Tuần 6, Duy): dùng lại cấu hình model `[T3]`, chia theo thời gian (80% đầu để học, phần cuối để giải thích), tính SHAP lớp `2` cho `y_t15`, `y_t30`, `y_t60`. Xuất Summary Plot, Dependence Plot mưa/triều, Force Plot tại các nút chọn trong cơn mưa giả lập, bảng đóng góp theo biến và theo nhóm biến vào `results/shap/`. Chạy: `python 03_models_evaluation/shap_analysis.py`. Kết quả và giới hạn xem `shap_analysis_notes.md`.
-  * `results/shap_multi_rain/` (Tuần 7, `[D2]`): SHAP trên `mock_hang_xanh_multi_rain.csv` có `flood_prone`, kèm `rain_level_effect_lightgbm_flood.csv` (hiệu ứng theo từng mức mưa). Lệnh chạy và kết quả xem Mục VII của `shap_analysis_notes.md`.
-  * `export_p_class2.py` (Tuần 6, `[D1]`): xuất xác suất kẹt nặng `P(lớp 2)` theo thời gian từ `LightGBM` ra `results/p_class2_lightgbm.csv` làm đầu vào cho bản đồ nhiệt. ST-GNN chỉ cần xuất cùng định dạng để thay thế.
-  * `02_Model_Training.ipynb` (Tuần 5–6): import module `.py` tại thư mục này để huấn luyện Baseline ML, ST-GNN và xuất biểu đồ SHAP
+    * `results/*_feature_names.json`: danh sách đặc trưng sau mã hóa One-Hot, phục vụ giải thích SHAP
+    * `results/*_y_t15_mock.joblib`: model $t+15$ được sinh tự động bởi `mock_ml_pipeline.py` (có thể tạo lại cục bộ khi cần)
+  * `shap_smoke_test.py`: kiểm tra `shap.TreeExplainer` trên `RandomForest`/`LightGBM` 3 lớp với tên biến gốc theo `feature_dictionary.md`. Không truyền `--model` thì chạy trên dữ liệu giả. Với model baseline (sklearn `Pipeline`, script tự tách One-Hot + classifier): `python 03_models_evaluation/shap_smoke_test.py --model 03_models_evaluation/results/randomforest_y_t15_mock.joblib 03_models_evaluation/results/lightgbm_y_t15_mock.joblib --data 01_data_sample/mock_hang_xanh_traffic_weather.csv`. Cả 2 model giữ đủ `31/31` tên biến gốc, SHAP lớp `2` kích thước `(300, 31)`. Lưu ý: SHAP của `RandomForest` tính theo xác suất, của `LightGBM` theo log-odds, nên chỉ so thứ hạng biến trong từng model, không so độ lớn giữa hai model.
+  * `shap_analysis.py`: dùng lại cấu hình model baseline, chia theo thời gian (80% đầu để học, phần cuối để giải thích), tính SHAP lớp `2` cho `y_t15`, `y_t30`, `y_t60`. Xuất Summary Plot, Dependence Plot mưa/triều, Force Plot tại các nút chọn trong cơn mưa giả lập, bảng đóng góp theo biến và theo nhóm biến vào `results/shap/`. Chạy: `python 03_models_evaluation/shap_analysis.py`. Kết quả và giới hạn xem `shap_analysis_notes.md`.
+  * `results/shap_multi_rain/`: SHAP trên `mock_hang_xanh_multi_rain.csv` có `flood_prone`, kèm `rain_level_effect_lightgbm_flood.csv` (hiệu ứng theo từng mức mưa). Lệnh chạy và kết quả xem Mục VII của `shap_analysis_notes.md`.
+  * `export_p_class2.py`: xuất xác suất kẹt nặng `P(lớp 2)` theo thời gian từ `LightGBM` ra `results/p_class2_lightgbm.csv` làm đầu vào cho bản đồ nhiệt. ST-GNN xuất cùng định dạng để thay thế.
+  * `compare_pca_vs_selected.py`: đối chứng định lượng nhánh giữ tên gốc (`FeatureSelector`) với nhánh `PCAFeatureSelector` (95% phương sai) bằng `LightGBM` và `RandomForest` trên `mock_hang_xanh_multi_rain.csv` theo 5-fold chronological CV có purging 1/2/4 bước (cả hai bộ lọc fit trong từng fold), xuất bảng `results/pca_vs_selected_comparison.csv`. Chạy: `python 03_models_evaluation/compare_pca_vs_selected.py`.
+  * `run_xgboost_supplement.py`: đối chứng bổ sung `XGBoost` theo cùng tập `selected_compact`, cùng 5-fold chronological CV có purging (Hàng Xanh) và `future_holdout` ngày 71–84 (`METR-LA 32`), tối ưu ngưỡng trên validation giống `LightGBM` mà không ghi đè tệp khóa hash, xuất ra `results/xgboost_supplement_metrics.csv`. Chạy: `python 03_models_evaluation/run_xgboost_supplement.py`.
+  * `02_Model_Training.ipynb`: notebook huấn luyện/kiểm chứng Baseline ML, ST-GNN và Ensemble
 
 Cross-validation gom toàn bộ nút theo timestamp trước khi chia nên không có cùng một thời điểm ở cả train và validation. Mỗi chân trời có `gap` bằng đúng số bước dự báo (1/2/4 mốc 15 phút), để nhãn ở cuối tập train không chứa kết quả xảy ra trong kỳ validation. Preprocessing One-Hot được fit trong từng fold. Cờ `rain_scenario_synthetic` không nằm trong danh sách đặc trưng.
 
@@ -28,7 +30,7 @@ explainer = shap.TreeExplainer(pipe.named_steps["classifier"])
 
 Dùng danh sách `*_feature_names.json` tương ứng để đặt tên cột one-hot; không cần PCA.
 
-# [T2] Tuần 7 — ST-GNN và Ensemble (`ptrungdev`)
+## ST-GNN và Ensemble (Phạm Thành Trung)
 
 Notebook: **`02_Model_Training.ipynb`**. Quy trình cuối: **`run_week7.py`**.
 Dùng PyTorch thuần, không cần PyTorch Geometric. Seed 31514, CPU 4 luồng.
@@ -46,7 +48,7 @@ Môi trường đã kiểm chứng ghi phiên bản trong manifest. `requirement
 Notebook chạy từ root/thư mục mô hình, local/Colab. `RETRAIN=True` chạy lại; `False` đọc kết quả có kiểm tra checksum.
 `train_stgnn.py` giữ CV ban đầu để tái lập đối chứng; chạy riêng script đó không tạo quy trình holdout cuối.
 
-**Đặc trưng:** giữ nguyên thứ tự `selected_compact` trong K1. Hàng Xanh đủ 27 cột; METR-LA dùng 11 biến
+**Đặc trưng:** giữ nguyên thứ tự `selected_compact` trong `02_feature_selection/results/selected_features.json`. Hàng Xanh đủ 27 cột; METR-LA dùng 11 biến
 đo/suy ra được từ tốc độ, thời gian và graph, không bịa mưa/triều/lưu lượng. Không fit lại FS trên test.
 Danh sách dùng/thiếu và checksum trong `stgnn_run_manifest.json`.
 
@@ -74,7 +76,7 @@ Giữ nguyên ngưỡng tạo nhãn speed_ratio <.3/.6, cách xử lý thiếu v
 Không bỏ nhóm khó để tăng điểm. `pr_auc_class2` là **OvR Average Precision**, không phải tích phân PR hình thang.
 Hàng Xanh báo mean/std 5 fold; METR-LA báo một holdout, cột std để trống. So sánh model trong cùng giao thức.
 
-**File bàn giao theo email và bằng chứng tái lập:**
+**Các tệp kết quả chính và bằng chứng tái lập:**
 
 - `results/p_class2_stgnn.csv`: **ST-GNN thuần của Hàng Xanh**, đúng 7 cột
   `target_time,node_id,horizon,p_class2,pred_class,true_class,rain_mm_h`; đủ 20 nút và 3 horizon.
@@ -102,9 +104,8 @@ Hàng Xanh báo mean/std 5 fold; METR-LA báo một holdout, cột std để tr�
 hơn baseline. METR-LA chỉ 32 cảm biến/84 ngày, chưa phải benchmark đầy đủ 207 cảm biến; quy ước timestamp và
 thiếu đo được ghi trong README dữ liệu. Hàng Xanh là mô phỏng, điểm cao không chứng minh hiệu năng giao thông thật.
 
-**Bàn giao:** Khang dùng bảng metric; Duy dùng `build_propagation_heatmap.py --proba .../p_class2_stgnn.csv`.
-Sơn dùng `TrafficKGAgent(proba_csv=..., weather_csv="01_data_sample/mock_hang_xanh_multi_rain.csv")` để tra đúng triều,
-tránh fallback từ mock cũ. Không ghi đè sản phẩm SHAP/GIS/Agent của các thành viên trong phạm vi T1/T2.
+**Kết nối với phân hệ trực quan và KG:** bảng metric đầu ra dùng cho đối chứng Benchmark; bản đồ nhiệt lan truyền dùng `build_propagation_heatmap.py --proba .../p_class2_stgnn.csv`;
+Traffic KG Agent dùng `TrafficKGAgent(proba_csv=..., weather_csv="01_data_sample/mock_hang_xanh_multi_rain.csv")` để tra đúng dữ liệu triều.
 Xác suất Hàng Xanh ghép từ nhiều fold có thể đổi mức tại ranh giới; xem split audit.
 
 ## Kết quả chốt trên holdout METR-LA ngày nguồn 71–84
@@ -150,21 +151,21 @@ Toàn bộ **207 nút, 119 ngày, bước 15 phút**, kể cả nút cô lập. 
 được khai báo là dữ liệu phát triển. Tất cả mô hình dùng cùng cohort, mask nhãn đo được và
 purge 4 bước cho ba đầu dự báo 15/30/60 phút. Scaler chỉ fit trên thời gian train.
 Train lấy anchor cách 4 bước; input và test vẫn đủ bước 15 phút. Bỏ tuần đầu khỏi fit cho
-mọi cấu hình để đối chứng lịch sử tuần có đúng cùng tập mẫu. Không đổi K1 hoặc ngưỡng nhãn.
+mọi cấu hình để đối chứng lịch sử tuần có đúng cùng tập mẫu. Không đổi hợp đồng đặc trưng hoặc ngưỡng nhãn.
 
 Bốn cấu hình cố định dùng cùng causal TCN 12 mốc, hidden 32, embedding nút và prior trạng thái
 hiện tại: `local_tcn`, `graph_tcn`, `graph_joint`, `graph_joint_periodic`. Nhánh graph thêm
 trung bình có trọng số theo cạnh vào/ra, chuẩn hóa từng hàng, không truyền thông tin tương lai.
-`local_tcn` vẫn có aggregate upstream trong K1; đây chỉ là đối chứng bỏ **thông điệp đồ thị bổ sung**.
+`local_tcn` vẫn có aggregate upstream trong hợp đồng đặc trưng; đây chỉ là đối chứng bỏ **thông điệp đồ thị bổ sung**.
 Joint thêm Huber loss dự báo speed_ratio đo được, hệ số .5; nhãn thiếu bị mask ở cả hai loss.
-Periodic lấy lại đúng 11 biến K1 ở `t-96+h` và `t-672+h`; mọi mốc đều đã quan sát trước t.
+Periodic lấy lại đúng 11 biến khả dụng ở `t-96+h` và `t-672+h`; mọi mốc đều đã quan sát trước t.
 TCN dùng convolution nhân quả với dilation 1/2/4; ý tưởng từ
 [Bai et al., 2018](https://arxiv.org/abs/1803.01271), không phải bản tái lập nguyên mô hình bài báo.
 
 Seed 31514, CPU 4 luồng, batch 32, AdamW lr .0015/weight decay .001, trọng số lớp căn bậc hai,
 tối đa 35 epoch/patience 8, min_delta=.001. Epoch dùng validation anchor cách 2 bước; ngưỡng cuối dùng toàn bộ
 validation. Chọn cấu hình theo trung bình `min(Recall/.85,F1/.80)`, tie-break F1.
-LightGBM dùng cùng fit anchors/biến K1; ensemble trộn cấu hình thắng với cây theo trọng số graph
+LightGBM dùng cùng fit anchors/tập đặc trưng; ensemble trộn cấu hình thắng với cây theo trọng số graph
 0/.25/.5/.75/1 trên validation; hai đầu 0/1 tương ứng cây thuần/graph thuần, không được mô tả là
 cải thiện nhờ kết hợp nếu chọn một đầu này. Có đối chứng persistence. **Mọi quyết định đóng băng trước khi chấm test**;
 chấm cả bốn ablation cố định, không chọn lại theo kết quả test. Script chặn ghi đè test đã chấm.
@@ -227,9 +228,9 @@ Hai cửa sổ theo ngày nguồn, mô hình chỉ fit phần quá khứ của m
 Purge 4 mốc ở cuối fit/validation/assessment để nhãn của ba horizon đều nằm trong đúng kỳ.
 Assessment của hai cửa sổ không chồng nhau. Scaler dùng cùng prefix fit cho mọi cấu hình;
 tuần đầu chỉ dùng làm lịch sử/ngữ cảnh, không lấy làm anchor huấn luyện. Input/assessment giữ
-bước 15 phút. Giữ nguyên nhãn, đủ nút cô lập, mask nhãn thiếu và 11 biến K1 khả dụng.
+bước 15 phút. Giữ nguyên nhãn, đủ nút cô lập, mask nhãn thiếu và 11 biến khả dụng từ `selected_compact`.
 
-Ba cấu hình cố định, joint Huber hệ số .5 và bối cảnh ngày/tuần từ đúng các biến K1 đã quan sát:
+Ba cấu hình cố định, joint Huber hệ số .5 và bối cảnh ngày/tuần từ đúng các biến đã quan sát:
 
 - `TCN_base`: lịch sử 12 mốc (3 giờ), train anchor cách 4 mốc, hidden 24, dilation 1/2/4.
 - `TCN_dense_long`: lịch sử 24 mốc (6 giờ), train anchor cách 2 mốc, hidden 24, dilation 1/2/4/8.
@@ -241,7 +242,7 @@ Ba cấu hình cố định, joint Huber hệ số .5 và bối cảnh ngày/tu�
   tốc độ thực giảm tuyến tính từ gần .5 về 0; phép đo thiếu luôn dùng dự báo thay thế.
   Evaluation không truyền teacher tương lai. Đây là bản thích nghi PyTorch lấy ý tưởng từ
   [DCRNN](https://arxiv.org/abs/1707.01926), **không phải tái lập nguyên kiến trúc/cấu hình hoặc
-  điểm số hồi quy của bài báo**. Đồ thị cố định; không học lại K1.
+  điểm số hồi quy của bài báo**. Đồ thị cố định; không học lại tập đặc trưng `selected_compact`.
 
 Seed 31514, CPU 4 luồng, batch 32, AdamW lr .0015/weight decay .001, class weight căn bậc hai,
 tối đa 24 epoch/patience 5/min_delta .001; chọn epoch trên mỗi hai mốc validation,

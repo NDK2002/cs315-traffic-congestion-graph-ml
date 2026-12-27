@@ -1,7 +1,7 @@
-# Phân tích SHAP tác động của mưa và triều cường (Tuần 6)
+# Phân tích SHAP tác động của mưa và triều cường
 
-- Phụ trách: Vũ Văn Duy (`26410031`), ngày chạy: `26/11/2026` (chạy lại trên mock sinh lại sau khi `[H1]` cập nhật đồ thị ngày `25/11`)
-- Đầu vào: `01_data_sample/mock_hang_xanh_traffic_weather.csv` (`[T2]`), cấu hình model trong `mock_ml_pipeline.py` (`[T3]`)
+- Phụ trách: Vũ Văn Duy (`26410031`), ngày chạy: `26/11/2026` (chạy lại trên mock sau khi cập nhật đồ thị ngày `25/11`)
+- Đầu vào: `01_data_sample/mock_hang_xanh_traffic_weather.csv`, cấu hình model trong `mock_ml_pipeline.py`
 - Sản phẩm: `shap_analysis.py` -> `results/shap/` (Summary Plot, Dependence Plot, Force Plot, bảng CSV)
 
 **Cách chạy:**
@@ -15,7 +15,7 @@ python 03_models_evaluation/shap_analysis.py --model RandomForest --nodes 1 4 13
 
 ## I. CÁCH LÀM
 
-* **Model:** `LightGBM` (`class_weight='balanced'`), dùng lại đúng danh sách đặc trưng và `Pipeline` One-Hot của `[T3]`. Chọn `LightGBM` vì F1 lớp `2` cao nhất ở `t+15'` và `t+30'` theo `results/mock_cv_summary.csv`.
+* **Model:** `LightGBM` (`class_weight='balanced'`), dùng lại đúng danh sách đặc trưng và `Pipeline` One-Hot từ `mock_ml_pipeline.py`. Chọn `LightGBM` vì F1 lớp `2` cao nhất ở `t+15'` và `t+30'` theo `results/mock_cv_summary.csv`.
 * **Chia dữ liệu theo thời gian:** `185` mốc đầu để huấn luyện. Bỏ một khoảng `gap` bằng số bước dự báo. `43–46` mốc cuối dùng để giải thích, model không thấy phần này khi học. Phần giải thích có `1` cơn mưa lớn giả lập (`12` mốc × `20` nút = `240` dòng).
 * **SHAP:** `shap.TreeExplainer` cho lớp `2` (kẹt nghiêm trọng). Với `LightGBM`, SHAP tính theo đơn vị log-odds.
 * **Nhóm biến:** cộng SHAP của các biến cùng nhóm trên từng dòng, rồi lấy trung bình trị tuyệt đối. Lý do: 3 biến mưa (`rain_mm_h`, `rain_cum_3h_mm`, `rain_level`) liên quan chặt với nhau. Xét lẻ từng biến thì phần đóng góp của mưa bị chia nhỏ và trông như không quan trọng.
@@ -68,19 +68,19 @@ python 03_models_evaluation/shap_analysis.py --model RandomForest --nodes 1 4 13
 
 ---
 
-## V. ĐỀ XUẤT CHO BUỔI SYNC
+## V. ĐỀ XUẤT CẢI TIẾN SAU BẢN NỀN
 
-| # | Nội dung | Người liên quan |
+| # | Nội dung | Người phụ trách |
 | :---: | :--- | :--- |
-| 1 | Mock cần nhiều mức mưa (ví dụ `5 / 15 / 30 / 50 mm/h`) để Dependence Plot tìm được ngưỡng mưa. Giao thông nên hồi phục chậm sau mưa (nước rút) cho gần thực tế hơn | Trung (`[T2]`) |
-| 2 | Muốn SHAP đo được triều cường và lan truyền thì hiệu ứng của chúng trong mock phải đủ lớn để có lúc gây kẹt nặng | Trung (`[T2]`) |
-| 3 | ~~Feature dictionary chưa có biến ngập~~ → Khang đã thêm `flood_prone` (PR #9). Việc còn lại xem Mục VI.2 | Khang (`[K1]`), Trung |
-| 4 | Model `[T3]` đang dùng đủ `31` biến, chưa dùng tập đã lọc của `[K2]` (ví dụ `t+15'` bỏ `speed_delta1`, `is_weekend_1`). Cần chốt tập biến cho model cuối, rồi chạy lại `shap_analysis.py` | Khang, Trung |
+| 1 | Mock cần nhiều mức mưa (ví dụ `5 / 15 / 30 / 50 mm/h`) để Dependence Plot tìm được ngưỡng mưa. Giao thông nên hồi phục chậm sau mưa (nước rút) cho gần thực tế hơn | Trung |
+| 2 | Muốn SHAP đo được triều cường và lan truyền thì hiệu ứng của chúng trong mock phải đủ lớn để có lúc gây kẹt nặng | Trung |
+| 3 | Bổ sung biến `flood_prone` vào `feature_dictionary.md` (đã hoàn tất) | Khang, Trung |
+| 4 | Model baseline đang dùng đủ `31` biến, cần đối chiếu với tập đặc trưng đã lọc | Khang, Trung |
 | 5 | Nên báo cáo thêm cách đoán "giữ nguyên trạng thái hiện tại" làm mốc so sánh, để thấy model hơn bao nhiêu (Mục II) | Trung |
 
 ---
 
-## VI. ĐỐI CHIẾU VỚI `[K1]` TUẦN 6 (`selected_features.json`, PR #9)
+## VI. ĐỐI CHIẾU VỚI TẬP ĐẶC TRƯNG ĐÃ CHỌN (`selected_features.json`)
 
 Chạy ngày 29/11/2026. Lệnh tái tạo: `python 03_models_evaluation/shap_analysis.py --add-flood-prone --out-dir /tmp/shap_flood` (thêm `--model RandomForest` để so sánh).
 
@@ -99,29 +99,28 @@ Chạy ngày 29/11/2026. Lệnh tái tạo: `python 03_models_evaluation/shap_an
 
 | | `t+15'` | `t+30'` | `t+60'` |
 | :--- | ---: | ---: | ---: |
-| χ² của `flood_prone_1` (`[K1]`) | `≈ 76` | `≈ 76` | `≈ 76` |
+| χ² của `flood_prone_1` | `≈ 76` | `≈ 76` | `≈ 76` |
 | SHAP nhóm "Ngập" (`LightGBM`) | `0.0%` | `0.0%` | `0.0%` |
 | SHAP nhóm "Ngập" (`RandomForest`) | `0.5%` | `0.1%` | `0.8%` |
 
 * χ² chỉ xét từng biến riêng với nhãn (phương pháp lọc). Biến có liên quan đến nhãn không có nghĩa là model sẽ dùng nó, khi các biến khác đã mang cùng thông tin.
 * Trong mock, thông tin "nút này sắp kẹt nặng vì mưa" đã có sẵn trong `speed_ratio` và `rain_cum_3h_mm` (Mục III). `flood_prone` không thêm được gì.
-* Thêm vào đó là lệch định nghĩa: script sinh mock gây kẹt nặng ở **11 nút** (mọi nút trên Đinh Bộ Lĩnh, XVNT, Ung Văn Khiêm), còn `flood_prone` của `[H1]` chỉ có **6 nút**. 5 nút XVNT (`1, 5, 12, 17, 20`) kẹt nặng khi mưa nhưng có `flood_prone = 0`.
-* **Hệ quả:** trên mock hiện tại, SHAP **chưa đo được tác động riêng của "ngập"**. Cần thống nhất một định nghĩa vùng ngập dùng chung cho đồ thị và script sinh mock (mock đa mức mưa của `[T1]`), rồi chạy lại lệnh trên.
+* Thêm vào đó là lệch định nghĩa: script sinh mock gây kẹt nặng ở **11 nút** (mọi nút trên Đinh Bộ Lĩnh, XVNT, Ung Văn Khiêm), còn `flood_prone` trong `nodes.csv` chỉ có **6 nút**. 5 nút XVNT (`1, 5, 12, 17, 20`) kẹt nặng khi mưa nhưng có `flood_prone = 0`.
+* **Hệ quả:** trên mock ban đầu, SHAP **chưa đo được tác động riêng của "ngập"**. Đã khắc phục khi thống nhất dùng chung 6 nút `flood_prone` trong `mock_hang_xanh_multi_rain.csv`.
 
 ### 3. Cột `shap_mean_abs` trong `feature_importance_ranking.csv`
 
-Cột này lấy từ file SHAP ngày 24/11, trước khi `[H1]` sinh lại mock. Sau khi PR `[D1]` Tuần 6 được merge, Khang nên chạy lại để lấy `results/shap/feature_importance_lightgbm.csv` mới.
-
+Cột này lấy từ file `results/shap/feature_importance_lightgbm.csv` sau khi chạy lại với đồ thị đã chuẩn hóa.
 
 ---
 
-## VII. CHẠY LẠI TRÊN DỮ LIỆU ĐA MỨC MƯA (`[D2]` TUẦN 7, 06/12/2026)
+## VII. CHẠY LẠI TRÊN DỮ LIỆU ĐA MỨC MƯA (06/12/2026)
 
 ```bash
 python 03_models_evaluation/shap_analysis.py --data 01_data_sample/mock_hang_xanh_multi_rain.csv --add-flood-prone --out-dir 03_models_evaluation/results/shap_multi_rain
 ```
 
-* Dữ liệu `[T1]`: 21 ngày, 4 mức mưa `5 / 15 / 30 / 50 mm/h`, dùng chung 6 nút `flood_prone`, có độ trễ lan truyền. Học trên 1.606 mốc đầu, giải thích trên khoảng 400 mốc cuối (mỗi mức mưa có 1 cơn).
+* Dữ liệu đa mức mưa: 21 ngày, 4 mức mưa `5 / 15 / 30 / 50 mm/h`, dùng chung 6 nút `flood_prone`, có độ trễ lan truyền. Học trên 1.606 mốc đầu, giải thích trên khoảng 400 mốc cuối (mỗi mức mưa có 1 cơn).
 * Bảng mới `rain_level_effect_lightgbm_flood.csv`: SHAP nhóm mưa, % dự báo và % thực tế kẹt nặng theo từng mức mưa.
 * **Ngưỡng mưa nằm giữa 15 và 30 mm/h:** ở 15 mm/h chưa có dự báo kẹt nặng nào, ở 30 mm/h là `25–27%`, ở 50 mm/h là `39–45%`.
 * **`flood_prone` đo được tác động:** `1.0% / 5.3% / 39.8%` ở `t+15' / t+30' / t+60'`. Nhóm giao thông giảm từ `77.9%` xuống `25.8%` khi dự báo xa hơn.

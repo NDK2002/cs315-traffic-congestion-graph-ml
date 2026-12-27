@@ -1,13 +1,14 @@
 """
 Traffic Knowledge Graph AI Agent - Tool-calling Prototype (CS315 - Nhom 14)
-Phu trach: Hoang Cao Son (25730061) ([S2] Tuan 6)
+Phu trach: Hoang Cao Son (25730061)
 
 Module cung cap:
 - System Prompt & JSON Schema chuan OpenAI Function Calling cho:
   1. `get_route_recommendation`: goi Dynamic Dijkstra (`find_optimal_route`) tren KG 24 nut.
   2. `inspect_intersection_status`: tra cuu ngu canh nut giao (`query_node_context`).
-- Bo nap xac suat ket xe P(y=2) tu file CSV du bao ML (`p_class2_lightgbm.csv`,
-  san sang doi sang ST-GNN `[T2]` chi bang tham so `proba_csv`).
+- Bo nap xac suat ket xe P(y=2) tu file CSV du bao ML (`DEFAULT_PROBA_CSV` giu
+  `p_class2_lightgbm.csv` de tuong thich nguoc voi unit test; khi chay CLI truc tiep
+  uu tien `p_class2_stgnn.csv` + `mock_hang_xanh_multi_rain.csv` neu tep ton tai).
 - `TrafficKGAgent`: ho tro che do `mock` (chay offline 100% khong can API key) va
   che do `openai` (tu dong kich hoat khi co `OPENAI_API_KEY` va thu vien `openai`).
 """
@@ -19,6 +20,7 @@ from datetime import datetime, timedelta
 import json
 import os
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -44,6 +46,8 @@ except ImportError:
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_PROBA_CSV = REPO_ROOT / "03_models_evaluation" / "results" / "p_class2_lightgbm.csv"
 DEFAULT_WEATHER_CSV = DEFAULT_DATA_DIR / "mock_hang_xanh_traffic_weather.csv"
+STGNN_PROBA_CSV = REPO_ROOT / "03_models_evaluation" / "results" / "p_class2_stgnn.csv"
+MULTI_RAIN_WEATHER_CSV = DEFAULT_DATA_DIR / "mock_hang_xanh_multi_rain.csv"
 
 HORIZON_OFFSETS_MINUTES: dict[str, int] = {
     "y_t15": 15,
@@ -231,7 +235,7 @@ def load_ml_forecast_snapshot(
     """Nap vector xac suat ket xe P(y=2) va luong mua tu file CSV du bao ML.
 
     Mac dinh doc `03_models_evaluation/results/p_class2_lightgbm.csv`.
-    Khi co ket qua ST-GNN (`[T2]`), chi can truyen `proba_csv` moi cung schema.
+    Khi co ket qua ST-GNN, chi can truyen `proba_csv` moi cung schema.
     """
     csv_path = Path(proba_csv) if proba_csv else DEFAULT_PROBA_CSV
     if not csv_path.exists():
@@ -657,16 +661,37 @@ class TrafficKGAgent:
         }
 
 
+def resolve_cli_data_paths() -> tuple[Path, Path, bool]:
+    """Uu tien p_class2_stgnn.csv + bo da muc mua khi chay CLI; fallback ve LightGBM neu thieu."""
+    if STGNN_PROBA_CSV.exists() and MULTI_RAIN_WEATHER_CSV.exists():
+        return STGNN_PROBA_CSV, MULTI_RAIN_WEATHER_CSV, True
+    return DEFAULT_PROBA_CSV, DEFAULT_WEATHER_CSV, False
+
+
 if __name__ == "__main__":
-    agent = TrafficKGAgent(mode="mock")
-    demo_queries = [
-        "Đi từ HX_05 đến HX_04 lúc 2026-11-06 23:45:00 trời tạnh ráo thì đi đường nào?",
-        "Mưa lớn lúc 2026-11-07 04:45:00, đi từ HX_03 đến HX_15 (t+15 phút) nên đi đường nào để né kẹt?",
-        "Kiểm tra tình trạng nút HX_01 lúc 2026-11-07 04:45:00 giúp tôi.",
-    ]
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+
+    proba_csv, weather_csv, using_stgnn = resolve_cli_data_paths()
+    print(f"Nguồn xác suất: {proba_csv.name} | Thời tiết: {weather_csv.name}")
+    agent = TrafficKGAgent(proba_csv=proba_csv, weather_csv=weather_csv, mode="mock")
+
+    if using_stgnn:
+        demo_queries = [
+            "Đi từ HX_05 đến HX_04 lúc 2026-11-08 18:45:00 trời tạnh ráo thì đi đường nào?",
+            "Mưa lớn lúc 2026-11-12 07:45:00, đi từ HX_03 đến HX_15 (t+15 phút) nên đi đường nào để né kẹt?",
+            "Giả định mưa cực lớn 42 mm/h và triều cường 1.55 m lúc 2026-11-08 18:45:00, đi từ HX_06 đến HX_16 nên đi đường nào?",
+            "Kiểm tra tình trạng nút HX_04 lúc 2026-11-12 07:45:00 giúp tôi.",
+        ]
+    else:
+        demo_queries = [
+            "Đi từ HX_05 đến HX_04 lúc 2026-11-06 23:45:00 trời tạnh ráo thì đi đường nào?",
+            "Mưa lớn lúc 2026-11-07 04:45:00, đi từ HX_03 đến HX_15 (t+15 phút) nên đi đường nào để né kẹt?",
+            "Kiểm tra tình trạng nút HX_01 lúc 2026-11-07 04:45:00 giúp tôi.",
+        ]
     for idx, q in enumerate(demo_queries, 1):
         res = agent.ask(q)
-        print(f"\n=== DEMO {idx} ({res['mode']}) ===")
+        print(f"\n--- DEMO {idx} ({res['mode']}) ---")
         print("User:", q)
         print("Tool:", res["tool_calls"][0]["tool_name"], res["tool_calls"][0]["arguments"])
         print(res["answer"])

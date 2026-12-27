@@ -1,6 +1,6 @@
-"""[K2] Lập bảng đối chứng Benchmark 2 nhánh dữ liệu cho Chương 4 (Bảng 4.1).
+"""Lập bảng đối chứng Benchmark 2 nhánh dữ liệu cho Chương 4 (Bảng 4.1).
 
-Đọc kết quả đã đóng băng của [T2], KHÔNG huấn luyện hay chọn lại gì:
+Đọc kết quả đã đóng băng, KHÔNG huấn luyện hay chọn lại gì:
 
 - ``results/stgnn_vs_baseline_metrics.csv``: Hàng Xanh (mô phỏng, 20 nút, 5-fold chronological CV)
   và METR-LA 32 cảm biến (future holdout ngày nguồn 71-84).
@@ -9,7 +9,7 @@
 Không đưa vào bảng:
 
 - ``results/rolling/``: đánh giá hồi cứu (``independent_holdout=False``), không phải test độc lập.
-- ``results/mock_cv_summary.csv``: mock v1 Tuần 4, khác dữ liệu nên không so cùng bảng.
+- ``results/mock_cv_summary.csv``: bản mô phỏng nền v1, khác dữ liệu nên không so cùng bảng.
 
 Mỗi dòng là một cặp (nhánh dữ liệu, mô hình, horizon). Các cột ``delta_*_pp`` là chênh lệch
 điểm phần trăm so với cây tốt nhất (RF/LightGBM theo F1 lớp 2) và Naive Persistence **trong
@@ -117,7 +117,7 @@ def _model_label(dataset: str, model: str, graph_weight: float | None) -> str:
 
 
 def load_sources(results_dir: Path = RESULTS_DIR) -> pd.DataFrame:
-    """Gộp hai nguồn metric về cùng schema; giữ nguyên số gốc của [T2]."""
+    """Gộp hai nguồn metric về cùng schema; giữ nguyên số gốc."""
     main = pd.read_csv(results_dir / "stgnn_vs_baseline_metrics.csv")
     full = pd.read_csv(results_dir / "fullgraph" / "test_metrics.csv")
     full = full.assign(folds=1, inference_ms_per_graph=np.nan)

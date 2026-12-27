@@ -1,20 +1,20 @@
-"""Smoke-test SHAP TreeExplainer trên mô hình cây 3 lớp với tên biến gốc (CS315 - [D2]).
+"""Smoke-test SHAP TreeExplainer trên mô hình cây 3 lớp với tên biến gốc (CS315).
 
 Mục tiêu:
 1. Xác nhận shap.TreeExplainer chạy thông với RandomForest và LightGBM 3 lớp (0, 1, 2).
 2. Xác nhận kết quả SHAP giữ đúng tên cột theo 02_feature_selection/feature_dictionary.md.
 3. Xác nhận phiên bản shap trong môi trường khớp requirements.txt (shap>=0.46.0).
 
-Chạy với dữ liệu giả (khi chưa có model của [T3]):
+Chạy với dữ liệu giả lập:
     python 03_models_evaluation/shap_smoke_test.py
 
-Chạy với model và dữ liệu của [T3] (sinh model trước bằng mock_ml_pipeline.py):
+Chạy với model và dữ liệu từ mock_ml_pipeline.py:
     python 03_models_evaluation/mock_ml_pipeline.py
     python 03_models_evaluation/shap_smoke_test.py \
         --model 03_models_evaluation/results/randomforest_y_t15_mock.joblib \
                 03_models_evaluation/results/lightgbm_y_t15_mock.joblib \
         --data 01_data_sample/mock_hang_xanh_traffic_weather.csv
-Model của [T3] là sklearn Pipeline (One-Hot + classifier); script tự tách để TreeExplainer chạy được.
+Model là sklearn Pipeline (One-Hot + classifier); script tự tách để TreeExplainer chạy được.
 
 Lưu ý về đơn vị SHAP: TreeExplainer giải thích đầu ra gốc của từng loại model.
 - RandomForest: SHAP tính trên xác suất (0–1), giá trị thường nhỏ (~0.05).
@@ -45,7 +45,7 @@ from sklearn.pipeline import Pipeline
 MIN_SHAP_VERSION = (0, 46)
 TARGET_CLASS = 2
 EXPLAIN_ROWS = 300
-SEED = 42
+SEED = 31514
 
 # Tên cột sau Feature Selection theo feature_dictionary.md (biến số + Ordinal + One-Hot giữ tên gốc)
 NUMERIC_COLS = [
@@ -201,7 +201,7 @@ def run_dummy(out_dir: pathlib.Path) -> None:
 
 
 def unwrap_pipeline(model, X_raw: pd.DataFrame):
-    """Tách sklearn Pipeline của [T3] (preprocess + classifier) vì TreeExplainer chỉ nhận model cây.
+    """Tách sklearn Pipeline (preprocess + classifier) vì TreeExplainer chỉ nhận model cây.
 
     Trả về (classifier, X đã mã hóa One-Hot với tên cột gốc từ get_feature_names_out).
     Model không phải Pipeline thì trả nguyên.
@@ -249,9 +249,9 @@ def run_real(model_path: pathlib.Path, data_path: pathlib.Path, out_dir: pathlib
 
 def main() -> None:
     here = pathlib.Path(__file__).resolve().parent
-    parser = argparse.ArgumentParser(description="Smoke-test SHAP TreeExplainer (CS315 - [D2]).")
+    parser = argparse.ArgumentParser(description="Kiểm tra SHAP TreeExplainer (CS315).")
     parser.add_argument("--model", type=pathlib.Path, nargs="+",
-                        help="Một hoặc nhiều model .joblib của [T3] (model cây hoặc sklearn Pipeline)")
+                        help="Một hoặc nhiều model .joblib (model cây hoặc sklearn Pipeline)")
     parser.add_argument("--data", type=pathlib.Path, help="CSV đặc trưng (tên cột gốc) dùng để giải thích")
     parser.add_argument("--out-dir", type=pathlib.Path, default=here / "_smoke_output")
     args = parser.parse_args()

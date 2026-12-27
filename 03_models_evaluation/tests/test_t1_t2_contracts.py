@@ -1,12 +1,11 @@
-"""Kiểm thử hợp đồng dữ liệu (schema & anti-leakage contracts) cho phân hệ mô hình (CS315 - Tuần 7).
+"""Kiểm thử hợp đồng dữ liệu (schema & anti-leakage contracts) cho phân hệ mô hình (CS315).
 
-Bộ test này phục vụ 2 mục đích cho Trưởng nhóm ([H1]/[H2]):
-1. Luôn chạy trên nhánh `main` để bảo vệ định dạng file xác suất hiện có (`p_class2_lightgbm.csv`),
-   cơ chế chia `split_by_time` có khoảng đệm chống rò rỉ dữ liệu, và tính khớp nối giữa ma trận kề
-   `adjacency_matrix.csv` ([H1]) với `selected_features.json` ([K1]).
-2. Tự động kích hoạt kiểm tra đầu ra của `[T1]` (`mock_hang_xanh_multi_rain.csv`, `metr_la_sample.csv`,
-   `metr_la_adj.csv`) và `[T2]` (`p_class2_stgnn.csv`, `stgnn_vs_baseline_metrics.csv`) ngay khi PR
-   của thành viên được đẩy lên (khi chưa có file sẽ `pytest.skip` rõ ràng, không làm gãy CI hiện tại).
+Bộ test này kiểm tra 2 nhóm chính:
+1. Bảo vệ định dạng file xác suất (`p_class2_lightgbm.csv`), cơ chế chia `split_by_time`
+   có khoảng đệm chống rò rỉ dữ liệu, và tính khớp nối giữa ma trận kề
+   `adjacency_matrix.csv` với `selected_features.json`.
+2. Kiểm tra đầu ra dữ liệu (`mock_hang_xanh_multi_rain.csv`, `metr_la_sample.csv`,
+   `metr_la_adj.csv`) và mô hình (`p_class2_stgnn.csv`, `stgnn_vs_baseline_metrics.csv`).
 """
 
 from __future__ import annotations
@@ -61,9 +60,7 @@ def _assert_valid_proba_csv(csv_path: Path, expected_nodes: set[int]) -> pd.Data
     return df
 
 
-# ---------------------------------------------------------------------------
-# 1. Các kiểm thử luôn chạy trên nhánh `main`
-# ---------------------------------------------------------------------------
+# 1. Các kiểm thử cấu trúc đồ thị, đặc trưng và chống rò rỉ
 
 
 def test_stgnn_inputs_graph_and_selected_features_aligned() -> None:
@@ -105,15 +102,13 @@ def test_existing_lightgbm_proba_contract() -> None:
     _assert_valid_proba_csv(MODEL_DIR / "results" / "p_class2_lightgbm.csv", expected_nodes)
 
 
-# ---------------------------------------------------------------------------
-# 2. Kiểm thử hợp đồng cho [T1] và [T2] (tự chạy ngay khi có file trong PR)
-# ---------------------------------------------------------------------------
+# 2. Kiểm thử hợp đồng dữ liệu và đầu ra mô hình ST-GNN
 
 
 def test_t1_multi_rain_hang_xanh_contract() -> None:
     multi_rain_path = DATA_DIR / "mock_hang_xanh_multi_rain.csv"
     if not multi_rain_path.exists():
-        pytest.skip("Chưa có mock_hang_xanh_multi_rain.csv ([T1]); bỏ qua cho tới khi nhận PR [T1].")
+        pytest.skip("Chưa có mock_hang_xanh_multi_rain.csv; bỏ qua kiểm thử hợp đồng dữ liệu.")
 
     base_df = pd.read_csv(DATA_DIR / "mock_hang_xanh_traffic_weather.csv", nrows=5)
     df = pd.read_csv(multi_rain_path, parse_dates=["timestamp"])
@@ -136,7 +131,7 @@ def test_t1_metr_la_15min_contract() -> None:
     sample_path = DATA_DIR / "metr_la_sample.csv"
     adj_path = DATA_DIR / "metr_la_adj.csv"
     if not sample_path.exists() or not adj_path.exists():
-        pytest.skip("Chưa có metr_la_sample.csv / metr_la_adj.csv ([T1]); bỏ qua cho tới khi nhận PR [T1].")
+        pytest.skip("Chưa có metr_la_sample.csv / metr_la_adj.csv; bỏ qua kiểm thử hợp đồng METR-LA.")
 
     df = pd.read_csv(sample_path, parse_dates=["timestamp"])
     adj = pd.read_csv(adj_path, index_col=0)
@@ -155,7 +150,7 @@ def test_t2_stgnn_proba_and_agent_integration_contract() -> None:
     proba_path = MODEL_DIR / "results" / "p_class2_stgnn.csv"
     metrics_path = MODEL_DIR / "results" / "stgnn_vs_baseline_metrics.csv"
     if not proba_path.exists() or not metrics_path.exists():
-        pytest.skip("Chưa có p_class2_stgnn.csv / stgnn_vs_baseline_metrics.csv ([T2]); bỏ qua cho tới khi nhận PR [T2].")
+        pytest.skip("Chưa có p_class2_stgnn.csv / stgnn_vs_baseline_metrics.csv; bỏ qua kiểm thử đầu ra ST-GNN.")
 
     nodes = pd.read_csv(DATA_DIR / "nodes.csv")
     _assert_valid_proba_csv(proba_path, set(nodes["node_id"].astype(int)))
@@ -173,7 +168,7 @@ def test_t2_stgnn_proba_and_agent_integration_contract() -> None:
         "Bảng metric chưa có dòng kết quả của mô hình ST-GNN / GAT"
     )
 
-    # Kiểm tra tương thích trực tiếp với TrafficKGAgent ([S2])
+    # Kiểm tra tương thích trực tiếp với TrafficKGAgent
     from traffic_kg_agent import TrafficKGAgent
 
     agent = TrafficKGAgent(proba_csv=proba_path)

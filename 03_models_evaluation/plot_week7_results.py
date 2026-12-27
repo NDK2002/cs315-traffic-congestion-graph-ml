@@ -1,4 +1,4 @@
-"""Figures and measured propagation diagnostics for the T1/T2 handoff."""
+"""Figures and measured propagation diagnostics for ST-GNN and baseline models."""
 from __future__ import annotations
 
 import json

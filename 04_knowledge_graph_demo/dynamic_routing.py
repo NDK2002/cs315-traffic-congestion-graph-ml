@@ -1,19 +1,19 @@
 """
 Dynamic Dijkstra Routing Engine on Traffic Knowledge Graph (CS315 - Nhom 14)
-Phu trach: Hoang Cao Son (25730061) ([S1] Tuan 6)
+Phu trach: Hoang Cao Son (25730061)
 
 Thuat toan Dynamic Dijkstra tinh trong so canh dong theo cong thuc:
     w(u, v) = length_m * (1 + alpha * P(congestion_v) + beta * flood_indicator(u, v))
 
 Ho tro:
-- Dong bo duy nhat co `flood_prone` cua [H1] (nodes.csv / edges.csv) va trang thai
+- Dong bo duy nhat co `flood_prone` trong `nodes.csv` / `edges.csv` va trang thai
   FloodHotspot trong Traffic KG (`traffic_kg_schema.py`).
 - Phat ngap phan tach giua doan duong ngap truc tiep (`edge.flood_prone`) va canh
   khong ngap chi di vao nut ngap (`v`), tranh phat oan canh kho roi nut xuat phat `u`.
 - Nhan xac suat ket xe P(y=2) tu mo hinh ML/ST-GNN hoac nhan 0/1/2 (ho tro ca
   `node_code`, `node_id` int va `str(node_id)`).
 - Khong mutate do thi `G` truyen vao; tra ve dict JSON-serializable gom lo trinh
-  toi uu, so sanh baseline, diem/doan ngap & ket da ne va ly do khuyen nghi cho [S2].
+  toi uu, so sanh baseline, diem/doan ngap & ket da ne va ly do khuyen nghi cho TrafficKGAgent.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Unit & smoke tests cho Traffic KG AI Agent ([S2] Tuan 6).
+"""Unit & smoke tests cho Traffic KG AI Agent.
 
 Chay: python -m pytest 04_knowledge_graph_demo/tests -v
 """

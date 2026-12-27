@@ -1,4 +1,4 @@
-"""Shared causal feature/label construction for the Week 7 datasets."""
+"""Shared causal feature/label construction for the multi-rain and METR-LA datasets."""
 from __future__ import annotations
 
 import numpy as np

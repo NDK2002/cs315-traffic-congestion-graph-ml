@@ -1,7 +1,7 @@
-# Ghi chú bản đồ nhiệt lan truyền kẹt xe (`[D1]` Tuần 6)
+# Ghi chú bản đồ nhiệt lan truyền kẹt xe
 
 - Phụ trách: Vũ Văn Duy (`26410031`), ngày chạy: `26/11/2026`
-- Đầu vào: `nodes.csv`, `edges.csv` (`[H1]`, bản 25/11); xác suất kẹt nặng theo thời gian (tạm thời từ `LightGBM`, chờ ST-GNN của `[T2]`)
+- Đầu vào: `nodes.csv`, `edges.csv`; xác suất kẹt nặng theo thời gian (giai đoạn đầu dùng `LightGBM`, sau đó cập nhật sang `ST-GNN`)
 - Sản phẩm: `hang_xanh_traffic_propagation_heatmap.html` (bản đồ có thanh trượt thời gian) và `hang_xanh_traffic_propagation_frames.png` (6 khung hình cho báo cáo)
 
 **Cách chạy:**
@@ -15,7 +15,7 @@ python 01_data_sample/build_propagation_heatmap.py --proba <file_cua_ST-GNN.csv>
 
 ---
 
-## I. ĐỊNH DẠNG FILE XÁC SUẤT (ĐỂ `[T2]` THAY BẰNG ST-GNN)
+## I. ĐỊNH DẠNG FILE XÁC SUẤT (ĐẦU VÀO CHO BẢN ĐỒ NHIỆT)
 
 | Cột | Bắt buộc | Ý nghĩa |
 | :--- | :---: | :--- |
@@ -52,25 +52,25 @@ Mẫu: `03_models_evaluation/results/p_class2_lightgbm.csv` (học trên 80% m�
 
 1. **Bản đồ chưa thể hiện "sóng lan truyền".** Trong mock, các nút dễ ngập chuyển sang kẹt nặng **đồng loạt**, không có nút kẹt trước rồi lan sang nút kề sau. Lý do: script sinh mock gây kẹt theo quy tắc "mưa đủ 1 giờ tại nút dễ ngập", còn hiệu ứng lan từ nút nguồn rất nhỏ (tối đa `0.1`, xem `shap_analysis_notes.md`). Bản đồ đang hiển thị đúng dữ liệu. Muốn thấy sóng thì mock cần có độ trễ lan giữa các nút kề, hoặc dùng dữ liệu thật (`METR-LA`).
 2. **Hai định nghĩa "dễ ngập" không khớp nhau:**
-   * `build_mock_hang_xanh_dataset.py` (`[T2]`): mọi nút có tên đường Đinh Bộ Lĩnh, XVNT, Ung Văn Khiêm → `11` nút.
-   * Cột `flood_prone` trong `nodes.csv` (`[H1]`): `6` nút `3, 4, 11, 14, 15, 18`.
+   * `build_mock_hang_xanh_dataset.py`: mọi nút có tên đường Đinh Bộ Lĩnh, XVNT, Ung Văn Khiêm → `11` nút.
+   * Cột `flood_prone` trong `nodes.csv`: `6` nút `3, 4, 11, 14, 15, 18`.
    * Trên bản đồ, nút `1, 5, 12, 17, 20` (XVNT) kẹt nặng khi mưa nhưng không có vòng `flood_prone`. Cần chốt một định nghĩa dùng chung.
 3. Xác suất hiện lấy từ `LightGBM`. Khi có ST-GNN thì xuất đúng định dạng Mục I và chạy lại với `--proba`.
 4. File HTML tải thư viện Leaflet và nền bản đồ CARTO từ Internet khi mở, nên cần có mạng.
 
 ---
 
-## V. ĐỀ XUẤT CHO BUỔI SYNC
+## V. ĐỀ XUẤT CẢI TIẾN SAU BẢN NỀN
 
-| # | Nội dung | Người liên quan |
+| # | Nội dung | Người phụ trách |
 | :---: | :--- | :--- |
-| 1 | Chốt một định nghĩa vùng dễ ngập dùng chung cho đồ thị và script sinh mock | Hôn (`[H1]`), Trung (`[T1]`) |
-| 2 | Mock đa mức mưa (`[T1]` tuần 6) nên có thêm độ trễ lan giữa các nút kề, để bản đồ và SHAP đo được sóng lan truyền | Trung (`[T1]`) |
-| 3 | ST-GNN (`[T2]`) xuất xác suất theo định dạng Mục I | Trung (`[T2]`) |
+| 1 | Chốt một định nghĩa vùng dễ ngập dùng chung cho đồ thị và script sinh mock | Hôn, Trung |
+| 2 | Mock đa mức mưa cần có độ trễ lan giữa các nút kề, để bản đồ và SHAP đo được sóng lan truyền | Trung |
+| 3 | ST-GNN xuất xác suất theo định dạng Mục I | Trung |
 
 ---
 
-## VI. CHẠY LẠI VỚI XÁC SUẤT ST-GNN (`[D2]` TUẦN 7, 06/12/2026)
+## VI. CHẠY LẠI VỚI XÁC SUẤT ST-GNN (06/12/2026)
 
 ```bash
 python 01_data_sample/build_propagation_heatmap.py --proba 03_models_evaluation/results/p_class2_stgnn.csv --frames "2026-11-12 06:15" "2026-11-12 06:30" "2026-11-12 07:00" "2026-11-12 07:15" "2026-11-12 08:00" "2026-11-12 09:00"
@@ -79,4 +79,4 @@ python 01_data_sample/build_propagation_heatmap.py --proba 03_models_evaluation/
 * `--frames` (mới): tự chọn 6 mốc cho ảnh tĩnh, chọn đúng lúc có thêm nút kẹt. Không truyền thì vẫn chọn tự động như cũ.
 * Cơn mưa 50 mm/h ngày 12/11 (dự báo ngoài fold của ST-GNN, `t+15'`): số nút `P ≥ 0.5` tăng `0 → 2 → 6 → 9 → 11 → 12`. Nút dễ ngập kẹt trước, sau đó lan ra `HX_01`, `HX_06`, `HX_10`, `HX_16`, `HX_13`, `HX_02`.
 * Đối chiếu nhãn thực tế (`true_class`): trên toàn bộ 8 cơn mưa `≥ 30 mm/h`, ST-GNN không bỏ sót nút kẹt nặng thật nào (`0` missed). Riêng ngày 12/11 thực tế có 10 nút đạt lớp 2 (`HX_01, 03, 04, 06, 10, 11, 14, 15, 16, 18`); nhóm nút ngập lệch `0–15'`, `HX_01`/`HX_16` báo sớm `15–30'`, `HX_06`/`HX_10` báo sớm `45–60'`. Hai nút `HX_13` (11 mốc từ 08:00, max `P = 0.861`) và `HX_02` (2 mốc từ 09:00, max `P = 0.604`) là báo động nhầm ở vùng ranh giới lớp 1 (ùn ứ), tương tự cơn mưa 30 mm/h ngày 11/11 (`HX_02`, `HX_13`) và cơn mưa 50 mm/h ngày 20/11 (`HX_02`).
-* Hạn chế số 1 và số 2 ở Mục IV (mock chưa có sóng lan, lệch 11 vs 6 nút dễ ngập) đã được khắc phục với dữ liệu `[T1]` tuần 7.
+* Hạn chế số 1 và số 2 ở Mục IV (mock chưa có sóng lan, lệch 11 vs 6 nút dễ ngập) đã được khắc phục với dữ liệu `mock_hang_xanh_multi_rain.csv`.

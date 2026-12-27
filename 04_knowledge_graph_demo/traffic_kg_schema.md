@@ -1,4 +1,4 @@
-# Đặc tả Schema Traffic Knowledge Graph (`[S2]`)
+# Đặc tả Schema Traffic Knowledge Graph
 
 - Học phần: `CS315.G12.LT.TTNT` (Máy học nâng cao), Nhóm 14
 - Phụ trách: Hoàng Cao Sơn (`25730061`)
@@ -8,7 +8,7 @@
 ## 1. Mục tiêu thiết kế
 
 Dựng đồ thị tri thức (`Traffic Knowledge Graph`) bằng `NetworkX` (`MultiDiGraph`) để:
-1. Lưu cấu trúc vật lý cụm Ngã tư Hàng Xanh (20 nút giao, 38 cạnh có hướng) cùng cờ vùng dễ ngập `flood_prone` từ `[H1]` và 3 điểm ngập tại Bình Thạnh.
+1. Lưu cấu trúc vật lý cụm Ngã tư Hàng Xanh (20 nút giao, 38 cạnh có hướng) cùng cờ vùng dễ ngập `flood_prone` từ `nodes.csv` và 3 điểm ngập tại Bình Thạnh.
 2. Cập nhật trạng thái động gồm lượng mưa (`rain_mm_h`), mực triều (`tide_level_m`) và nhãn/xác suất ùn tắc từ mô hình ML (`y_t15`, `y_t30`, `y_t60`).
 3. Tính trọng số di chuyển động và cung cấp hàm truy vấn cho `dynamic_routing.py` cùng prototype AI Agent (`traffic_kg_agent.py`, `03_Traffic_KG_Agent_Demo.ipynb`).
 
@@ -40,7 +40,7 @@ $$\text{effective\_cost}(u, v) = \text{base\_time\_s}(u, v) \times \alpha_{\text
 - $\alpha_{\text{congestion}}(v)$: `1.0` (lớp `0` Thông thoáng), `2.2` (lớp `1` Ùn ứ), `6.0` (lớp `2` Kẹt xe nghiêm trọng).
 - $\beta_{\text{flood}}(u, v)$: `1.0` nếu không ngập; `4.5` nếu cạnh có `flood_prone=True` và nối với nút đang ngập; `2.0` nếu đi vào nút đích đang ngập.
 
-*(Lưu ý: ở Tuần 6, module [dynamic_routing.py](./dynamic_routing.py) mở rộng thêm công thức phạt động theo xác suất liên tục $P(y=2)$: $w(u, v) = \text{length\_m} \times (1 + \alpha \cdot P(\text{kẹt}_v) + \beta \cdot \text{flood\_indicator}(u, v))$ để kết nối trực tiếp với đầu ra mô hình ML/ST-GNN.)*
+*(Lưu ý: module [dynamic_routing.py](./dynamic_routing.py) mở rộng thêm công thức phạt động theo xác suất liên tục $P(y=2)$: $w(u, v) = \text{length\_m} \times (1 + \alpha \cdot P(\text{kẹt}_v) + \beta \cdot \text{flood\_indicator}(u, v))$ để kết nối trực tiếp với đầu ra mô hình ML/ST-GNN.)*
 
 ## 5. Các hàm cung cấp cho định tuyến và Agent
 

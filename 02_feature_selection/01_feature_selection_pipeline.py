@@ -1,4 +1,4 @@
-"""[K2] Pipeline Feature Selection cho bài toán dự báo lan truyền sóng ùn tắc Hàng Xanh.
+"""Pipeline Feature Selection cho bài toán dự báo lan truyền sóng ùn tắc Hàng Xanh.
 
 Danh sách cột, nhánh lọc và ngưỡng theo ``02_feature_selection/feature_dictionary.md``.
 
@@ -17,11 +17,11 @@ Nhánh này chỉ để so sánh, không dùng cho SHAP.
 Mọi bước học từ dữ liệu đều nằm trong ``fit()``. Khi đặt selector vào một sklearn
 ``Pipeline``, mỗi fold ``TimeSeriesSplit`` chỉ fit trên phần train, nên không rò rỉ dữ liệu.
 
-Tuần 6 (``[K1]``) bổ sung, cũng tính riêng trên phần train của từng fold:
-  * Cờ tĩnh ``flood_prone`` của nút (từ ``nodes.csv`` của ``[H1]``), ghép theo ``node_id``
+Các bước bổ sung tính riêng trên phần train của từng fold:
+  * Cờ tĩnh ``flood_prone`` của nút (từ ``nodes.csv``), ghép theo ``node_id``
     bằng ``load_dataset()`` / ``attach_node_attributes()``.
   * Xếp hạng độ quan trọng bằng Mutual Information (bắt được quan hệ phi tuyến của mưa/triều)
-    -> ``feature_importance_ranking.csv``; kèm cột SHAP của ``[D2]`` để đối chiếu.
+    -> ``feature_importance_ranking.csv``; kèm cột SHAP để đối chiếu.
   * Tập rút gọn ``selected_compact`` cho ST-GNN: với mỗi cặp số ``|r| >= 0.9`` bỏ biến có MI thấp hơn,
     KHÔNG BAO GIỜ bỏ biến mưa/triều (``PROTECTED_FEATURES``). Tách ``dynamic`` / ``static``.
 
@@ -403,7 +403,7 @@ def stgnn_split(features: list[str]) -> dict[str, list[str]]:
 
 
 def load_shap_importance(path: Path = SHAP_IMPORTANCE_PATH) -> pd.DataFrame | None:
-    """Mean |SHAP| của LightGBM từ ``[D2]`` (chỉ để đối chiếu, không dùng để chọn đặc trưng)."""
+    """Mean |SHAP| của LightGBM (chỉ để đối chiếu, không dùng để chọn đặc trưng)."""
     if not path.exists():
         return None
     shap = pd.read_csv(path, usecols=["target", "feature", "mean_abs_shap"])
@@ -550,7 +550,7 @@ def run_on_dataset(
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):  # console Windows mặc định cp1252 không in được tiếng Việt
         sys.stdout.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description="[K1]/[K2] Chạy Feature Selection theo từng fold TimeSeriesSplit.")
+    parser = argparse.ArgumentParser(description="Chạy Feature Selection theo từng fold TimeSeriesSplit.")
     parser.add_argument("--data", type=Path, default=DATA_PATH)
     parser.add_argument("--nodes", type=Path, default=NODES_PATH)
     parser.add_argument("--output-dir", type=Path, default=OUTPUT_DIR)

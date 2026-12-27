@@ -1,7 +1,7 @@
-# Ghi chú kiểm tra tọa độ và chiều đường cụm Hàng Xanh (`[D1]`)
+# Ghi chú kiểm tra tọa độ và chiều đường cụm Hàng Xanh
 
 - Phụ trách: Vũ Văn Duy (`26410031`), ngày kiểm: `18/11/2026`
-- Đầu vào: `nodes.csv`, `edges.csv` của `[H3]` (commit `57dc344`)
+- Đầu vào: `nodes.csv`, `edges.csv` trong `01_data_sample/`
 - Sản phẩm: `build_gis_check_map.py` -> `hang_xanh_gis_check.html`
 
 **Cách chạy:**
@@ -45,7 +45,7 @@ Nguồn: tag `oneway` của các way trong OSM (API `openstreetmap.org`, khung `
 
 ---
 
-## III. CẦN `[H3]` XỬ LÝ
+## III. CÁC VẤN ĐỀ CẦN XỬ LÝ TỪ KIỂM TRA BAN ĐẦU
 
 1. **Thiếu cạnh `20 → 17` (`E_35`)**
    * `HX_20` nằm sát biên vùng tải (`1117 m`), gần Cầu Thị Nghè. Chiều đi lên hướng Bắc của XVNT bắt đầu từ ngoài biên nên khả năng cao đã bị cắt khi tải.
@@ -60,18 +60,18 @@ Nguồn: tag `oneway` của các way trong OSM (API `openstreetmap.org`, khung `
 
 ## IV. ĐOẠN DỄ NGẬP
 
-* Đánh dấu theo tên đường trong Đề cương (Mục I.1) và Kế hoạch Tuần 4:
+* Đánh dấu theo tên đường trong Đề cương (Mục I.1) và quy ước triển khai ban đầu:
   * Đinh Bộ Lĩnh: `E_13`, `E_31`
   * Ung Văn Khiêm: `E_36`
 * **"XVNT đoạn gần cầu Bình Triệu" chưa đưa lên bản đồ:** Đề cương chưa ghi vị trí cụ thể. Cần xác định đoạn này có nằm trong vùng đồ thị hay không.
 * Danh sách điểm ngập hiện mới theo tên đường, chưa có nguồn số liệu ngập chính thức. Cần bổ sung nguồn trước khi đưa vào báo cáo.
-* `feature_dictionary.md` hiện **chưa có biến ngập**. Muốn SHAP chỉ ra được tác động của "ngập" thì cần một biến cho việc này. Sẽ trao đổi với Khang tại buổi sync `[H5]`.
+* `feature_dictionary.md` ban đầu chưa có biến ngập; cần bổ sung biến cờ vùng trũng ngập để SHAP và mô hình sử dụng.
 
 ---
 
-## V. Kết quả xử lý trong `[H1]` Tuần 5 (Trần Hoàng Hôn, 24/11/2026)
+## V. Kết quả xử lý chuẩn hóa đồ thị (Trần Hoàng Hôn, 24/11/2026)
 
-Các vấn đề GIS nêu ở Tuần 4 đã được xử lý trong `extract_hang_xanh_graph.py` và xuất lại bộ file đồ thị:
+Các vấn đề GIS nêu ở trên đã được xử lý trong `extract_hang_xanh_graph.py` và xuất lại bộ file đồ thị:
 
 1. **Khắc phục lỗi nút cụt `HX_20` (Cạnh `E_35`):**
    - Đã bổ sung cạnh ngược đối xứng `20 → 17` (`E_38`, chiều dài `200.51 m`, 2 làn, `primary`).

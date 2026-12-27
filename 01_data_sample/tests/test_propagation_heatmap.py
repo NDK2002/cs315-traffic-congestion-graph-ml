@@ -1,4 +1,4 @@
-"""Smoke & unit tests cho bản đồ nhiệt lan truyền kẹt xe ([D1] Tuần 6) và export P(class 2).
+"""Smoke & unit tests cho bản đồ nhiệt lan truyền kẹt xe và export P(class 2).
 
 Chạy: python -m pytest 01_data_sample/tests -q
 """

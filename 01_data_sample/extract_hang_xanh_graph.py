@@ -1,11 +1,11 @@
-"""Trích xuất và chuẩn hóa đồ thị mạng lưới đường cụm Ngã tư Hàng Xanh (CS315 - [H1] Tuần 5).
+"""Trích xuất và chuẩn hóa đồ thị mạng lưới đường cụm Ngã tư Hàng Xanh (CS315).
 
 Quy trình:
 1. Tải đồ thị đường lái xe (`network_type='drive'`, `simplify=True`) trong bán kính 1000 m quanh Ngã tư Hàng Xanh bằng OSMnx kèm bộ lọc đường trục chính (`custom_filter`).
 2. Lọc nhánh theo 6 trục đường giới hạn của đề cương (loại bỏ đường hẻm nội khu), giữ các cầu/nút vòng xoay liên thông nội tại.
 3. Chiếu sang hệ tọa độ mét (UTM), gộp các nút gần nhau tại vòng xoay/nút giao lớn (`consolidate_intersections`) và hợp nhất cặp làn đối chiều phân cách trên đại lộ.
 4. Rút gọn các nút chia đoạn ngắn trên cùng một tuyến đường, loại bỏ cạnh song song trùng hướng, gán `node_id` (`HX_01`..`HX_N`) theo khoảng cách từ tâm Hàng Xanh.
-5. Hiệu chỉnh & làm giàu thuộc tính kỹ thuật Tuần 5 ([H1]):
+5. Hiệu chỉnh & làm giàu thuộc tính kỹ thuật đồ thị:
    - Bổ sung cạnh ngược đối xứng 20 -> 17 (đối xứng E_35) để xử lý nút cụt HX_20.
    - Đồng nhất cờ oneway=False cho cả hai chiều đường Nguyễn Gia Trí (E_26, E_32).
    - Tích hợp cờ flood_prone (bool) cho các nút và cạnh thuộc 3 vùng trũng ngập (Đinh Bộ Lĩnh, Ung Văn Khiêm, Cầu Sơn / XVNT).
@@ -383,7 +383,7 @@ def curate_and_enrich_graph(
     G_final: nx.MultiDiGraph,
     nodes_df: pd.DataFrame,
 ) -> tuple[nx.MultiDiGraph, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Thực hiện các bước tinh chỉnh & làm giàu đặc trưng đồ thị Tuần 5 ([H1]):
+    """Thực hiện các bước tinh chỉnh & làm giàu đặc trưng đồ thị:
     1. Bổ sung cạnh ngược 20 -> 17 để HX_20 không bị cụt (đối xứng E_35).
     2. Đồng nhất cờ oneway=False cho cả hai chiều Nguyễn Gia Trí (E_26, E_32).
     3. Gắn nhãn flood_prone (bool) cho các đỉnh và cạnh thuộc 3 vùng trũng ngập (Đinh Bộ Lĩnh, Ung Văn Khiêm, Cầu Sơn/XVNT).
@@ -523,7 +523,7 @@ def export_graph_artifacts(
 
 def parse_args() -> argparse.Namespace:
     default_out = pathlib.Path(__file__).resolve().parent
-    parser = argparse.ArgumentParser(description="Trích xuất và chuẩn hóa đồ thị đường cụm Hàng Xanh (CS315 - [H1] Tuần 5).")
+    parser = argparse.ArgumentParser(description="Trích xuất và chuẩn hóa đồ thị đường cụm Hàng Xanh (CS315).")
     parser.add_argument("--center-lat", type=float, default=DEFAULT_CENTER[0])
     parser.add_argument("--center-lon", type=float, default=DEFAULT_CENTER[1])
     parser.add_argument("--dist", type=int, default=DEFAULT_DIST_M)

@@ -1,0 +1,374 @@
+{
+  "y_t15": {
+    "selected": [
+      "speed_kmh",
+      "volume_veh",
+      "speed_ratio",
+      "speed_lag1",
+      "speed_lag2",
+      "speed_lag4",
+      "upstream_speed_min",
+      "rain_mm_h",
+      "rain_cum_3h_mm",
+      "temperature_c",
+      "humidity_pct",
+      "tide_level_m",
+      "hour_sin",
+      "hour_cos",
+      "free_flow_kmh",
+      "lanes_in_mean",
+      "maxspeed_in_kmh",
+      "in_degree",
+      "out_degree",
+      "dist_center_m",
+      "time_slot",
+      "rain_level",
+      "tide_alert",
+      "road_type_trunk",
+      "road_type_primary",
+      "road_type_secondary",
+      "road_type_tertiary",
+      "is_weekend_1",
+      "has_twoway_1",
+      "flood_prone_1"
+    ],
+    "dropped": [
+      "speed_delta1",
+      "upstream_congested_cnt"
+    ],
+    "selected_compact": [
+      "volume_veh",
+      "speed_ratio",
+      "speed_lag4",
+      "upstream_speed_min",
+      "rain_mm_h",
+      "rain_cum_3h_mm",
+      "temperature_c",
+      "tide_level_m",
+      "hour_sin",
+      "hour_cos",
+      "free_flow_kmh",
+      "lanes_in_mean",
+      "maxspeed_in_kmh",
+      "in_degree",
+      "out_degree",
+      "dist_center_m",
+      "time_slot",
+      "rain_level",
+      "tide_alert",
+      "road_type_trunk",
+      "road_type_primary",
+      "road_type_secondary",
+      "road_type_tertiary",
+      "is_weekend_1",
+      "has_twoway_1",
+      "flood_prone_1"
+    ],
+    "collinear_dropped": [
+      {
+        "feature": "speed_kmh",
+        "kept": "speed_ratio",
+        "pearson_r_mean": 0.9321,
+        "fold_frequency": 1.0
+      },
+      {
+        "feature": "speed_lag1",
+        "kept": "speed_kmh",
+        "pearson_r_mean": 0.9802,
+        "fold_frequency": 1.0
+      },
+      {
+        "feature": "speed_lag2",
+        "kept": "speed_kmh",
+        "pearson_r_mean": 0.9675,
+        "fold_frequency": 1.0
+      },
+      {
+        "feature": "humidity_pct",
+        "kept": "temperature_c",
+        "pearson_r_mean": -0.9771,
+        "fold_frequency": 1.0
+      }
+    ],
+    "stgnn": {
+      "dynamic": [
+        "volume_veh",
+        "speed_ratio",
+        "speed_lag4",
+        "upstream_speed_min",
+        "rain_mm_h",
+        "rain_cum_3h_mm",
+        "temperature_c",
+        "tide_level_m",
+        "hour_sin",
+        "hour_cos",
+        "time_slot",
+        "rain_level",
+        "tide_alert",
+        "is_weekend_1"
+      ],
+      "static": [
+        "free_flow_kmh",
+        "lanes_in_mean",
+        "maxspeed_in_kmh",
+        "in_degree",
+        "out_degree",
+        "dist_center_m",
+        "road_type_trunk",
+        "road_type_primary",
+        "road_type_secondary",
+        "road_type_tertiary",
+        "has_twoway_1",
+        "flood_prone_1"
+      ]
+    }
+  },
+  "y_t30": {
+    "selected": [
+      "speed_kmh",
+      "volume_veh",
+      "speed_ratio",
+      "speed_lag1",
+      "speed_lag2",
+      "speed_lag4",
+      "upstream_speed_min",
+      "rain_mm_h",
+      "rain_cum_3h_mm",
+      "temperature_c",
+      "humidity_pct",
+      "tide_level_m",
+      "hour_sin",
+      "hour_cos",
+      "free_flow_kmh",
+      "lanes_in_mean",
+      "maxspeed_in_kmh",
+      "in_degree",
+      "out_degree",
+      "dist_center_m",
+      "time_slot",
+      "rain_level",
+      "tide_alert",
+      "road_type_trunk",
+      "road_type_primary",
+      "road_type_secondary",
+      "road_type_tertiary",
+      "is_weekend_1",
+      "has_twoway_1",
+      "flood_prone_1"
+    ],
+    "dropped": [
+      "speed_delta1",
+      "upstream_congested_cnt"
+    ],
+    "selected_compact": [
+      "volume_veh",
+      "speed_ratio",
+      "speed_lag4",
+      "upstream_speed_min",
+      "rain_mm_h",
+      "rain_cum_3h_mm",
+      "temperature_c",
+      "tide_level_m",
+      "hour_sin",
+      "hour_cos",
+      "free_flow_kmh",
+      "lanes_in_mean",
+      "maxspeed_in_kmh",
+      "in_degree",
+      "out_degree",
+      "dist_center_m",
+      "time_slot",
+      "rain_level",
+      "tide_alert",
+      "road_type_trunk",
+      "road_type_primary",
+      "road_type_secondary",
+      "road_type_tertiary",
+      "is_weekend_1",
+      "has_twoway_1",
+      "flood_prone_1"
+    ],
+    "collinear_dropped": [
+      {
+        "feature": "speed_kmh",
+        "kept": "speed_ratio",
+        "pearson_r_mean": 0.9319,
+        "fold_frequency": 1.0
+      },
+      {
+        "feature": "speed_lag1",
+        "kept": "speed_kmh",
+        "pearson_r_mean": 0.9801,
+        "fold_frequency": 1.0
+      },
+      {
+        "feature": "speed_lag2",
+        "kept": "speed_kmh",
+        "pearson_r_mean": 0.9674,
+        "fold_frequency": 1.0
+      },
+      {
+        "feature": "humidity_pct",
+        "kept": "temperature_c",
+        "pearson_r_mean": -0.9771,
+        "fold_frequency": 1.0
+      }
+    ],
+    "stgnn": {
+      "dynamic": [
+        "volume_veh",
+        "speed_ratio",
+        "speed_lag4",
+        "upstream_speed_min",
+        "rain_mm_h",
+        "rain_cum_3h_mm",
+        "temperature_c",
+        "tide_level_m",
+        "hour_sin",
+        "hour_cos",
+        "time_slot",
+        "rain_level",
+        "tide_alert",
+        "is_weekend_1"
+      ],
+      "static": [
+        "free_flow_kmh",
+        "lanes_in_mean",
+        "maxspeed_in_kmh",
+        "in_degree",
+        "out_degree",
+        "dist_center_m",
+        "road_type_trunk",
+        "road_type_primary",
+        "road_type_secondary",
+        "road_type_tertiary",
+        "has_twoway_1",
+        "flood_prone_1"
+      ]
+    }
+  },
+  "y_t60": {
+    "selected": [
+      "speed_kmh",
+      "volume_veh",
+      "speed_ratio",
+      "speed_lag1",
+      "speed_lag2",
+      "speed_lag4",
+      "upstream_speed_min",
+      "rain_mm_h",
+      "rain_cum_3h_mm",
+      "temperature_c",
+      "humidity_pct",
+      "tide_level_m",
+      "hour_sin",
+      "hour_cos",
+      "free_flow_kmh",
+      "lanes_in_mean",
+      "maxspeed_in_kmh",
+      "in_degree",
+      "out_degree",
+      "dist_center_m",
+      "time_slot",
+      "rain_level",
+      "tide_alert",
+      "road_type_trunk",
+      "road_type_primary",
+      "road_type_secondary",
+      "road_type_tertiary",
+      "is_weekend_1",
+      "has_twoway_1",
+      "flood_prone_1"
+    ],
+    "dropped": [
+      "speed_delta1",
+      "upstream_congested_cnt"
+    ],
+    "selected_compact": [
+      "volume_veh",
+      "speed_ratio",
+      "speed_lag4",
+      "upstream_speed_min",
+      "rain_mm_h",
+      "rain_cum_3h_mm",
+      "temperature_c",
+      "tide_level_m",
+      "hour_sin",
+      "hour_cos",
+      "free_flow_kmh",
+      "lanes_in_mean",
+      "maxspeed_in_kmh",
+      "in_degree",
+      "out_degree",
+      "dist_center_m",
+      "time_slot",
+      "rain_level",
+      "tide_alert",
+      "road_type_trunk",
+      "road_type_primary",
+      "road_type_secondary",
+      "road_type_tertiary",
+      "is_weekend_1",
+      "has_twoway_1",
+      "flood_prone_1"
+    ],
+    "collinear_dropped": [
+      {
+        "feature": "speed_kmh",
+        "kept": "speed_ratio",
+        "pearson_r_mean": 0.9315,
+        "fold_frequency": 1.0
+      },
+      {
+        "feature": "speed_lag1",
+        "kept": "speed_kmh",
+        "pearson_r_mean": 0.9799,
+        "fold_frequency": 1.0
+      },
+      {
+        "feature": "speed_lag2",
+        "kept": "speed_kmh",
+        "pearson_r_mean": 0.9671,
+        "fold_frequency": 1.0
+      },
+      {
+        "feature": "humidity_pct",
+        "kept": "temperature_c",
+        "pearson_r_mean": -0.9771,
+        "fold_frequency": 1.0
+      }
+    ],
+    "stgnn": {
+      "dynamic": [
+        "volume_veh",
+        "speed_ratio",
+        "speed_lag4",
+        "upstream_speed_min",
+        "rain_mm_h",
+        "rain_cum_3h_mm",
+        "temperature_c",
+        "tide_level_m",
+        "hour_sin",
+        "hour_cos",
+        "time_slot",
+        "rain_level",
+        "tide_alert",
+        "is_weekend_1"
+      ],
+      "static": [
+        "free_flow_kmh",
+        "lanes_in_mean",
+        "maxspeed_in_kmh",
+        "in_degree",
+        "out_degree",
+        "dist_center_m",
+        "road_type_trunk",
+        "road_type_primary",
+        "road_type_secondary",
+        "road_type_tertiary",
+        "has_twoway_1",
+        "flood_prone_1"
+      ]
+    }
+  }
+}

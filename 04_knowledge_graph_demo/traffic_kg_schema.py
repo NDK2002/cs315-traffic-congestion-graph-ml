@@ -4,7 +4,7 @@ Phu trach: Hoang Cao Son (25730061)
 
 Module dung do thi tri thuc (NetworkX MultiDiGraph) cho cum giao thong Hang Xanh
 tu nodes.csv (HX_01..HX_20) va edges.csv (E_01..E_38), mo hinh hoa diem ngap
-Binh Thanh (dong bo co flood_prone cua [H1]), trang thai thoi tiet/trieu cuong va
+Binh Thanh (dong bo co flood_prone tu nodes.csv), trang thai thoi tiet/trieu cuong va
 truy van lo trinh ne ket.
 """
 
@@ -161,7 +161,7 @@ def build_hang_xanh_kg(
         for node_code, attrs in G.nodes(data=True):
             if attrs.get("node_type") != "Intersection":
                 continue
-            # Dung co flood_prone cua [H1] (nodes.csv) lam nguon chuan duy nhat khi co mat
+            # Dung co flood_prone trong nodes.csv lam nguon chuan duy nhat khi co mat
             if has_node_flood_col and not attrs.get("flood_prone", False):
                 continue
             if any(kw in attrs.get("roads", "") for kw in hs["road_keywords"]):
@@ -217,7 +217,7 @@ def update_environment_state(
 ) -> None:
     """Cap nhat trang thai mua, trieu cuong, diem ngap va trong so canh dong.
 
-    congestion_by_node ho tro ca node_code ('HX_01') lan node_id (1) theo Data Contract [K1].
+    congestion_by_node ho tro ca node_code ('HX_01') lan node_id (1) theo feature_dictionary.md.
     """
     weather = G.nodes["WEATHER_CURRENT"]
     weather["rain_mm_h"] = rain_mm_h

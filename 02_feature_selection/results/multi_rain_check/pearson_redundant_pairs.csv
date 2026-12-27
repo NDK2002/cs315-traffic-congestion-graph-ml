@@ -1,0 +1,10 @@
+feature_a,feature_b,pearson_r
+speed_lag1,speed_lag2,0.9808
+speed_kmh,speed_lag1,0.9808
+temperature_c,humidity_pct,-0.9775
+speed_lag2,speed_lag4,0.9652
+speed_kmh,speed_lag2,0.9652
+speed_lag1,speed_lag4,0.9457
+speed_kmh,speed_ratio,0.9357
+speed_kmh,speed_lag4,0.9232
+speed_ratio,speed_lag1,0.9121

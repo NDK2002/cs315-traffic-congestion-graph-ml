@@ -1,6 +1,6 @@
-"""Phân tích SHAP tác động của mưa và triều cường tới dự báo kẹt xe nghiêm trọng (CS315 - Tuần 6, Duy).
+"""Phân tích SHAP tác động của mưa và triều cường tới dự báo kẹt xe nghiêm trọng (CS315).
 
-Dùng lại đúng cấu hình model của [T3] trong mock_ml_pipeline.py (danh sách đặc trưng, Pipeline One-Hot + classifier).
+Dùng lại đúng cấu hình model trong mock_ml_pipeline.py (danh sách đặc trưng, Pipeline One-Hot + classifier).
 Với mỗi mốc dự báo y_t15, y_t30, y_t60:
 1. Chia theo thời gian: 80% mốc thời gian đầu để huấn luyện, bỏ một khoảng gap bằng số bước dự báo,
    phần còn lại để giải thích (model không nhìn thấy phần này khi học).
@@ -163,7 +163,7 @@ def pick_storm_timestamp(explain: pd.DataFrame, predicted: np.ndarray) -> pd.Tim
 
 
 def add_flood_prone(frame: pd.DataFrame) -> pd.DataFrame:
-    """Ghép hoặc chuẩn hóa cờ flood_prone (0/1) của [H1] trong nodes.csv vào bảng dữ liệu theo node_id."""
+    """Ghép hoặc chuẩn hóa cờ flood_prone (0/1) trong nodes.csv vào bảng dữ liệu theo node_id."""
     if "flood_prone" in frame.columns:
         out = frame.copy()
         out["flood_prone"] = (
@@ -181,7 +181,7 @@ def add_flood_prone(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def make_pipeline(classifier, numeric_cols: list[str]):
-    """Pipeline của [T3], thay danh sách cột số khi có thêm flood_prone."""
+    """Pipeline One-Hot + classifier, thay danh sách cột số khi có thêm flood_prone."""
     pipe = _make_pipeline(classifier)
     transformers = list(pipe.named_steps["preprocess"].transformers)
     for idx, (name, transformer, _) in enumerate(transformers):
@@ -189,7 +189,7 @@ def make_pipeline(classifier, numeric_cols: list[str]):
             transformers[idx] = (name, transformer, numeric_cols)
             break
     else:
-        raise ValueError("Không tìm thấy bước transformer 'numeric' trong pipeline [T3]")
+        raise ValueError("Không tìm thấy bước transformer 'numeric' trong pipeline")
     pipe.set_params(preprocess__transformers=transformers)
     return pipe
 
@@ -263,7 +263,7 @@ def run(model_name: str, nodes: list[int], data_path: pathlib.Path, out_dir: pat
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Phân tích SHAP mưa/triều cường (CS315 - Tuần 6).")
+    parser = argparse.ArgumentParser(description="Phân tích SHAP mưa/triều cường (CS315).")
     parser.add_argument("--model", default="LightGBM", choices=["LightGBM", "RandomForest"])
     parser.add_argument("--nodes", type=int, nargs="+", default=list(DEFAULT_NODES),
                         help="node_id cần vẽ Force Plot")

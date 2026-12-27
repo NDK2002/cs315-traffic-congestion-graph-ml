@@ -2,7 +2,7 @@
 Generate Figure 5.1 (300 DPI) comparing static shortest path vs Dynamic Dijkstra
 flood/congestion avoidance routes on the Hang Xanh 20-node road network.
 
-Phu trach: Hoang Cao Son (25730061) ([S1] Tuan 7)
+Phu trach: Hoang Cao Son (25730061)
 Output: 04_knowledge_graph_demo/hinh_5_1_dynamic_dijkstra.png
 """
 

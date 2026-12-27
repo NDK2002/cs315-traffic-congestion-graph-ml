@@ -1,6 +1,6 @@
-"""Bản đồ GIS kiểm tra tọa độ nút, chiều cạnh và đoạn dễ ngập cụm Hàng Xanh (CS315 - [D1]).
+"""Bản đồ GIS kiểm tra tọa độ nút, chiều cạnh và đoạn dễ ngập cụm Hàng Xanh (CS315).
 
-Đầu vào: nodes.csv, edges.csv trong 01_data_sample/ (sản phẩm [H3]).
+Đầu vào: nodes.csv, edges.csv trong 01_data_sample/.
 Đầu ra: 01_data_sample/hang_xanh_gis_check.html và bảng kiểm tra in ra màn hình.
 
 Các phép kiểm tra tự động:
@@ -30,7 +30,7 @@ LENGTH_RATIO_MIN = 0.9
 LENGTH_RATIO_MAX = 2.0
 EDGE_OFFSET_M = 6.0
 
-# Đoạn trũng dễ ngập theo Đề cương Mục I.1 và Kế hoạch Tuần 4 [D1]
+# Đoạn trũng dễ ngập theo Đề cương đồ án
 FLOOD_ROADS = ("Đinh Bộ Lĩnh", "Ung Văn Khiêm")
 FLOOD_NOTE = "Đoạn dễ ngập theo Đề cương (Mục I.1)"
 
@@ -192,7 +192,7 @@ def build_map(nodes: pd.DataFrame, edges: pd.DataFrame) -> folium.Map:
     legend = f"""
     <div style="position: fixed; bottom: 24px; left: 24px; z-index: 9999; background: white;
                 padding: 8px 12px; border: 1px solid #999; font: 13px Arial, sans-serif; line-height: 1.6;">
-      <b>CS315 [D1] - Kiểm tra đồ thị Hàng Xanh</b><br>
+      <b>CS315 - Kiểm tra đồ thị Hàng Xanh</b><br>
       <span style="color:{COLOR_TWO_WAY}">━ ►</span> Cạnh có đủ 2 chiều (vẽ lệch sang phải chiều đi)<br>
       <span style="color:{COLOR_ONE_WAY}">━ ►</span> Cạnh 1 chiều, khớp OSM<br>
       <span style="color:{COLOR_ONE_WAY_SUSPECT}">━ ►</span> Cạnh 1 chiều, nghi lỗi trích xuất<br>
@@ -242,7 +242,7 @@ def print_report(nodes: pd.DataFrame, edges: pd.DataFrame) -> None:
 
 def main() -> None:
     here = pathlib.Path(__file__).resolve().parent
-    parser = argparse.ArgumentParser(description="Bản đồ GIS kiểm tra đồ thị Hàng Xanh (CS315 - [D1]).")
+    parser = argparse.ArgumentParser(description="Bản đồ GIS kiểm tra đồ thị Hàng Xanh (CS315).")
     parser.add_argument("--nodes", type=pathlib.Path, default=here / "nodes.csv")
     parser.add_argument("--edges", type=pathlib.Path, default=here / "edges.csv")
     parser.add_argument("--output", type=pathlib.Path, default=here / "hang_xanh_gis_check.html")

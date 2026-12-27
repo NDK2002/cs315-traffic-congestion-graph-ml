@@ -1,4 +1,4 @@
-"""Kiểm thử bảng Benchmark [K2] (benchmark_comparison_table.csv)."""
+"""Kiểm thử bảng Benchmark (benchmark_comparison_table.csv)."""
 
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ def test_unknown_model_or_duplicate_key_is_rejected():
 
 
 @pytest.mark.skipif(not (RESULTS_DIR / "fullgraph" / "test_metrics.csv").exists(),
-                    reason="Chưa có kết quả fullgraph của [T2]")
+                    reason="Chưa có kết quả fullgraph/test_metrics.csv")
 def test_real_results_roundtrip_matches_committed_csv():
     raw = load_sources(RESULTS_DIR)
     table = build_table(raw, 0.75)

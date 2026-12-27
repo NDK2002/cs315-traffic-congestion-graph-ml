@@ -1,4 +1,4 @@
-"""Smoke test cho 02_feature_selection/01_feature_selection_pipeline.py ([K1], [K2]).
+"""Smoke test cho 02_feature_selection/01_feature_selection_pipeline.py.
 
 Chạy:  python -m pytest 02_feature_selection/tests -q
 """
@@ -115,7 +115,7 @@ def test_run_on_dataset_outputs(tmp_path):
     ranking = pd.read_csv(tmp_path / "feature_importance_ranking.csv")
     assert set(selected) == set(fs.TARGET_OFFSETS)
     for target, result in selected.items():
-        # Khóa cũ vẫn giữ nguyên để tương thích ngược với Tuần 4-5.
+        # Khóa cũ vẫn giữ nguyên để tương thích ngược với phiên bản nền ban đầu.
         assert {"selected", "dropped"} <= set(result)
         assert set(result["selected_compact"]) <= set(result["selected"])
         assert not fs.PROTECTED_FEATURES & {item["feature"] for item in result["collinear_dropped"]}

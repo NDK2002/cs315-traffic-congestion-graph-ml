@@ -1,4 +1,4 @@
-"""Smoke & unit tests cho Traffic KG va Dynamic Dijkstra routing ([S1] Tuan 6).
+"""Smoke & unit tests cho Traffic KG va Dynamic Dijkstra routing.
 
 Chay: python -m pytest 04_knowledge_graph_demo/tests -q
 """
@@ -92,7 +92,7 @@ def test_storm_and_congestion_reroutes_via_overpass():
     assert res["baseline_shortest_route"]["nodes"][:3] == ["HX_03", "HX_01", "HX_02"]
     assert res["optimal_route"]["nodes"][:2] == ["HX_03", "HX_02"]
     assert any("HX_01" in item for item in res["avoided_congested_nodes"])
-    # HX_01 khong phai diem ngap theo [H1]
+    # HX_01 khong phai diem ngap trong nodes.csv
     assert not any("HX_01" in item for item in res["avoided_flood_zones"])
 
 

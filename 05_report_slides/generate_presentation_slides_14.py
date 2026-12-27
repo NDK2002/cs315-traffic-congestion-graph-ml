@@ -197,7 +197,7 @@ def add_chrome(
         7.10,
         10.0,
         0.28,
-        "CS315.G12.LT.TTNT — Nhóm 14 | Dự báo lan truyền sóng ùn tắc & Traffic Knowledge Graph TP.HCM",
+        "CS315.G12.LT.TTNT - Nhóm 14 | Dự báo lan truyền sóng ùn tắc & Traffic Knowledge Graph TP.HCM",
         font_size=9.2,
         color=SLATE_MUTED,
     )
@@ -389,9 +389,7 @@ def add_image_card(
     )
 
 
-# ---------------------------------------------------------------------------
 # 14 SLIDES
-# ---------------------------------------------------------------------------
 
 def build_slide_01(prs: Presentation) -> None:
     slide = new_blank_slide(prs, BG_LIGHT)
@@ -504,8 +502,8 @@ def build_slide_01(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        "Slide 1 — Trang bìa (Trần Hoàng Hôn | 0:00–0:30):\n"
-        "- Chào Thầy Đặng Việt Dũng, giới thiệu Nhóm 14 (5 thành viên, lớp CS315.G12.LT.TTNT, Khoa Khoa học Máy tính — UIT).\n"
+        "Slide 1 - Trang bìa (Trần Hoàng Hôn | 0:00–0:30):\n"
+        "- Chào Thầy Đặng Việt Dũng, giới thiệu Nhóm 14 (5 thành viên, lớp CS315.G12.LT.TTNT, Khoa Khoa học Máy tính, UIT).\n"
         "- Giới thiệu ngắn mục tiêu đề tài: dự báo lan truyền sóng ùn tắc 15–60 phút trên đồ thị cụm Ngã tư Hàng Xanh kết hợp mưa/triều cường, giải thích bằng SHAP và nối sang Traffic Knowledge Graph + AI Agent cảnh báo lộ trình.\n"
         "- Bố cục trình bày gọn trong 14 slide (~14–15 phút chia đều 5 thành viên) + 3 phút Video Demo + phản biện.",
     )
@@ -540,7 +538,7 @@ def build_slide_02(prs: Presentation) -> None:
         2.22,
         "Khoảng trống của các ứng dụng bản đồ hiện có",
         [
-            ("Phản ánh chậm (reactive): ", "Google Maps / Vietmap tô đỏ theo GPS tức thời — khi hiện đỏ thì ùn tắc đã lan sang các nhánh kề; thiếu dự báo lan truyền 15–60' theo đồ thị."),
+            ("Phản ánh chậm (reactive): ", "Google Maps / Vietmap tô đỏ theo GPS tức thời, khi hiện đỏ thì ùn tắc đã lan sang các nhánh kề; thiếu dự báo lan truyền 15–60' theo đồ thị."),
             ("Hộp đen & dẫn đường tĩnh: ", "Không định lượng nguyên nhân (mưa, triều hay thượng lưu) và dễ dẫn xe vào đoạn ngắn hơn nhưng đang ngập sâu (E_13, E_36)."),
         ],
         accent=RED,
@@ -555,12 +553,12 @@ def build_slide_02(prs: Presentation) -> None:
         3.54,
         7.85,
         3.32,
-        ["Công trình (2022–2024, có DOI)", "Phương pháp chính", "Khoảng trống còn lại"],
+        ["Công trình (2022–2025, có DOI)", "Phương pháp chính", "Khoảng trống còn lại"],
         [
             ["Shao et al. (2022)\nD2STGNN (PVLDB)", "ST-GNN động tách khuếch tán & nội tại (METR-LA, PEMS-BAY)", "Thiếu biến mưa/triều cường & thiếu giải thích mô hình"],
-            ["Geng et al. (2024)\nSTGAFormer (Info. Fusion)", "Spatial-Temporal Gated Attention + GNN lưu lượng đô thị", "Kiến trúc sâu khó giải thích, chưa gắn định tuyến"],
+            ["Jiang et al. (2023)\nPDFormer (AAAI)", "Delay-Aware Dynamic Transformer + Graph Masking", "Chưa xét mưa/triều, chưa định lượng SHAP & định tuyến"],
             ["Amaral et al. (2023)\nNHESS (Thực địa TP.HCM)", "Phân tích thủy văn ngập kép mưa lớn + triều sông Sài Gòn", "Dừng ở ngập lụt, chưa nối sang ML dự báo ùn tắc 15–60'"],
-            ["Wang et al. (2023)\nKFGNN (Physica A)", "Kết hợp Knowledge Graph + GNN tại điểm nghẽn đô thị", "Chưa kết hợp SHAP đo mưa/triều & AI Agent hỏi đáp"],
+            ["Zhang et al. (2025)\nCKG-GNN (IEEE T-ITS)", "Context-Aware Knowledge Graph + MHSA + GNN đô thị", "Chưa kết hợp SHAP đo mưa/triều & AI Agent hỏi đáp"],
         ],
         col_widths=[2.55, 2.95, 2.75],
         font_size=9.8,
@@ -587,10 +585,10 @@ def build_slide_02(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        "Slide 2 — Bài toán thực tế & Khảo sát (Trần Hoàng Hôn | 0:30–1:45):\n"
+        "Slide 2 - Bài toán thực tế & Khảo sát (Trần Hoàng Hôn | 0:30–1:45):\n"
         "- Nêu 2 đặc thù của cụm Hàng Xanh: bất đối xứng đường 1 chiều + Cầu vượt thép và hiện tượng ngập kép mưa >30 mm/h gặp đỉnh triều Phú An.\n"
         "- Chỉ ra 2 khoảng trống của Google Maps/Vietmap: chỉ phản ánh tức thời (muộn khi kẹt đã lan) và dẫn đường tĩnh dễ đi xuyên điểm ngập E_13, E_36.\n"
-        "- Điểm nhanh 4 công trình 2022–2024 (có DOI): D2STGNN & STGAFormer thiếu yếu tố ngập & XAI; Amaral (TP.HCM) dừng ở thủy văn; KFGNN chưa có SHAP và Agent -> dẫn ra 3 đóng góp nối khớp của Nhóm 14.",
+        "- Điểm nhanh 4 công trình 2022–2025 (có DOI): D2STGNN & PDFormer thiếu yếu tố ngập & XAI; Amaral (TP.HCM) dừng ở thủy văn; CKG-GNN chưa có SHAP và Agent -> dẫn ra 3 đóng góp nối khớp của Nhóm 14.",
     )
 
 
@@ -670,7 +668,7 @@ def build_slide_03(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        "Slide 3 — Kiến trúc 5 phân hệ & Đồ thị OSMnx (Trần Hoàng Hôn | 1:45–3:00):\n"
+        "Slide 3 - Kiến trúc 5 phân hệ & Đồ thị OSMnx (Trần Hoàng Hôn | 1:45–3:00):\n"
         "- Đi lướt qua 5 khối từ 01_data_sample đến 04_knowledge_graph_demo, nhấn mạnh 2 hợp đồng chuẩn (selected_features.json và p_class2_stgnn.csv) và 3 chốt chặn chống rò rỉ thời gian.\n"
         "- Chỉ lên Hình 2.1: đồ thị rút gọn chuẩn 20 nút, 38 cạnh sau khi sửa nút cụt HX_20 (thêm E_38), chuẩn hóa 2 chiều Nguyễn Gia Trí và gắn cờ 6 nút / 5 cạnh flood_prone phía Bắc.\n"
         "- Chuyển lời sang bạn Nguyễn Duy Khang trình bày Phần 2: Dữ liệu 2 nhánh & Feature Selection.",
@@ -687,7 +685,7 @@ def build_slide_04(prs: Presentation) -> None:
         1.14,
         6.00,
         2.96,
-        "Nhánh 1: METR-LA (Cảm biến đo thật — Đối chứng)",
+        "Nhánh 1: METR-LA (Cảm biến đo thật, đối chứng)",
         [
             ("Quy mô chuẩn hóa: ", "32 cảm biến liên thông (BFS) / 84 ngày = 257.792 dòng (8.056 mốc 15'); nhánh mở rộng toàn mạng 207 cảm biến / 119 ngày."),
             ("Gộp 15' & xử lý thiếu đo: ", "Yêu cầu ≥ 2/3 mẫu dương; input ffill từ ngưỡng 65 mph (104,61 km/h); nhãn thiếu đo (6,27%) giữ NaN và loại khỏi loss/metric."),
@@ -709,7 +707,7 @@ def build_slide_04(prs: Presentation) -> None:
         [
             ("Nền thực địa: ", "Đồ thị OSMnx 20 nút / 38 cạnh + mưa Open-Meteo (merge_asof backward chống lộ tương lai) + lịch triều Phú An nội suy cosine."),
             ("2 bộ dữ liệu nhất quán: ", "Bản nền (4.640 dòng, 232 mốc) chốt hợp đồng đặc trưng; bản đa mức mưa (40.160 dòng, 21 ngày) đủ 4 mức 5 / 15 / 30 / 50 mm/h có trễ lan truyền 1 bước cạnh (lớp 2: 4,15%)."),
-            ("Minh bạch phạm vi: ", "Lưu lượng và kịch bản mưa là mô phỏng để kiểm thử ngập kép — không dùng làm bằng chứng hiệu năng thực địa TP.HCM."),
+            ("Minh bạch phạm vi: ", "Lưu lượng và kịch bản mưa là mô phỏng để kiểm thử ngập kép, không dùng làm bằng chứng hiệu năng thực địa TP.HCM."),
         ],
         accent=TEAL,
         fill=WHITE,
@@ -756,7 +754,7 @@ def build_slide_04(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        "Slide 4 — Dữ liệu 2 nhánh & Gán nhãn 3 lớp (Nguyễn Duy Khang | 3:00–4:15):\n"
+        "Slide 4 - Dữ liệu 2 nhánh & Gán nhãn 3 lớp (Nguyễn Duy Khang | 3:00–4:15):\n"
         "- Trình bày lý do dùng song song 2 nhánh: METR-LA (cảm biến thật 32 & 207 nút) để đánh giá khách quan mô hình đồ thị; Hàng Xanh (40.160 dòng đa mức mưa 5/15/30/50 mm/h) để kiểm thử đầy đủ cơ chế ngập kép, SHAP và Traffic KG.\n"
         "- Nhấn mạnh nguyên tắc trung thực: không ghép mưa/triều giả cho METR-LA; giữ NaN cho 6,27% nhãn thiếu đo; nêu rõ lưu lượng Hàng Xanh là mô phỏng.\n"
         "- Giải thích quy tắc gán nhãn thống nhất bằng speed_ratio (< 0,3 là lớp 2 kẹt nặng) cho 3 chân trời 15, 30, 60 phút.",
@@ -792,7 +790,7 @@ def build_slide_05(prs: Presentation) -> None:
         2.06,
         ["Tập đặc trưng", "Số cột", "Giảm", "Biến bị loại & Vai trò"],
         [
-            ["Sau mã hóa One-Hot", "32", "—", "29 biến thô (gồm flood_prone)"],
+            ["Sau mã hóa One-Hot", "32", "-", "29 biến thô (gồm flood_prone)"],
             ["selected (Tree + SHAP)", "30", "6,2%", "Loại speed_delta1, is_weekend_1"],
             ["selected_compact (ST-GNN)", "27", "15,6%", "Loại thêm speed_kmh, lag2, temp (15 động+12 tĩnh)"],
             ["Đối chứng PCA (95% PV)", "19", "40,6%", "Đạt mục tiêu giảm > 40%; không đưa vào SHAP"],
@@ -835,10 +833,11 @@ def build_slide_05(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        "Slide 5 — Feature Selection & PCA (Nguyễn Duy Khang | 4:15–5:30):\n"
+        "Slide 5 - Feature Selection & PCA (Nguyễn Duy Khang | 4:15–5:30):\n"
         "- Nhấn mạnh toàn bộ bước lọc đặc trưng được fit độc lập bên trong tập train từng fold để chống rò rỉ.\n"
         "- Điểm qua bảng rút gọn: 32 -> 30 cột (Tree + SHAP) -> 27 cột selected_compact khóa SHA-256 cho ST-GNN; song song nhánh PCA giảm 40,6% chiều đạt mục tiêu >40%.\n"
         "- Giải thích câu hỏi phản biện hay gặp: vì sao tách PCA? Vì PC1/PC2 tổ hợp tuyến tính làm SHAP không tách được đóng góp của mưa hay triều; ngoài ra flood_prone_1 dù hạng MI thấp nhưng đạt Chi2 ≈ 76 (gấp 13 lần ngưỡng 5,99).\n"
+        "- Bổ sung bằng chứng kiểm chứng mở rộng (Báo cáo Mục 2.4.3 & Bảng 2.5): trên bộ đa mức mưa 21 ngày (40.160 dòng), tập selected ổn định 29/30 cột (flood_prone_1 đạt Chi2 ≈ 785, hết hiệu ứng đồng hồ MI), và nhánh giữ tên gốc đạt Macro-F1 cao hơn nhánh PCA ở cả 6/6 tổ hợp mô hình/chân trời (F1 lớp 2 cao hơn ở t+15' và t+30').\n"
         "- Chuyển lời sang bạn Phạm Thành Trung trình bày Phần 3: Giao thức Purging, Baseline ML & ST-GNN.",
     )
 
@@ -874,9 +873,9 @@ def build_slide_06(prs: Presentation) -> None:
         3.02,
         "2 giao thức chia thời gian độc lập (Chặn rò rỉ nhãn)",
         [
-            ("Hàng Xanh — 5-fold chronological CV: ", "Giữ toàn bộ 20 nút cùng timestamp; 20% cuối tập train làm inner validation; khoảng đệm purge_gap = 1 / 2 / 4 bước ứng với 15' / 30' / 60'."),
-            ("METR-LA 32 — Future Holdout: ", "Fit ngày 1–56, validation ngày 57–70, test tương lai đóng băng ngày 71–84 (mở rộng 207 cảm biến: test ngày 85–119)."),
-            ("Khóa ranh giới lựa chọn: ", "Scaler chỉ fit trên tập fit; epoch dừng, ngưỡng τ và trọng số Ensemble chỉ chọn trên validation — không chỉnh theo test."),
+            ("Hàng Xanh (5-fold chronological CV): ", "Giữ toàn bộ 20 nút cùng timestamp; 20% cuối tập train làm inner validation; khoảng đệm purge_gap = 1 / 2 / 4 bước ứng với 15' / 30' / 60'."),
+            ("METR-LA 32 (Future Holdout): ", "Fit ngày 1–56, validation ngày 57–70, test tương lai đóng băng ngày 71–84 (mở rộng 207 cảm biến: test ngày 85–119)."),
+            ("Khóa ranh giới lựa chọn: ", "Scaler chỉ fit trên tập fit; epoch dừng, ngưỡng τ và trọng số Ensemble chỉ chọn trên validation, không chỉnh theo test."),
         ],
         accent=RED,
         fill=WHITE,
@@ -899,7 +898,7 @@ def build_slide_06(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        "Slide 6 — Phát biểu bài toán & Purging (Phạm Thành Trung | 5:30–6:40):\n"
+        "Slide 6 - Phát biểu bài toán & Purging (Phạm Thành Trung | 5:30–6:40):\n"
         "- Trình bày đầu vào tensor X (B×L×N×F) và ma trận kề A; phân biệt rõ 20 nút / L=8 của Hàng Xanh với 32 cảm biến / L=24 của METR-LA.\n"
         "- Chỉ lên Hình 3.1: vì nhãn t+15'/30'/60' nhìn về tương lai nên K-Fold ngẫu nhiên sẽ làm rò rỉ nhãn; nhóm đặt khoảng đệm purge_gap = 1, 2, 4 bước để đảm bảo max(t_fit) + h < min(t_val).\n"
         "- Nhấn mạnh hai giao thức hoàn toàn riêng (5-fold CV Hàng Xanh vs future holdout METR-LA) nên không so trực tiếp điểm số giữa hai nhánh.",
@@ -973,7 +972,7 @@ def build_slide_07(prs: Presentation) -> None:
         [
             ("Cùng dữ liệu & mask: ", "Mọi baseline dùng chung cột selected_compact, cùng anchor fit và class_weight='balanced'."),
             ("Thông tin lân cận của cây: ", "RF/LightGBM đọc sẵn biến lag và upstream_* tại t, nên không coi cây là hoàn toàn thiếu thông tin không gian."),
-            ("Minh bạch về XGBoost: ", "Chưa có lượt chạy XGBoost theo cùng giao thức đóng băng nên không đưa vào bảng đối chứng."),
+            ("Đối chứng bổ sung XGBoost: ", "Chạy riêng cùng giao thức (xgboost_supplement_metrics.csv): sát LightGBM ở Hàng Xanh (F1 93,4/89,8/81,0%) và thấp hơn ở METR-LA 32 (F1 75,7/67,9/61,7%) → giữ LightGBM làm nhánh cây chính."),
         ],
         accent=AMBER,
         fill=BG_AMBER_SOFT,
@@ -983,10 +982,10 @@ def build_slide_07(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        "Slide 7 — Mất cân bằng lớp & Baseline ML (Phạm Thành Trung | 6:40–7:40):\n"
+        "Slide 7 - Mất cân bằng lớp & Baseline ML (Phạm Thành Trung | 6:40–7:40):\n"
         "- Lớp 2 chỉ chiếm 4–5% nên nhóm dùng Weighted Cross-Entropy (chỉ tính trọng số trên tập fit, chưa dùng Focal Loss) và báo cáo Recall2, F12, Macro-F1, PR-AUC.\n"
         "- Giải thích quy tắc ngưỡng τ chọn hoàn toàn trên validation (tuyệt đối không chạm tập test).\n"
-        "- Nêu bảng 3 Baseline (Persistence, RF, LightGBM) cùng giao thức; giải thích trước câu hỏi về XGBoost (chưa chạy cùng giao thức nên nhóm loại trừ minh bạch thay vì ghép số khác chuẩn).",
+        "- Nêu bảng 3 Baseline (Persistence, RF, LightGBM) cùng giao thức; bổ sung đối chứng riêng XGBoost (xgboost_supplement_metrics.csv) theo đúng cùng giao thức: sát LightGBM trên Hàng Xanh nhưng thấp hơn trên METR-LA 32 (-0,02 đến -1,25 F1), xác nhận chọn LightGBM làm nhánh cây chính là hợp lý.",
     )
 
 
@@ -1045,7 +1044,7 @@ def build_slide_08(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        "Slide 8 — Kiến trúc ST-GNN & Tích hợp (Phạm Thành Trung | 7:40–8:50):\n"
+        "Slide 8 - Kiến trúc ST-GNN & Tích hợp (Phạm Thành Trung | 7:40–8:50):\n"
         "- Đi từ trái sang phải trên sơ đồ: Hàng Xanh dùng 1 bước graph convolution tổng hợp cạnh vào/ra trước GRU (không xếp chồng 2–3 lớp GAT); METR-LA dùng biến thể masked attention che theo A, A^T, self kết hợp residual log-prior từ speed_ratio.\n"
         "- Giải thích cơ chế Ensemble trộn xác suất với mô hình cây (chọn trọng số trên validation) và định dạng tệp 7 cột p_class2_stgnn.csv cấp thẳng cho Bản đồ nhiệt và AI Agent.\n"
         "- Chuyển lời sang bạn Vũ Văn Duy trình bày Phần 4: Kết quả Benchmark, SHAP & Bản đồ nhiệt.",
@@ -1131,7 +1130,7 @@ def build_slide_09(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        "Slide 9 — Benchmark 3 nhánh & Suy giảm theo chân trời (Vũ Văn Duy | 8:50–10:10):\n"
+        "Slide 9 - Benchmark 3 nhánh & Suy giảm theo chân trời (Vũ Văn Duy | 8:50–10:10):\n"
         "- Nhấn mạnh tách biệt 3 giao thức: Hàng Xanh (mô phỏng, 5-fold CV), METR-LA 32 nút (holdout 71–84) và mở rộng 207 nút (test 85–119).\n"
         "- Hàng Xanh đạt mục tiêu >=85% Recall và >=80% F1 nhưng không vượt cây; METR-LA 32 nút chưa đạt đồng thời 85%/80% và chênh F1 < 1 điểm.\n"
         "- Bằng chứng rõ nhất cho mô hình đồ thị là nhánh 207 cảm biến: càng dự báo xa (t+30', t+60'), Ensemble càng bỏ xa LightGBM (+4,9 điểm F1 và +8,0 điểm PR-AUC ở t+60'), với độ trễ CPU < 2 ms/mốc.",
@@ -1164,7 +1163,7 @@ def build_slide_10(prs: Presentation) -> None:
         1.42,
         "Giới hạn giải thích (Bắt buộc nêu rõ)",
         [
-            ("Phạm vi SHAP: ", "TreeExplainer giải thích mô hình cây LightGBM trên dữ liệu mô phỏng (4 mức mưa rời rạc, triều lặp 3 ngày) — không phải giải thích trực tiếp ST-GNN."),
+            ("Phạm vi SHAP: ", "TreeExplainer giải thích mô hình cây LightGBM trên dữ liệu mô phỏng (4 mức mưa rời rạc, triều lặp 3 ngày), không phải giải thích trực tiếp ST-GNN."),
         ],
         accent=RED,
         fill=BG_RED_SOFT,
@@ -1229,7 +1228,7 @@ def build_slide_10(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        "Slide 10 — Giải thích SHAP (Vũ Văn Duy | 10:10–11:20):\n"
+        "Slide 10 - Giải thích SHAP (Vũ Văn Duy | 10:10–11:20):\n"
         "- Khẳng định ngay từ đầu: SHAP TreeExplainer giải thích mô hình cây LightGBM trên tên biến gốc, không gọi là giải thích trực tiếp ST-GNN.\n"
         "- Bảng 4.7 cho thấy sự dịch chuyển rõ rệt theo chân trời: ở t+15' giao thông hiện tại chiếm 77,9%, nhưng sang t+60' cờ ngập flood_prone vươn lên đứng đầu với 39,8% và lan truyền thượng lưu tăng lên 7,2%.\n"
         "- Hình 4.3 SHAP Dependence chỉ ra ngưỡng mưa kích hoạt kẹt nặng nằm giữa 15 và 30 mm/h (0% ở 15 mm/h nhảy lên 25–27% ở 30 mm/h), đồng thời nêu trung thực giới hạn dữ liệu chỉ có 4 mức mưa rời rạc theo kịch bản mô phỏng.",
@@ -1281,7 +1280,7 @@ def build_slide_11(prs: Presentation) -> None:
         [
             ("Không bỏ sót nút kẹt: ", "Trên cả 8 cơn mưa lớn, ST-GNN cảnh báo đủ 100% nút thực tế rơi vào lớp 2."),
             ("Độ lệch thời điểm: ", "0–15' tại nhóm 6 nút ngập; các nút ngoại vi HX_06, HX_10 thường báo sớm 45–60'."),
-            ("Báo động nhầm ranh giới: ", "HX_13 và HX_02 ngày 12/11 (và 11/11) thực tế ở lớp 1 (ùn ứ) — nhất quán với lỗi ranh giới lớp 1/2 (66,7%–72,8% ở t+60')."),
+            ("Báo động nhầm ranh giới: ", "HX_13 và HX_02 ngày 12/11 (và 11/11) thực tế ở lớp 1 (ùn ứ), nhất quán với lỗi ranh giới lớp 1/2 (66,7%–72,8% ở t+60')."),
         ],
         accent=BLUE,
         fill=BG_BLUE_SOFT,
@@ -1291,7 +1290,7 @@ def build_slide_11(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        "Slide 11 — Bản đồ nhiệt GIS Folium (Vũ Văn Duy | 11:20–12:15):\n"
+        "Slide 11 - Bản đồ nhiệt GIS Folium (Vũ Văn Duy | 11:20–12:15):\n"
         "- Hình 4.4 dùng xác suất ngoài fold của ST-GNN (p_class2_stgnn.csv, t+15') quanh cơn mưa 50 mm/h ngày 12/11.\n"
         "- Chỉ rõ chuỗi lan truyền: khởi phát ở 6 nút dễ ngập rồi dội ngược về vòng xoay Hàng Xanh HX_01 và các nhánh kế cận.\n"
         "- Nêu trung thực 2 kết quả đối chiếu: không bỏ sót nút kẹt thật nào trên 8 cơn mưa >= 30 mm/h, nhưng có báo động nhầm vùng ranh giới lớp 1 tại HX_13, HX_02 và độ lệch thời điểm 15–60' tùy nút.\n"
@@ -1354,7 +1353,7 @@ def build_slide_12(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        "Slide 12 — Traffic KG 24 nút & Dynamic Dijkstra (Hoàng Cao Sơn | 12:15–13:15):\n"
+        "Slide 12 - Traffic KG 24 nút & Dynamic Dijkstra (Hoàng Cao Sơn | 12:15–13:15):\n"
         "- Giới thiệu Schema Traffic KG 24 nút (20 nút giao + 3 điểm ngập + 1 nút thời tiết) đọc trực tiếp từ nodes.csv/edges.csv để bảo đảm Single Source of Truth (được kiểm tra tự động bằng pytest).\n"
         "- Giải thích hàm chi phí động w(u,v) kết hợp xác suất kẹt P(y=2) từ ST-GNN và chỉ báo ngập; phân tích độ nhạy chứng minh hệ số α=4,0, β=3,5 giúp né ngập/kẹt ổn định.\n"
         "- Chỉ trực tiếp trên Hình 5.1: Panel (a) né đoạn ngập E_13 chỉ thêm 395,7 m nhưng giảm 16,7% chi phí rủi ro; Panel (b) vòng qua Cầu vượt HX_02 chỉ thêm 39,9 m, giảm 20,1% chi phí.",
@@ -1428,7 +1427,7 @@ def build_slide_13(prs: Presentation) -> None:
         5.62,
         11.80,
         0.34,
-        "▶  TRÌNH CHIẾU VIDEO DEMO THỰC TẾ (3 PHÚT — 4 PHÂN CẢNH)",
+        "▶  TRÌNH CHIẾU VIDEO DEMO THỰC TẾ (3 PHÚT, 4 PHÂN CẢNH)",
         font_size=12.5,
         bold=True,
         color=GOLD,
@@ -1449,7 +1448,7 @@ def build_slide_13(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        "Slide 13 — AI Agent & Video Demo (Hoàng Cao Sơn | 13:15–14:15 + 3 phút Video Demo):\n"
+        "Slide 13 - AI Agent & Video Demo (Hoàng Cao Sơn | 13:15–14:15 + 3 phút Video Demo):\n"
         "- Trình bày luồng Tool-calling 4 bước: câu hỏi tiếng Việt -> bộ phân tích mock offline tất định hoặc OpenAI -> gọi 2 công cụ get_route_recommendation & inspect_intersection_status -> câu trả lời kèm giải thích.\n"
         "- Nêu trung thực về rủi ro Hallucination: công cụ tính tất định giảm mạnh bịa số liệu, nhưng không khẳng định 'Zero Hallucination' vì tầng LLM vẫn có thể hiểu nhầm tham số hoặc diễn đạt lệch JSON.\n"
         "- Điểm nhanh 4 kịch bản đã kiểm chứng trên p_class2_stgnn.csv rồi phát Video Demo 3 phút (sau đó chuyển lời lại cho Trưởng nhóm Trần Hoàng Hôn chốt Slide 14).",
@@ -1488,7 +1487,7 @@ def build_slide_14(prs: Presentation) -> None:
         "Hạn chế thực nghiệm (Nhìn nhận trung thực)",
         [
             ("1. Thiếu cảm biến vận tốc thật TP.HCM: ", "Nhánh Hàng Xanh là mô phỏng lưu lượng/mưa; trên METR-LA đo thật thiếu mưa/triều và chưa mô hình nào đạt đồng thời Recall ≥ 85% & F1 ≥ 80%."),
-            ("2. Quy mô đồ thị & thiết lập: ", "20 nút (1.000 m), cờ ngập nhị phân tĩnh; benchmark chạy 1 seed và chưa có lượt chạy XGBoost theo cùng giao thức đóng băng."),
+            ("2. Quy mô đồ thị & thiết lập: ", "20 nút (1.000 m), cờ ngập nhị phân tĩnh; benchmark chạy 1 seed (SEED = 31514) và chưa hiệu chuẩn xác suất sau softmax."),
             ("3. Giới hạn XAI & LLM: ", "SHAP chỉ giải thích LightGBM (không giải thích ST-GNN); chế độ LLM thật vẫn cần kiểm soát đối chiếu JSON."),
         ],
         accent=RED,
@@ -1546,7 +1545,7 @@ def build_slide_14(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        "Slide 14 — Tổng kết, Hạn chế & Hỏi đáp (Trần Hoàng Hôn | 14:15–15:15):\n"
+        "Slide 14 - Tổng kết, Hạn chế & Hỏi đáp (Trần Hoàng Hôn | 14:15–15:15):\n"
         "- Chốt 4 đóng góp kỹ thuật cùng bằng chứng tái lập (95/95 pytest passed, 3/3 notebook chạy xanh, báo cáo 6 chương chuẩn UIT).\n"
         "- Nhìn nhận trung thực 3 hạn chế lớn và 3 hướng mở rộng thực tế, cảm ơn Thầy Đặng Việt Dũng và mời đặt câu hỏi.\n\n"
         "GỢI Ý TRẢ LỜI NHANH 4 CÂU PHẢN BIỆN TRỌNG TÂM:\n"

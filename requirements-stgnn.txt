@@ -1,3 +1,3 @@
-# Full Week 7 T1/T2 environment; keep the team's basic requirements lightweight.
+# Thư viện bổ sung PyTorch cho mô hình ST-GNN.
 -r requirements.txt
 torch>=2.2.0

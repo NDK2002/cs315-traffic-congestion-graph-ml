@@ -1,4 +1,4 @@
-"""Meaningful regression checks for T1/T2 causal data, graphs and forecast handoff."""
+"""Meaningful regression checks for causal data, graphs and forecast pipeline."""
 from __future__ import annotations
 
 import json
@@ -64,7 +64,7 @@ def test_multi_rain_canonical_flood_mask_and_exact_levels():
 
 def test_outer_and_inner_split_audit_has_no_future_label_overlap():
     path = ROOT / "03_models_evaluation/results/stgnn_split_audit.csv"
-    assert path.exists(), "T2 run must provide a split audit"
+    assert path.exists(), "ST-GNN run must provide a split audit"
     audit = pd.read_csv(path)
     assert len(audit) == 3*5+3  # Hàng Xanh CV and one future METR-LA holdout per horizon.
     assert set(audit.evaluation) == {"chronological_cv", "future_holdout"}

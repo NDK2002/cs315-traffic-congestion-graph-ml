@@ -1,7 +1,7 @@
-"""Xuất xác suất kẹt xe nghiêm trọng P(lớp 2) theo thời gian cho bản đồ nhiệt lan truyền (CS315 - Tuần 6, [D1]).
+"""Xuất xác suất kẹt xe nghiêm trọng P(lớp 2) theo thời gian cho bản đồ nhiệt lan truyền (CS315).
 
-Đây là đầu vào tạm cho build_propagation_heatmap.py trong lúc chờ ST-GNN của [T2].
-Dùng lại cấu hình LightGBM của [T3] và cách chia theo thời gian của shap_analysis.py:
+Đầu vào cho build_propagation_heatmap.py từ mô hình LightGBM baseline.
+Dùng lại cấu hình LightGBM và cách chia theo thời gian của shap_analysis.py:
 học trên 80% mốc thời gian đầu, bỏ gap bằng số bước dự báo, dự báo trên phần còn lại.
 
 Định dạng file xuất (model khác chỉ cần xuất đúng các cột này để thay thế):
@@ -94,7 +94,7 @@ def export(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Xuất P(lớp 2) theo thời gian cho bản đồ nhiệt (CS315 - [D1]).")
+    parser = argparse.ArgumentParser(description="Xuất P(lớp 2) theo thời gian cho bản đồ nhiệt (CS315).")
     parser.add_argument("--data", type=pathlib.Path, default=DATA_PATH)
     parser.add_argument("--output", type=pathlib.Path, default=OUTPUT_PATH)
     parser.add_argument("--model", default=MODEL_NAME, choices=["LightGBM", "RandomForest"])

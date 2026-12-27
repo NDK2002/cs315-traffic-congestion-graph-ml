@@ -1,6 +1,6 @@
-"""[T1] Multi-rain Hàng Xanh simulation with causal, delayed graph propagation.
+"""Multi-rain Hàng Xanh simulation with causal, delayed graph propagation.
 
-Weather/tide covariates replay the Week 4 reference window. Rain, traffic and
+Weather/tide covariates replay the baseline reference window. Rain, traffic and
 extended dates are synthetic. These scenarios are not observed HCM traffic.
 """
 from __future__ import annotations
